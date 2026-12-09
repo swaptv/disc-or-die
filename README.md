@@ -50,6 +50,10 @@ Vercelプロジェクトに `discordie.swaptv.tokyo` を追加し、お名前.co
 
 このリポジトリをGitHubへpushし、Vercelの「Add New → Project」でimportします。Framework PresetはNext.js、Root Directoryはリポジトリ直下。TMDBを有効にする場合はSettings → Environment Variablesに`TMDB_READ_ACCESS_TOKEN`を登録し、対象環境を選択して再デプロイしてください。DBの設定は不要です。公開費用はVercelプランの利用条件・上限に依存します。
 
+## 利用状況の解析（PostHog）
+
+Vercel Productionの環境変数 `POSTHOG_TOKEN` にPostHogの公開Project token（`phc_…`）、任意で `POSTHOG_HOST`（既定 `https://us.i.posthog.com`、または `https://eu.i.posthog.com`）を設定すると、ルートレイアウト（`src/app/layout.tsx`）が `public/pageview.js` を読み込み、ページ表示（`$pageview`）だけを送ります。サーバーがリクエストごとに読むので `NEXT_PUBLIC_` は付けません。Preview・ローカル・未設定・不正値では送りません。送るのはパス（クエリ・ハッシュなし）、端末・ブラウザの種類、流入元の分類、localStorageのランダムな識別子だけで、Cookie・画面録画・入力内容は使いません。Do Not Track・Global Privacy Controlが有効なブラウザでは送りません。
+
 ## 構成と編集ポイント
 
 - `src/app/`：App Router、メタデータ、レスポンシブCSS
