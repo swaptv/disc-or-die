@@ -1,5 +1,5 @@
 // Page views only, sent to PostHog's capture API. No cookies, recording, DOM, input, query string or hash.
-// Configured by this script tag's data-token / data-host; data-ids lists path segments whose next segment
+// Configured by this script tag's data-token / data-host / data-site (sent as `site`); data-ids lists path segments whose next segment
 // is an ID (e.g. "lists,edit": /edit/abc -> /edit/:id). Do Not Track and Global Privacy Control turn it off.
 (function () {
   var HOSTS = ['https://us.i.posthog.com', 'https://eu.i.posthog.com'];
@@ -44,7 +44,7 @@
           $current_url: env.location.origin + path, $host: env.location.host, $pathname: path,
           device: /Mobi|Android|iPhone|iPad/.test(ua) ? 'mobile' : 'desktop',
           browser: /Edg\//.test(ua) ? 'Edge' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Other',
-          referrer_host: first ? referrerHost() : 'internal', $lib: 'swaptv-pageview', $lib_version: '1'
+          referrer_host: first ? referrerHost() : 'internal', site: config.site || 'unknown', $lib: 'swaptv-pageview', $lib_version: '2'
         };
         var body = JSON.stringify({ api_key: config.token, event: '$pageview', uuid: uuid(), timestamp: new Date().toISOString(), properties: props });
         Promise.resolve(env.fetch(config.host + '/i/v0/e/', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, credentials: 'omit', referrerPolicy: 'no-referrer', keepalive: true, body: body })).catch(function () {});
@@ -64,6 +64,6 @@
   if (typeof module === 'object' && module.exports) module.exports = { start: start };
   else if (typeof document !== 'undefined' && document.currentScript) {
     var d = document.currentScript.dataset;
-    try { start({ token: d.token, host: d.host, ids: d.ids }, window); } catch (e) { /* never break the page */ }
+    try { start({ token: d.token, host: d.host, ids: d.ids, site: d.site }, window); } catch (e) { /* never break the page */ }
   }
 })();

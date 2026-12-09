@@ -17,7 +17,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html lang={await requestLocale()}>
       <body>
         {children}
-        {analytics && <Script src={`${BASE_PATH}/pageview.js`} data-token={analytics.token} data-host={analytics.host} data-ids="" />}
+        {analytics && <Script src={`${BASE_PATH}/pageview.js`} data-token={analytics.token} data-host={analytics.host} data-site="disc-or-die" data-ids="" />}
       </body>
     </html>
   );

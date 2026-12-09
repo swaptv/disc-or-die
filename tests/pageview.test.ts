@@ -7,10 +7,10 @@ import { analyticsConfig } from "../src/lib/analytics.ts";
 
 type Sent = { url: string; options: RequestInit; data: { event: string; properties: Record<string, unknown> } };
 type Started = { page: () => void; pathOf: (path: string) => string } | null;
-type Start = (config: { token?: string; host?: string; ids?: string } | null, env: unknown) => Started;
+type Start = (config: { token?: string; host?: string; ids?: string; site?: string } | null, env: unknown) => Started;
 
 const source = readFileSync(new URL("../public/pageview.js", import.meta.url), "utf8");
-const config = { token: "phc_test123", host: "https://us.i.posthog.com", ids: "" };
+const config = { token: "phc_test123", host: "https://us.i.posthog.com", ids: "", site: "disc-or-die" };
 
 function fixture(pathname = "/", nav: Record<string, unknown> = {}) {
   const sandbox = { module: { exports: {} as { start?: Start } }, URL };
@@ -43,6 +43,7 @@ test("sends a page view without query, cookies or the referrer's path", () => {
   assert.equal(url, "https://us.i.posthog.com/i/v0/e/");
   assert.equal(options.credentials, "omit");
   assert.equal(data.event, "$pageview");
+  assert.equal(data.properties.site, "disc-or-die");
   assert.equal(data.properties.$pathname, "/share");
   assert.equal(data.properties.referrer_host, "www.google.com");
   assert.doesNotMatch(JSON.stringify(data), /private/);
