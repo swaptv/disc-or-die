@@ -35,8 +35,11 @@ function fixture(pathname = "/", nav: Record<string, unknown> = {}) {
   return { start, env, calls, storage, listeners, flush };
 }
 
-test("sends a page view without query, cookies or the referrer's path", () => {
-  const { start, calls } = fixture("/share");
+test("sends a page view only for the top page, without query, cookies or the referrer's path", () => {
+  const share = fixture("/share");
+  share.start(config);
+  assert.equal(share.calls.length, 0);
+  const { start, calls } = fixture("/");
   start(config);
   assert.equal(calls.length, 1);
   const { url, options, data } = calls[0];
@@ -44,18 +47,18 @@ test("sends a page view without query, cookies or the referrer's path", () => {
   assert.equal(options.credentials, "omit");
   assert.equal(data.event, "$pageview");
   assert.equal(data.properties.site, "disc-or-die");
-  assert.equal(data.properties.$pathname, "/share");
+  assert.equal(data.properties.$pathname, "/");
   assert.equal(data.properties.referrer_host, "www.google.com");
   assert.doesNotMatch(JSON.stringify(data), /private/);
 });
 
-test("in-app navigation counts once per path", () => {
+test("in-app navigation counts only returns to the top page", () => {
   const { start, env, calls, listeners, flush } = fixture("/");
   start(config);
   env.history.pushState(null, "", "/share"); flush();
   env.history.replaceState(null, "", "/share"); flush();
   env.location.pathname = "/"; listeners.popstate(); flush();
-  assert.deepEqual(calls.map(c => c.data.properties.$pathname), ["/", "/share", "/"]);
+  assert.deepEqual(calls.map(c => c.data.properties.$pathname), ["/", "/"]);
 });
 
 test("invalid configuration, Do Not Track and Global Privacy Control send nothing", () => {
