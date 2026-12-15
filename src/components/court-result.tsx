@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { courtText, courtVerdicts, type Appeal, type VerdictId } from "@/lib/court";
 import { courtImagePath, courtPost, courtShareFromMovie, courtShareParams, siteOrigin } from "@/lib/court-share";
 import { BASE_PATH } from "@/lib/base-path";
@@ -13,6 +13,72 @@ import { ShopLinks } from "./shop-links";
 
 export type AfterVerdict = "closed" | "contempt" | null;
 
+function ImageShareButton({ imagePath, text }: { imagePath: string; text: string }) {
+  const { locale } = useLanguage();
+  const [image, setImage] = useState<File | null>(null);
+  const [preparation, setPreparation] = useState<"loading" | "ready" | "unsupported" | "error">("loading");
+  const [sharing, setSharing] = useState(false);
+  const [message, setMessage] = useState("");
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function prepare() {
+      if (!navigator.share || !navigator.canShare) {
+        setPreparation("unsupported");
+        return;
+      }
+      try {
+        const response = await fetch(imagePath, { signal: controller.signal });
+        if (!response.ok || !response.headers.get("Content-Type")?.startsWith("image/png")) throw new Error("Image unavailable");
+        const file = new File([await response.blob()], "disc-or-die-verdict.png", { type: "image/png" });
+        if (controller.signal.aborted) return;
+        if (!navigator.canShare({ files: [file] })) {
+          setPreparation("unsupported");
+          return;
+        }
+        setImage(file);
+        setPreparation("ready");
+      } catch {
+        if (!controller.signal.aborted) setPreparation("error");
+      }
+    }
+    void prepare();
+    return () => controller.abort();
+  }, [imagePath, attempt]);
+
+  async function shareImage() {
+    if (!image || sharing) return;
+    setSharing(true);
+    setMessage("");
+    try {
+      await navigator.share({ files: [image], text });
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === "AbortError")) {
+        setMessage(courtText(locale, ["共有できませんでした。もう一度試すか、画像を保存して投稿してください。", "Sharing failed. Try again or save the image and attach it to your post."]));
+      }
+    } finally {
+      setSharing(false);
+    }
+  }
+
+  return <div className="court-image-share">
+    <button type="button" className="secondary" disabled={preparation !== "ready" || sharing} onClick={() => void shareImage()}>
+      {courtText(locale, ["画像付きで投稿", "Post with image"])}
+    </button>
+    <p className="fine-print" role="status">
+      {preparation === "loading" && courtText(locale, ["画像を準備しています…", "Preparing your image…"])}
+      {preparation === "unsupported" && courtText(locale, ["このブラウザでは画像共有に対応していません。「画像を保存」から投稿に添付してください。", "This browser cannot share images. Save the image and attach it to your post."])}
+      {preparation === "error" && courtText(locale, ["画像を準備できませんでした。", "The image could not be prepared."])}
+      {message}
+    </p>
+    {preparation === "error" && <button type="button" className="back" onClick={() => {
+      setPreparation("loading");
+      setAttempt(value => value + 1);
+    }}>{courtText(locale, ["もう一度準備する", "Retry preparing image"])}</button>}
+  </div>;
+}
+
 function CourtShareDialog({ id, movie }: { id: VerdictId; movie: MovieInfo }) {
   const { locale } = useLanguage();
   const judge = useCourtJudge();
@@ -21,6 +87,7 @@ function CourtShareDialog({ id, movie }: { id: VerdictId; movie: MovieInfo }) {
   const [named, setNamed] = useState(true);
   const [origin, setOrigin] = useState(siteOrigin);
   const [copied, setCopied] = useState(false);
+  const [open, setOpen] = useState(false);
   const share = courtShareFromMovie(id, movie, named, locale, judge);
   const publicUrl = `${origin}${BASE_PATH}/share?${courtShareParams(share)}`;
   const post = courtPost(share, named ? movie.title : null);
@@ -40,9 +107,10 @@ function CourtShareDialog({ id, movie }: { id: VerdictId; movie: MovieInfo }) {
     <button type="button" className="primary court-wide" ref={trigger} onClick={() => {
       setOrigin(window.location.origin);
       setCopied(false);
+      setOpen(true);
       dialog.current?.showModal();
     }}>{courtText(locale, ["判決を共有する", "Share this verdict"])} <span aria-hidden="true">↗</span></button>
-    <dialog className="court-dialog" ref={dialog} aria-labelledby="court-share-title" onClose={() => trigger.current?.focus()}>
+    <dialog className="court-dialog" ref={dialog} aria-labelledby="court-share-title" onClose={() => { setOpen(false); trigger.current?.focus(); }}>
       <form method="dialog">
         <button type="submit" className="court-dialog-close">{courtText(locale, ["閉じる", "Close"])}</button>
       </form>
@@ -58,7 +126,7 @@ function CourtShareDialog({ id, movie }: { id: VerdictId; movie: MovieInfo }) {
         <a href={xUrl} className="primary" target="_blank" rel="noopener noreferrer">{courtText(locale, ["Xで投稿", "Post on X"])} ↗</a>
         <a href={courtImagePath(share, true)} className="secondary" download="disc-or-die-verdict.png">{courtText(locale, ["画像を保存", "Save image"])}</a>
         <button type="button" className="secondary" onClick={() => void copy()}>{courtText(locale, ["リンクをコピー", "Copy link"])}</button>
-        <a href={courtImagePath(share, true)} target="_blank" rel="noopener noreferrer" className="secondary">{courtText(locale, ["画像を開く", "Open image"])} ↗</a>
+        {open && <ImageShareButton key={courtImagePath(share, true)} imagePath={courtImagePath(share, true)} text={`${post}\n${publicUrl}`} />}
       </div>
       <label htmlFor="court-share-url">{courtText(locale, ["共有リンク", "Share link"])}</label>
       <input id="court-share-url" value={publicUrl} readOnly onFocus={event => event.currentTarget.select()} />
