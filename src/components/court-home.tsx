@@ -25,7 +25,7 @@ export function CourtHome({ initialJudge }: { initialJudge: CourtJudge }) {
     <section className="court-home">
       <h1>{courtText(locale, ["映画を愛しすぎた人たちへ", "For people who love movies a little too much"])}<span className="red">{locale === "ja" ? "。" : "."}</span></h1>
       <fieldset className="court-judge-choice">
-        <legend>{courtText(locale, ["案内役を選ぶ", "Choose your guide"])}</legend>
+        <legend className="sr-only">{courtText(locale, ["案内役を選ぶ", "Choose your guide"])}</legend>
         <label><input type="radio" name="court-judge" checked={judge === "dog"} onChange={() => chooseJudge("dog")} />
           {courtText(locale, ["わたしは犬です", "I’m a dog"])}</label>
         <label><input type="radio" name="court-judge" checked={judge === "cat"} onChange={() => chooseJudge("cat")} />

@@ -18,3 +18,10 @@ export function Credits({ shops }: { shops?: ShopConfig }) {
     {shops?.rakutenId && <p>{t("DISC OR DIEは楽天アフィリエイトに参加しています。")}</p>}
   </section>;
 }
+
+export function SiteFooter() {
+  return <footer className="site-footer">
+    <span>© 2026 DISC OR DIE</span>
+    <a className="site-footer-link" href="https://swaptv.tokyo" target="_blank" rel="noopener noreferrer">swaptv.tokyo <span aria-hidden="true">↗</span></a>
+  </footer>;
+}
