@@ -190,7 +190,7 @@ export function forecastEntryUrl(origin: string, locale: Locale, judge: CourtJud
 }
 
 export function forecastTags(locale: Locale) {
-  return locale === "ja" ? "#積盤予報 #DiscOrDie_Forecast" : "#DiscOrDie_Forecast";
+  return locale === "ja" ? "#積盤予報 #DiscOrDie" : "#DiscOrDie";
 }
 
 export type ForecastPublic = {
