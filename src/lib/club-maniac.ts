@@ -150,7 +150,7 @@ export const maniacTieQuestions: readonly ManiacTieQuestion[] = [
   { key: "back", title: ["パッケージの裏で、つい何度も読み返すのは？", "What on the back of the case do you keep rereading?"], options: [
     { text: ["映像、音声、字幕の表記。", "The picture, audio and subtitle specs."], ids: ["02", "03", "08", "11"] },
     { text: ["特典映像や封入物の一覧。", "The list of bonus features and inserts."], ids: ["06", "09", "10"] },
-    { text: ["値段と「限定」「在庫僅少」の文字。", "The price, and the words “limited” or “low stock”."], ids: ["01", "04", "05", "07"] },
+    { text: ["ほとんど読まずに、まず棚に入れる。", "Hardly anything. It goes straight onto the shelf."], ids: ["01", "04", "05", "07"] },
   ] },
   { key: "upgrade", title: ["持っている映画の新版が発売。仕様を調べた結果、違いはごくわずかでした。今の気持ちに近いのは？",
     "A new edition of a film you own is out. You've checked the specs, and the differences are tiny. How do you feel?"], options: [
