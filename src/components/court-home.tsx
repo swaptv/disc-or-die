@@ -16,8 +16,7 @@ export function CourtHome({ initialJudge }: { initialJudge: CourtJudge }) {
   function chooseJudge(next: CourtJudge) {
     setJudge(next);
     const url = new URL(window.location.href);
-    if (next === "dog") url.searchParams.set("judge", next);
-    else url.searchParams.delete("judge");
+    url.searchParams.set("judge", next);
     window.history.replaceState(null, "", url);
   }
 

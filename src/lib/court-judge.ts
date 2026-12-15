@@ -13,6 +13,6 @@ export function courtJudgeFile(judge: CourtJudge, pose: JudgePose) {
 
 export function courtLocation(path: "/" | "/court" | "/club" | "/forecast", locale: Locale, judge: CourtJudge) {
   const query = new URLSearchParams({ lang: locale });
-  if (judge === "dog") query.set("judge", judge);
+  if (path === "/" || judge === "dog") query.set("judge", judge);
   return `${path}?${query}`;
 }
