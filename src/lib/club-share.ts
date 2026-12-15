@@ -40,7 +40,7 @@ export function clubPost(share: ClubShare) {
   const { id, locale, score } = share;
   const member = clubMembers[id];
   if (locale === "ja") {
-    return `「${member.title[0]}」\n私の映画コレクター重症度は ${score}% です\n\n${member.line[0]}\n\nあなたは何タイプ？`;
+    return `「${member.title[0]}」\n私の映画コレクター重症度は ${score}% です\n\n${member.line[0]}\n\nあなたは何タイプ？\n\n#映画コレクター重症度診断 #DiscOrDie`;
   }
   return `My film collector severity is ${score}%.\n\n${member.title[1]}\n${member.line[1]}\n\nWhat type is your shelf? #DiscOrDie`;
 }
