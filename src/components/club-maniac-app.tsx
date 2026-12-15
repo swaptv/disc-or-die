@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useLayoutEffect, useRef, useState } from "react";
 import { clubChoices, clubText, type ClubAnswer } from "@/lib/club";
 import {
-  maniacProgress, maniacQuestionCount, maniacQuestions, maniacReaction, maniacTieLimit, maniacTieOptions,
+  maniacProgress, maniacQuestionCount, maniacSeverity, maniacQuestions, maniacReaction, maniacTieLimit, maniacTieOptions,
   type ManiacId, type ManiacStep,
 } from "@/lib/club-maniac";
 import { maniacImagePath, maniacPost, maniacShareParams, type ManiacShare } from "@/lib/club-maniac-share";
@@ -91,19 +91,19 @@ function TieQuestion({ index, step, selected, onAnswer, onBack }: {
   </section>;
 }
 
-function ResultView({ ids, onReview, onRestart }: { ids: ManiacId[]; onReview: () => void; onRestart: () => void }) {
+function ResultView({ ids, score, onReview, onRestart }: { ids: ManiacId[]; score: number; onReview: () => void; onRestart: () => void }) {
   const { locale } = useLanguage();
   const judge = useCourtJudge();
-  const share: ManiacShare = { ids, locale, ...(judge === "dog" ? { judge } : {}) };
+  const share: ManiacShare = { ids, score, locale, ...(judge === "dog" ? { judge } : {}) };
   return <section className="court-flow court-result">
-    <ManiacCard ids={ids} locale={locale} heading animate />
-    <ClubShareDialog key={ids.join("-")} query={maniacShareParams(share)} post={maniacPost(share)} portrait={maniacImagePath(share, true)}
+    <ManiacCard ids={ids} score={score} locale={locale} heading animate />
+    <ClubShareDialog key={`${ids.join("-")}-${score}`} query={maniacShareParams(share)} post={maniacPost(share)} portrait={maniacImagePath(share, true)}
       note={clubText(locale, ["共有リンクを開くと、この会員証が表示されます。", "The share link shows this membership card."])}>
-      <ManiacCard ids={ids} locale={locale} />
+      <ManiacCard ids={ids} score={score} locale={locale} />
     </ClubShareDialog>
     <p className="fine-print maniac-fine-print">{clubText(locale, [
-      "称号は映画収集あるあるへの共感から選んでいます。医学的な評価でも、映画愛の優劣でもありません。",
-      "Titles are chosen from how much you relate to collector habits. They are not a medical assessment or a ranking of how much you love film.",
+      "重症度は基本12問の合計（24点満点）を％にした、映画収集あるあるへの共感度です。称号もその回答から選んでいます。医学的な評価でも、映画愛の優劣でもありません。",
+      "Severity is your total on the twelve main questions (out of 24) as a percentage: how much you relate to collector habits. Your title comes from the same answers. It is not a medical assessment or a ranking of how much you love film.",
     ])}</p>
     <Link className="club-next" href={courtLocation("/court", locale, judge)}>
       <ClubArt pose="pile" />
@@ -184,7 +184,7 @@ export function ClubManiacApp({ judge }: { judge: CourtJudge }) {
 
   return <CourtShell judge={judge}>
     <div ref={content}>
-      {result ? <ResultView ids={result}
+      {result ? <ResultView ids={result} score={maniacSeverity(answers) ?? 0}
         onReview={() => setStep(total + (progress?.steps.length ?? 0) - 1)}
         onRestart={() => { setAnswers([]); setTies([]); setStep(0); }} />
         : tieStep ? <TieQuestion key={step} index={tieIndex} step={tieStep} selected={ties[tieIndex]} onAnswer={answerTie} onBack={back} />

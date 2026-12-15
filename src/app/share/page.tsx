@@ -37,7 +37,7 @@ export async function generateMetadata({ searchParams }: ShareProps): Promise<Me
   const locale = await requestLocale(params.lang);
   if (params.v !== undefined && params.game === "maniac") {
     const share = readManiacShare(toSearchParams(params), locale);
-    const heading = share ? `${maniacTitle(share.ids, locale)} | DISC OR DIE` : "DISC OR DIE";
+    const heading = share ? `${maniacTitle(share.ids, locale)}${share.score === undefined ? "" : ` ${share.score}%`} | DISC OR DIE` : "DISC OR DIE";
     const description = share
       ? share.ids.map(id => clubText(locale, maniacMembers[id].line)).join(" ")
       : clubText(locale, ["映画コレクター重症度診断 マニアック版", "Film Collector Severity Check: Maniac Edition"]);

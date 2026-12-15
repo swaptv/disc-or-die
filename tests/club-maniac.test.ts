@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import type { ClubAnswer } from "../src/lib/club.ts";
 import {
-  isManiacResultSet, maniacArtFile, maniacIds, maniacMembers, maniacProgress, maniacQuestions, maniacResultSets,
+  isManiacResultSet, isManiacSeverity, maniacArtFile, maniacIds, maniacMembers, maniacPercent, maniacProgress, maniacQuestions, maniacResults, maniacSeverity,
   maniacShelfThreshold, maniacTieLimit, maniacTieOptions, maniacTieQuestions, maniacWeights, nextManiacTieQuestion,
   scoreManiac, type ManiacId,
 } from "../src/lib/club-maniac.ts";
@@ -161,30 +161,16 @@ test("tie-break questions cover each of their titles once and never repeat", () 
 
 test("all 531,441 answer sheets reach a result within three tie-breakers, and all twelve titles appear", () => {
   const sheet: ClubAnswer[] = new Array(maniacQuestions.length).fill(0);
-  const ties = new Map<string, number>();
   const firstPlace = new Map<string, number>();
-  let shelf = 0;
-  for (let n = 0; n < 3 ** sheet.length; n++) {
-    let rest = n;
-    for (let index = 0; index < sheet.length; index++) { sheet[index] = (rest % 3) as ClubAnswer; rest = Math.floor(rest / 3); }
-    const base = scoreManiac(sheet);
-    assert.ok(base);
-    if (base.kind === "shelf") { shelf++; continue; }
-    const key = base.candidates.join("-");
-    ties.set(key, (ties.get(key) ?? 0) + 1);
-    if (base.candidates.length === 1) firstPlace.set(key, (firstPlace.get(key) ?? 0) + 1);
-  }
-  assert.ok(shelf > 0);
-  // No title wins outright more than twice as often as another.
-  const counts = [...firstPlace.values()];
-  assert.equal(counts.length, 11);
-  assert.ok(Math.max(...counts) < Math.min(...counts) * 2, String(counts));
-
-  const results = new Set<string>(["12"]);
-  for (const key of ties.keys()) {
+  const finalsOf = new Map<string, string[]>();
+  const points = new Map<string, [number, number]>();
+  const finals = (key: string) => {
+    const known = finalsOf.get(key);
+    if (known) return known;
+    const found = new Set<string>();
     const walk = (candidates: ManiacId[], asked: string[]) => {
       const question = candidates.length > 1 && asked.length < maniacTieLimit ? nextManiacTieQuestion(candidates, asked) : null;
-      if (!question) { results.add(candidates.join("-")); return; }
+      if (!question) { found.add(candidates.join("-")); return; }
       assert.ok(!asked.includes(question.key));
       const options = maniacTieOptions(question, candidates);
       assert.ok(options.length >= 2);
@@ -192,19 +178,41 @@ test("all 531,441 answer sheets reach a result within three tie-breakers, and al
       for (const option of options) walk(option.ids, [...asked, question.key]);
     };
     walk(key.split("-") as ManiacId[], []);
+    finalsOf.set(key, [...found]);
+    return finalsOf.get(key)!;
+  };
+  for (let n = 0; n < 3 ** sheet.length; n++) {
+    let rest = n;
+    let total = 0;
+    for (let index = 0; index < sheet.length; index++) { sheet[index] = (rest % 3) as ClubAnswer; total += sheet[index]; rest = Math.floor(rest / 3); }
+    const base = scoreManiac(sheet);
+    assert.ok(base);
+    if (n % 97 === 0) assert.equal(maniacSeverity(sheet), Math.round(total * 100 / 24));
+    const results = base.kind === "shelf" ? ["12"] : finals(base.candidates.join("-"));
+    if (base.kind === "ranked" && base.candidates.length === 1) firstPlace.set(results[0], (firstPlace.get(results[0]) ?? 0) + 1);
+    for (const key of results) {
+      const range = points.get(key);
+      points.set(key, range ? [Math.min(range[0], total), Math.max(range[1], total)] : [total, total]);
+    }
   }
-  assert.deepEqual([...results].sort(), maniacResultSets.map(ids => ids.join("-")).sort());
-  for (const id of maniacIds) assert.ok(results.has(id), id);
+  // No title wins outright more than twice as often as another.
+  const counts = [...firstPlace.values()];
+  assert.equal(counts.length, 11);
+  assert.ok(Math.max(...counts) < Math.min(...counts) * 2, String(counts));
+  const table = Object.fromEntries(maniacResults.map(({ ids, points: range }) => [ids.join("-"), [...range]]));
+  assert.deepEqual(Object.fromEntries([...points].sort()), Object.fromEntries(Object.entries(table).sort()));
+  for (const id of maniacIds) assert.ok(points.has(id), id);
 });
 
 test("maniac shares carry one title or a reachable tie, with the guide and language", () => {
-  const single = { ids: ["05" as const], locale: "ja" as const };
-  assert.equal(maniacShareParams(single).toString(), "v=2&game=maniac&ids=05&lang=ja");
+  const single = { ids: ["05" as const], score: 42, locale: "ja" as const };
+  assert.equal(maniacShareParams(single).toString(), "v=2&game=maniac&ids=05&score=42&lang=ja");
   assert.deepEqual(readManiacShare(maniacShareParams(single), "en"), single);
-  const tie = { ids: ["02", "08"] as ManiacId[], locale: "en" as const, judge: "dog" as const };
-  assert.equal(maniacShareParams(tie).toString(), "v=2&game=maniac&ids=02-08&lang=en&judge=dog");
+  const tie = { ids: ["02", "08"] as ManiacId[], score: 42, locale: "en" as const, judge: "dog" as const };
+  assert.equal(maniacShareParams(tie).toString(), "v=2&game=maniac&ids=02-08&score=42&lang=en&judge=dog");
   assert.deepEqual(readManiacShare(maniacShareParams(tie), "ja"), tie);
-  assert.equal(maniacImagePath(tie, true), "/share/maniac-image?v=2&game=maniac&ids=02-08&lang=en&judge=dog&format=portrait");
+  assert.equal(maniacImagePath(tie, true), "/share/maniac-image?v=2&game=maniac&ids=02-08&score=42&lang=en&judge=dog&format=portrait");
+  // Links made before severity was added still open, without it.
   assert.deepEqual(readManiacShare(new URLSearchParams("v=2&game=maniac&ids=12"), "en"), { ids: ["12"], locale: "en" });
   assert.deepEqual(readManiacShare(new URLSearchParams("v=2&game=maniac&ids=01&judge=cat"), "ja"), { ids: ["01"], locale: "ja" });
   assert.ok(isManiacResultSet(["01", "04"]));
@@ -213,14 +221,31 @@ test("maniac shares carry one title or a reachable tie, with the guide and langu
     "v=2&game=maniac", "v=2&game=maniac&ids=", "v=2&game=maniac&ids=13", "v=2&game=maniac&ids=00", "v=2&game=maniac&ids=1",
     "v=2&game=maniac&ids=08-02", "v=2&game=maniac&ids=02-02", "v=2&game=maniac&ids=02-03", "v=2&game=maniac&ids=02-08-12",
     "v=2&game=maniac&ids=12-01", "v=2&game=maniac&ids=02--08", "v=2&game=maniac&ids=02,08", "v=2&game=maniac&ids=__proto__",
-    "v=2&game=maniac&ids=05&ids=06", "v=2&game=maniac&ids=05&score=50", "v=2&game=club&ids=05", "v=3&game=maniac&ids=05",
+    "v=2&game=maniac&ids=05&ids=06", "v=2&game=club&ids=05", "v=3&game=maniac&ids=05",
     "v=2&game=maniac&ids=05&lang=fr", "v=2&game=maniac&ids=05&judge=bird",
+    "v=2&game=maniac&ids=05&score=", "v=2&game=maniac&ids=05&score=101", "v=2&game=maniac&ids=05&score=-4", "v=2&game=maniac&ids=05&score=042",
+    "v=2&game=maniac&ids=05&score=4.2", "v=2&game=maniac&ids=05&score=5", "v=2&game=maniac&ids=05&score=100", "v=2&game=maniac&ids=12&score=79",
+    "v=2&game=maniac&ids=02-08&score=46", "v=2&game=maniac&ids=05&score=42&score=42",
   ]) assert.equal(parse(query), null, query);
+  for (const query of ["v=2&game=maniac&ids=05&score=0", "v=2&game=maniac&ids=05&score=96", "v=2&game=maniac&ids=12&score=83",
+    "v=2&game=maniac&ids=12&score=100", "v=2&game=maniac&ids=01-04&score=58", "v=2&game=maniac&ids=01-04&score=63"]) assert.ok(parse(query), query);
+});
+
+test("severity is the twelve base answers out of 24 points, rounded to a whole percent", () => {
+  assert.equal(maniacSeverity(same(0)), 0);
+  assert.equal(maniacSeverity(same(1)), 50);
+  assert.equal(maniacSeverity(same(2)), 100);
+  assert.equal(maniacSeverity(shown("111011121100")), 42);
+  assert.equal(maniacSeverity(same(2).slice(0, 11)), null);
+  assert.deepEqual(Array.from({ length: 25 }, (_, points) => maniacPercent(points)).slice(0, 6), [0, 4, 8, 13, 17, 21]);
+  assert.ok(isManiacSeverity(["02", "08"], 42) && !isManiacSeverity(["02", "08"], 38));
 });
 
 test("maniac posts list every title with its description", () => {
-  assert.equal(maniacPost({ ids: ["07"], locale: "ja" }),
-    "「セールの申し子」\n映画コレクター重症度診断・マニアック版の結果です\n\n定価では買わないが、セールで10枚買う。\n\nあなたは何タイプ？\n#映画コレクター重症度診断 #DiscOrDie");
+  assert.equal(maniacPost({ ids: ["07"], score: 63, locale: "ja" }),
+    "「セールの申し子」\n私の映画コレクター重症度（マニアック版）は 63% です\n\n定価では買わないが、セールで10枚買う。\n\nあなたは何タイプ？\n#映画コレクター重症度診断 #DiscOrDie");
+  assert.match(maniacPost({ ids: ["07"], locale: "ja" }), /\n映画コレクター重症度診断・マニアック版の結果です\n/);
+  assert.match(maniacPost({ ids: ["07"], score: 63, locale: "en" }), /^My film collector severity \(Maniac Edition\) is 63%\.\n\nChild of the Sale\n/);
   assert.match(maniacPost({ ids: ["02", "08"], locale: "ja" }), /^「永遠の買い直し職人」×「海外盤密輸王」\n/);
   assert.match(maniacPost({ ids: ["02", "08"], locale: "en" }), /\n\nEternal Rebuying Artisan × King of Import Discs\n/);
 });

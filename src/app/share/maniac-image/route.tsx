@@ -49,16 +49,27 @@ async function renderCardImage(share: ManiacShare, portrait: boolean) {
     border: "3px solid #b52414", color: "#b52414", fontSize: portrait ? 30 : 22, fontWeight: 900 }}>
     {clubText(locale, ["マニアック版", "MANIAC EDITION"])}
   </span>;
+  const severity = (size: number, row = false) => share.score === undefined ? null
+    : <div style={{ display: "flex", flexDirection: row ? "row" : "column", alignItems: row ? "baseline" : "flex-start", gap: row ? 14 : 0 }}>
+      <span style={{ fontSize: Math.round(size * .26), fontWeight: 900 }}>{clubText(locale, ["重症度", "SEVERITY"])}</span>
+      <span style={{ display: "flex", alignItems: "baseline", fontWeight: 900, letterSpacing: -Math.round(size / 26), fontSize: size, lineHeight: 1 }}>
+        {share.score}<span style={{ fontSize: Math.round(size * .45), letterSpacing: -2 }}>%</span>
+      </span>
+    </div>;
   let body;
   if (ids.length === 1) {
     const member = maniacMembers[ids[0]];
-    const art = portrait ? 620 : 430;
+    const art = portrait ? (share.score === undefined ? 620 : 560) : 420;
     body = <div style={{ display: "flex", flexGrow: 1, flexDirection: portrait ? "column" : "row",
       alignItems: "center", justifyContent: "center", gap: portrait ? 8 : 28 }}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={dataUrl(images[0])} alt="" width={art} height={art} />
-      <div style={{ display: "flex", flexDirection: "column", width: portrait ? "100%" : 640, gap: portrait ? 20 : 14 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={dataUrl(images[0])} alt="" width={art} height={art} />
+        {portrait && severity(share.score === 100 ? 166 : 200)}
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", width: portrait ? "100%" : 650, gap: portrait ? 20 : 12 }}>
         {label}
+        {!portrait && severity(110, true)}
         <div style={{ display: "flex", fontWeight: 900, lineHeight: 1.14, letterSpacing: portrait ? -4 : -2,
           fontSize: portrait ? (ja ? 84 : 66) : (ja ? 58 : 46) }}>{clubText(locale, member.title)}</div>
         <div style={{ display: "flex", fontSize: portrait ? 40 : 29, lineHeight: 1.4 }}>{clubText(locale, member.line)}</div>
@@ -72,7 +83,7 @@ async function renderCardImage(share: ManiacShare, portrait: boolean) {
     const art = portrait ? Math.min(380, Math.floor(900 / ids.length) - 40) : Math.min(240, Math.floor(column * .42));
     const words = column - art - (portrait ? 28 : 14);
     body = <div style={{ display: "flex", flexGrow: 1, flexDirection: "column", justifyContent: "center", gap: portrait ? 18 : 14 }}>
-      {label}
+      <div style={{ display: "flex", alignItems: "center", gap: portrait ? 32 : 24 }}>{label}{severity(portrait ? 110 : 64, true)}</div>
       <div style={{ display: "flex", flexDirection: portrait ? "column" : "row", gap }}>
         {ids.map((id, index) => {
           const member = maniacMembers[id];
@@ -84,7 +95,7 @@ async function renderCardImage(share: ManiacShare, portrait: boolean) {
             <img src={dataUrl(images[index])} alt="" width={art} height={art} />
             <div style={{ display: "flex", flexDirection: "column", width: words, gap: portrait ? 12 : 8 }}>
               <div style={{ display: "flex", fontWeight: 900, lineHeight: 1.15, letterSpacing: portrait ? -2 : -1,
-                fontSize: portrait ? (ja ? 60 : 48) : (ja ? 38 : 30) }}>{clubText(locale, member.title)}</div>
+                fontSize: portrait ? (ja ? 60 : 48) : (ja ? 34 : 30) }}>{clubText(locale, member.title)}</div>
               <div style={{ display: "flex", fontSize: portrait ? 34 : 23, lineHeight: 1.4 }}>{clubText(locale, member.line)}</div>
             </div>
           </div>;

@@ -1,14 +1,17 @@
 import { BASE_PATH } from "./base-path.ts";
-import { isManiacId, isManiacResultSet, maniacIds, maniacMembers, type ManiacId } from "./club-maniac.ts";
+import { isManiacId, isManiacResultSet, isManiacSeverity, maniacIds, maniacMembers, type ManiacId } from "./club-maniac.ts";
 import type { CourtJudge } from "./court-judge.ts";
 import { isLocale, type Locale } from "./i18n.ts";
 
-/** One title, or the titles still tied after the tie-break questions, in title order. */
-export type ManiacShare = { ids: ManiacId[]; locale: Locale; judge?: CourtJudge };
+/**
+ * One title, or the titles still tied after the tie-break questions, in title order, with the severity (%).
+ * Links made before severity was added have no score and show the card without it.
+ */
+export type ManiacShare = { ids: ManiacId[]; score?: number; locale: Locale; judge?: CourtJudge };
 
-/** `v=2&game=maniac&ids=02-08&lang=ja&judge=dog`. Only results the diagnosis can produce are accepted. */
+/** `v=2&game=maniac&ids=02-08&score=42&lang=ja&judge=dog`. Only results and severities the diagnosis can produce are accepted. */
 export function readManiacShare(params: URLSearchParams, fallbackLocale: Locale): ManiacShare | null {
-  const allowed = ["v", "game", "ids", "lang", "judge"];
+  const allowed = ["v", "game", "ids", "score", "lang", "judge"];
   const keys = [...params.keys()];
   if (keys.some(key => !allowed.includes(key)) || new Set(keys).size !== keys.length) return null;
   if (params.get("v") !== "2" || params.get("game") !== "maniac") return null;
@@ -18,15 +21,19 @@ export function readManiacShare(params: URLSearchParams, fallbackLocale: Locale)
   if (!ids.every(isManiacId)) return null;
   const ordered = ids.every((id, index) => index === 0 || maniacIds.indexOf(ids[index - 1]) < maniacIds.indexOf(id));
   if (!ordered || !isManiacResultSet(ids)) return null;
+  const rawScore = params.get("score");
+  if (rawScore !== null && (!/^(?:0|[1-9]\d{0,2})$/.test(rawScore) || !isManiacSeverity(ids, Number(rawScore)))) return null;
   const lang = params.get("lang");
   const judge = params.get("judge");
   if (lang !== null && !isLocale(lang)) return null;
   if (judge !== null && judge !== "dog" && judge !== "cat") return null;
-  return { ids, locale: lang ?? fallbackLocale, ...(judge === "dog" ? { judge } : {}) };
+  return { ids, ...(rawScore === null ? {} : { score: Number(rawScore) }), locale: lang ?? fallbackLocale, ...(judge === "dog" ? { judge } : {}) };
 }
 
 export function maniacShareParams(share: ManiacShare) {
-  const params = new URLSearchParams({ v: "2", game: "maniac", ids: share.ids.join("-"), lang: share.locale });
+  const params = new URLSearchParams({ v: "2", game: "maniac", ids: share.ids.join("-") });
+  if (share.score !== undefined) params.set("score", String(share.score));
+  params.set("lang", share.locale);
   if (share.judge === "dog") params.set("judge", share.judge);
   return params;
 }
@@ -42,9 +49,11 @@ export function maniacPost(share: ManiacShare) {
   if (share.locale === "ja") {
     const titles = members.map(member => `「${member.title[0]}」`).join("×");
     const lines = members.map(member => member.line[0]).join("\n");
-    return `${titles}\n映画コレクター重症度診断・マニアック版の結果です\n\n${lines}\n\nあなたは何タイプ？\n#映画コレクター重症度診断 #DiscOrDie`;
+    const severity = share.score === undefined ? "映画コレクター重症度診断・マニアック版の結果です" : `私の映画コレクター重症度（マニアック版）は ${share.score}% です`;
+    return `${titles}\n${severity}\n\n${lines}\n\nあなたは何タイプ？\n#映画コレクター重症度診断 #DiscOrDie`;
   }
   const titles = members.map(member => member.title[1]).join(" × ");
   const lines = members.map(member => member.line[1]).join("\n");
-  return `My Film Collector Severity Check (Maniac Edition) result:\n\n${titles}\n${lines}\n\nWhat type is your shelf? #DiscOrDie`;
+  const severity = share.score === undefined ? "My Film Collector Severity Check (Maniac Edition) result:" : `My film collector severity (Maniac Edition) is ${share.score}%.`;
+  return `${severity}\n\n${titles}\n${lines}\n\nWhat type is your shelf? #DiscOrDie`;
 }

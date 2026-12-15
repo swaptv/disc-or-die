@@ -125,6 +125,10 @@ html[lang="ja"] .club-title, html[lang="ja"] .club-card .court-remark { word-bre
   vertical-align: middle;
 }
 .maniac-figure { margin: 10px 0 0; }
+.maniac-score-figure { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+.maniac-score-figure .court-art { width: min(100%, 260px); }
+.maniac-score-row .club-score { flex-direction: row !important; align-items: baseline !important; gap: 10px; margin: 0 0 4px; }
+.maniac-score-row .club-score strong { font-size: clamp(44px, 11vw, 64px); }
 .maniac-figure .court-art { width: min(100%, 300px); margin: 0 auto; }
 .court-dialog .maniac-figure .court-art { width: min(100%, 180px); }
 .maniac-joint-title > span { display: block; }

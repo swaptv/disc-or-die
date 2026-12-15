@@ -14,7 +14,7 @@ export function ClubManiacShareView({ share }: { share: ManiacShare | null }) {
   const judge: CourtJudge = share?.judge ?? "cat";
   return <CourtShell judge={judge}>
     <section className="court-flow court-result">
-      {share ? <ManiacCard ids={share.ids} locale={locale} heading /> : <article className="court-paper">
+      {share ? <ManiacCard ids={share.ids} score={share.score} locale={locale} heading /> : <article className="court-paper">
         <ClubArt pose="hug" />
         <h1>{clubText(locale, ["会員証が見つかりません", "Membership card unavailable"])}</h1>
         <p>{clubText(locale, ["映画コレクター重症度診断のマニアック版で、自分の会員証を作れます。", "You can make your own card with the Maniac Edition of the Film Collector Severity Check."])}</p>

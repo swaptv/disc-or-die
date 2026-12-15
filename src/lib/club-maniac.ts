@@ -249,13 +249,52 @@ export function maniacReaction(step: number): { text: Copy; pose: "hug" | "pile"
   return { text: ["あと少し。最後の棚まで来ました。", "Almost there. This is the last shelf."], pose: "hug" };
 }
 
+/** Severity: the twelve base answers out of 24 points, as a whole percentage. Tie-break answers do not count. */
+export function maniacSeverity(answers: ManiacAnswers) {
+  const sheet = readSheet(answers);
+  if (!sheet) return null;
+  return maniacPercent(maniacIds.reduce((sum, id) => sum + sheet[id], 0));
+}
+
+export function maniacPercent(points: number) {
+  return Math.round(points * 100 / (maniacQuestionCount * 2));
+}
+
 /**
- * Every result some set of answers can produce: the single titles, and the titles still tied after three tie-break
- * questions. tests/club-maniac.test.ts rebuilds this list from all 3^12 base answer sheets and every tie-break path.
+ * Every result some set of answers can produce, with the lowest and highest base total (0–24) it appears with:
+ * the single titles, and the titles still tied after three tie-break questions.
+ * tests/club-maniac.test.ts rebuilds this table from all 3^12 base answer sheets and every tie-break path.
  */
-export const maniacResultSets: readonly (readonly ManiacId[])[] = [...maniacIds.map(id => [id]), ["01", "04"], ["02", "08"]];
+export const maniacResults: readonly { ids: readonly ManiacId[]; points: readonly [number, number] }[] = [
+  { ids: ["01"], points: [0, 23] },
+  { ids: ["02"], points: [0, 20] },
+  { ids: ["03"], points: [0, 23] },
+  { ids: ["04"], points: [0, 23] },
+  { ids: ["05"], points: [0, 23] },
+  { ids: ["06"], points: [0, 23] },
+  { ids: ["07"], points: [0, 23] },
+  { ids: ["08"], points: [0, 23] },
+  { ids: ["09"], points: [0, 20] },
+  { ids: ["10"], points: [0, 23] },
+  { ids: ["11"], points: [0, 21] },
+  { ids: ["12"], points: [20, 24] },
+  { ids: ["01", "04"], points: [14, 15] },
+  { ids: ["02", "08"], points: [10, 10] },
+];
+
+function findResult(ids: readonly ManiacId[]) {
+  const key = ids.join("-");
+  return maniacResults.find(result => result.ids.join("-") === key);
+}
 
 export function isManiacResultSet(ids: readonly ManiacId[]) {
-  const key = ids.join("-");
-  return maniacResultSets.some(set => set.join("-") === key);
+  return findResult(ids) !== undefined;
+}
+
+/** Whether `severity` (%) can appear with this result. */
+export function isManiacSeverity(ids: readonly ManiacId[], severity: number) {
+  const result = findResult(ids);
+  if (!result || !Number.isInteger(severity)) return false;
+  for (let points = result.points[0]; points <= result.points[1]; points++) if (maniacPercent(points) === severity) return true;
+  return false;
 }

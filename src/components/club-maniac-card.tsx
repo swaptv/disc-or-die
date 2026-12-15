@@ -14,8 +14,15 @@ export function ManiacArt({ id, priority = false }: { id: ManiacId; priority?: b
 }
 
 /** The maniac edition card. Tied titles share one card, each with its own picture and description. */
-export function ManiacCard({ ids, locale, animate = false, heading = false }: {
-  ids: readonly ManiacId[]; locale: Locale; animate?: boolean; heading?: boolean;
+function Severity({ score, locale }: { score: number; locale: Locale }) {
+  return <p className="club-score">
+    <small>{clubText(locale, ["重症度", "Severity"])}</small>
+    <strong>{score}<span>%</span></strong>
+  </p>;
+}
+
+export function ManiacCard({ ids, score, locale, animate = false, heading = false }: {
+  ids: readonly ManiacId[]; score?: number; locale: Locale; animate?: boolean; heading?: boolean;
 }) {
   const Title = heading ? "h1" : "p";
   const single = ids.length === 1;
@@ -26,7 +33,9 @@ export function ManiacCard({ ids, locale, animate = false, heading = false }: {
       <span className="club-number">No. {ids.join(" × ")}</span>
     </header>
     {single ? <>
-      <div className="maniac-figure"><ManiacArt id={ids[0]} priority={heading} /></div>
+      {score === undefined
+        ? <div className="maniac-figure"><ManiacArt id={ids[0]} priority={heading} /></div>
+        : <div className="club-card-figure maniac-score-figure"><ManiacArt id={ids[0]} priority={heading} /><Severity score={score} locale={locale} /></div>}
       <Title className="club-title" {...titleProps}>{clubText(locale, maniacMembers[ids[0]].title)}</Title>
       <p className="court-remark">{clubText(locale, maniacMembers[ids[0]].line)}</p>
     </> : <>
@@ -34,6 +43,7 @@ export function ManiacCard({ ids, locale, animate = false, heading = false }: {
         {ids.map((id, index) => <span key={id}>{index > 0 && <span className="red">× </span>}{clubText(locale, maniacMembers[id].title)}</span>)}
       </Title>
       <p className="maniac-tie-note">{clubText(locale, ["追加質問でも決着がつかず、称号を併記しています。", "Even the tie-breakers couldn't split these, so you hold them together."])}</p>
+      {score !== undefined && <div className="maniac-score-row"><Severity score={score} locale={locale} /></div>}
       <ul className="maniac-entries">
         {ids.map(id => <li key={id}>
           <ManiacArt id={id} priority={heading} />
