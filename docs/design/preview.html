@@ -20,12 +20,35 @@ h1{font-size:clamp(27px,5vw,66px);line-height:1.2;letter-spacing:-.05em;margin:4
 .cover,.paper{background:var(--paper);color:var(--ink);padding:5%;position:relative}
 .cover{display:flex;flex-direction:column;container-type:inline-size}
 .label{border-block:2px solid;padding:6px 0}
-.art{background:url(cats-v2.png) 0 0/200% auto no-repeat;aspect-ratio:1;mix-blend-mode:multiply;flex:none;width:100px}
-.fan{background-position:right top}
-.shock,.love,.happy,.inspect{background-image:url(reactions-v2.png)}
-.shock{background-position:right top}.love{background-position:right bottom}.inspect{background-position:left bottom}
-.cover .art{width:74%;aspect-ratio:4/3;background-position-y:center;margin:2% auto}
+.portrait-options{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px;padding:0;border:0}
+.portrait-options legend{margin-bottom:6px;padding:0;font-size:14px}
+.portrait-options label{display:flex;gap:6px;align-items:center;min-height:44px;padding:6px 12px;border:1px solid #716e67;cursor:pointer}
+.portrait-options label:has(:checked){background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.portrait-options input{margin:0;accent-color:#b52414}
+.art {
+  background:var(--portrait-sheet, url(cats-v3.png)) left top / 300% auto no-repeat;
+  aspect-ratio:1;
+  mix-blend-mode:multiply;
+  flex:none;
+  width:100px;
+}
+body:has(#dog:checked){--portrait-sheet:url(dogs-v1.png)}
+.fan{background-position:center top}
+.happy{background-position:right top}
+.shock{background-position:left bottom}
+.inspect{background-position:center bottom}
+.love{background-position:right bottom}
+body:has(#previous:checked) .art{background-image:url(cats-v2.png);background-size:200% auto}
+body:has(#previous:checked) .fan{background-position:right top}
+body:has(#previous:checked) :is(.happy,.shock,.inspect,.love){background-image:url(reactions-v2.png)}
+body:has(#previous:checked) .happy{background-position:left top}
+body:has(#previous:checked) .shock{background-position:right top}
+body:has(#previous:checked) .inspect{background-position:left bottom}
+.cover .art{width:74%;margin:-7% auto -4%}
 .cover h2{font-size:8cqw;line-height:1.3;letter-spacing:-.05em;font-weight:1000}
+.cover:hover{text-decoration:none}
+.cover:hover h2{text-decoration:underline;text-underline-offset:.12em}
+.cover:focus-visible{outline:2px solid var(--red);outline-offset:3px}
 .cover p{font-weight:bold;margin:6px 0 18px;font-size:clamp(14px,4cqw,19px)}
 .action{background:var(--red);color:#111;padding:14px 18px;font-weight:900;min-height:52px;margin-top:auto}
 .cover:last-child .action{background:var(--ink);color:var(--paper)}
@@ -54,13 +77,19 @@ h1{font-size:clamp(27px,5vw,66px);line-height:1.2;letter-spacing:-.05em;margin:4
 .score span{font-size:.55em}
 .links{display:flex;justify-content:space-around;margin:16px 0;font-size:14px}
 .details{font-size:14px;color:#cbc5b8;margin-top:16px}
+.pose-gallery{margin-top:16px}
+.pose-gallery summary{cursor:pointer;padding:10px 0;font-weight:700}
+.poses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.poses figure{background:var(--paper);color:var(--ink);text-align:center;margin:0;padding:0 8px 8px}
+.poses .art{width:min(100%,176px);margin:auto}
+.poses figcaption{font-size:13px}
 footer{margin-top:40px;flex-wrap:wrap}
 @media(max-width:760px){
 .shelves,.frames{grid-template-columns:1fr;gap:16px}
 body{max-width:510px}
 .logo{font-size:19px}header small{font-size:10px}
 h1{margin:25px 0}
-.cover .art{width:58%}
+.cover .art{width:58%;margin:-5% auto -2%}
 .frame{padding:14px}
 .section{margin-top:36px}
 }
@@ -68,23 +97,40 @@ h1{margin:25px 0}
 <header id="top"><div class="logo">DISC <em>/</em> OR DIE®</div><small>DESIGN STUDY &nbsp; 01–02</small></header>
 <main>
 <h1>映画を愛しすぎた人たちへ<em>。</em></h1>
+<fieldset class="portrait-options">
+<legend>画面見本のイラストを切り替える</legend>
+<label><input id="cat" name="portrait" type="radio" checked>丸顔の猫</label>
+<label><input id="dog" name="portrait" type="radio">垂れ耳の犬</label>
+<label><input id="previous" name="portrait" type="radio">前回の猫</label>
+</fieldset>
 <div class="shelves">
 <a class="cover" href="#court">
 <div class="label">DOD — 001 <span>THE DISC COURT</span></div>
-<div class="art" role="img" aria-label="木槌を机に置き、頬杖をつく猫の裁判長"></div>
+<div class="art" role="img" aria-label="木槌を机に置き、頬杖をつく裁判長"></div>
 <h2>映画購入裁判</h2>
 <p>その一本、買う理由を述べよ。</p>
 <div class="action">出廷する <small>全6問　↘</small></div>
 </a>
 <a class="cover" href="#club">
 <div class="label">DOD — 002 <span>COLLECTORS CLUB</span></div>
-<div class="art fan" role="img" aria-label="ディスクの箱を抱えて目をそらす猫"></div>
+<div class="art fan" role="img" aria-label="積んだディスクの箱から顔をのぞかせるコレクター"></div>
 <h2>映画コレクター重症度診断</h2>
 <p>観るのが先か、棚が埋まるのが先か。</p>
 <div class="action">診断する <small>全10問　↘</small></div>
 </a>
 </div>
 <p class="details">デザイン見本です。上の表紙から各画面例に移動できます。以下の回答や共有ボタンは表示例です。</p>
+<details class="pose-gallery">
+<summary>6つのポーズを見る</summary>
+<div class="poses">
+<figure><div class="art"></div><figcaption>裁判長</figcaption></figure>
+<figure><div class="art fan"></div><figcaption>買いすぎた日</figcaption></figure>
+<figure><div class="art happy"></div><figcaption>満足げな裁判長</figcaption></figure>
+<figure><div class="art shock"></div><figcaption>困った裁判長</figcaption></figure>
+<figure><div class="art inspect"></div><figcaption>仕様を確認中</figcaption></figure>
+<figure><div class="art love"></div><figcaption>お気に入りの一本</figcaption></figure>
+</div>
+</details>
 <h2 class="section" id="court"><em>01　/</em>　映画購入裁判</h2>
 <div class="frames">
 <section class="frame">
