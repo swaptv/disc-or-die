@@ -31,3 +31,15 @@ test("court posts use the dedicated Japanese and English hashtags", () => {
   assert.equal(courtPost({ id: "cover", locale: "en" }, "The Thing").split("\n").at(-1),
     "#DiscOrDie_Court");
 });
+
+test("dog verdicts retain their judge in named and anonymous shares", () => {
+  const movie = { title: "The Thing", price: null };
+  const named = courtShareFromMovie("cover", movie, true, "ja", "dog");
+  const anonymous = courtShareFromMovie("cover", movie, false, "ja", "dog");
+  assert.deepEqual(readCourtShare(courtShareParams(named), "ja"), named);
+  assert.deepEqual(readCourtShare(courtShareParams(anonymous), "ja"), anonymous);
+  assert.match(courtImagePath(anonymous, true), /judge=dog&format=portrait$/);
+  const invalid = courtShareParams(anonymous);
+  invalid.set("judge", "unknown");
+  assert.equal(readCourtShare(invalid, "ja"), null);
+});

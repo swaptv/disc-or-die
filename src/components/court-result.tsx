@@ -8,18 +8,20 @@ import type { ShopConfig } from "@/lib/affiliate";
 import type { MovieInfo } from "@/lib/types";
 import { useLanguage } from "./language-provider";
 import { CourtPaper, CourtSpeech } from "./court-paper";
+import { useCourtJudge } from "./court-shell";
 import { ShopLinks } from "./shop-links";
 
 export type AfterVerdict = "closed" | "contempt" | null;
 
 function CourtShareDialog({ id, movie }: { id: VerdictId; movie: MovieInfo }) {
   const { locale } = useLanguage();
+  const judge = useCourtJudge();
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const [named, setNamed] = useState(true);
   const [origin, setOrigin] = useState(siteOrigin);
   const [copied, setCopied] = useState(false);
-  const share = courtShareFromMovie(id, movie, named, locale);
+  const share = courtShareFromMovie(id, movie, named, locale, judge);
   const publicUrl = `${origin}${BASE_PATH}/share?${courtShareParams(share)}`;
   const post = courtPost(share, named ? movie.title : null);
   const xUrl = `https://twitter.com/intent/tweet?${new URLSearchParams({ text: post, url: publicUrl })}`;
@@ -86,7 +88,7 @@ export function CourtResult({
     : courtText(locale, ["原判決を支持します。", "The original verdict stands."]);
 
   return <section className="court-flow court-result">
-    <CourtPaper key={id} id={id} title={movie.title} locale={locale} heading animate />
+    <CourtPaper key={`paper-${id}`} id={id} title={movie.title} locale={locale} heading animate />
     {appeal && <div className="court-notice" role="status">
       {original === id ? appealMessage : <>
         {courtText(locale, ["原判決", "Original verdict"])} {courtText(locale, courtVerdicts[original].stamp)}
@@ -94,7 +96,7 @@ export function CourtResult({
         {courtText(locale, ["再審", "On appeal"])} {courtText(locale, courtVerdicts[id].stamp)}
       </>}
     </div>}
-    <CourtShareDialog key={id} id={id} movie={movie} />
+    <CourtShareDialog key={`share-${id}`} id={id} movie={movie} />
     <div className="court-result-actions">
       <button type="button" className="secondary" onClick={() => onAfter("closed")}>{courtText(locale, ["判決に従う", "Accept the verdict"])}</button>
       {!allowed && !appeal && <button type="button" className="secondary" ref={appealButton} onClick={() => appealDialog.current?.showModal()}>{courtText(locale, ["控訴する", "Appeal"])}</button>}

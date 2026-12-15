@@ -21,6 +21,18 @@
   letter-spacing: -.045em;
   text-wrap: balance;
 }
+.court-judge-choice {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  min-inline-size: 0; margin: 0 0 16px; padding: 0; border: 0;
+}
+.court-judge-choice legend { margin-bottom: 6px; font-size: 14px; }
+.court-judge-choice label {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 44px; padding: 7px 11px; border: 1px solid #777b6b; cursor: pointer;
+  font-size: 14px; font-weight: 700;
+}
+.court-judge-choice label:has(:checked) { background: var(--court-paper); color: var(--court-ink); }
+.court-judge-choice input { margin: 0; accent-color: var(--court-stamp); }
 .court-cover {
   display: grid;
   grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);

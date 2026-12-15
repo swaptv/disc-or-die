@@ -3,12 +3,13 @@ import { courtText, courtVerdicts, isVerdictId, type VerdictId } from "./court.t
 import { isLocale, type Locale } from "./i18n.ts";
 import { isMovieId } from "./tmdb-api.ts";
 import type { MovieInfo } from "./types.ts";
+import type { CourtJudge } from "./court-judge.ts";
 
 export const siteOrigin = "https://discordie.swaptv.tokyo";
 export const courtFallbackImage = `${BASE_PATH}/court/preview.png`;
 export type QueryParams = Record<string, string | string[] | undefined>;
 type CourtSubject = { tmdb: string; title?: never } | { title: string; tmdb?: never } | { tmdb?: never; title?: never };
-export type CourtShare = { id: VerdictId; locale: Locale } & CourtSubject;
+export type CourtShare = { id: VerdictId; locale: Locale; judge?: CourtJudge } & CourtSubject;
 
 export function cleanCourtTitle(title: string) {
   return Array.from(title.replace(/[\p{Cc}\u2028\u2029\u202a-\u202e\u2066-\u2069]/gu, " ").replace(/\s+/gu, " ").trim())
@@ -16,36 +17,40 @@ export function cleanCourtTitle(title: string) {
 }
 
 export function readCourtShare(params: URLSearchParams, fallbackLocale: Locale): CourtShare | null {
-  const allowed = ["v", "game", "id", "tmdb", "title", "lang"];
+  const allowed = ["v", "game", "id", "tmdb", "title", "lang", "judge"];
   const keys = [...params.keys()];
   if (keys.some(key => !allowed.includes(key)) || new Set(keys).size !== keys.length) return null;
   const id = params.get("id");
   const lang = params.get("lang");
+  const judge = params.get("judge");
   if (params.get("v") !== "2" || params.get("game") !== "court" || !id || !isVerdictId(id)) return null;
   if (lang !== null && !isLocale(lang)) return null;
+  if (judge !== null && judge !== "dog" && judge !== "cat") return null;
 
-  const locale = lang ?? fallbackLocale;
+  const verdict: CourtShare = { id, locale: lang ?? fallbackLocale, ...(judge === "dog" ? { judge } : {}) };
   const tmdb = params.get("tmdb");
   const title = params.get("title");
-  if (tmdb !== null) return title === null && isMovieId(tmdb) ? { id, locale, tmdb } : null;
+  if (tmdb !== null) return title === null && isMovieId(tmdb) ? { ...verdict, tmdb } : null;
   if (title !== null) {
     const clean = cleanCourtTitle(title);
-    return clean ? { id, locale, title: clean } : null;
+    return clean ? { ...verdict, title: clean } : null;
   }
-  return { id, locale };
+  return verdict;
 }
 
-export function courtShareFromMovie(id: VerdictId, movie: MovieInfo, named: boolean, locale: Locale): CourtShare {
-  if (!named) return { id, locale };
-  if (movie.tmdb) return { id, locale, tmdb: String(movie.tmdb.id) };
+export function courtShareFromMovie(id: VerdictId, movie: MovieInfo, named: boolean, locale: Locale, judge: CourtJudge = "cat"): CourtShare {
+  const verdict: CourtShare = { id, locale, ...(judge === "dog" ? { judge } : {}) };
+  if (!named) return verdict;
+  if (movie.tmdb) return { ...verdict, tmdb: String(movie.tmdb.id) };
   const title = cleanCourtTitle(movie.title);
-  return title ? { id, locale, title } : { id, locale };
+  return title ? { ...verdict, title } : verdict;
 }
 
 export function courtShareParams(share: CourtShare) {
   const params = new URLSearchParams({ v: "2", game: "court", id: share.id, lang: share.locale });
   if (share.tmdb) params.set("tmdb", share.tmdb);
   if (share.title) params.set("title", share.title);
+  if (share.judge === "dog") params.set("judge", share.judge);
   return params;
 }
 

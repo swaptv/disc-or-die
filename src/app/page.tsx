@@ -4,11 +4,12 @@ import { LanguageProvider } from "@/components/language-provider";
 import { resolveCourtEntry } from "@/lib/court-server";
 import type { QueryParams } from "@/lib/court-share";
 import { requestLocale } from "@/lib/locale-server";
+import { courtJudge } from "@/lib/court-judge";
 
 export default async function Page({ searchParams }: { searchParams: Promise<QueryParams> }) {
   const query = await searchParams;
   const locale = await requestLocale(query.lang);
   return <LanguageProvider initialLocale={locale}>
-    {query.tmdb !== undefined ? <CourtApp {...await resolveCourtEntry(query, locale)} /> : <CourtHome />}
+    {query.tmdb !== undefined ? <CourtApp {...await resolveCourtEntry(query, locale)} /> : <CourtHome initialJudge={courtJudge(query.judge)} />}
   </LanguageProvider>;
 }

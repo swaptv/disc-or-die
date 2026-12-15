@@ -4,6 +4,7 @@ import { ImageResponse } from "next/og";
 import { courtText, courtVerdicts } from "@/lib/court";
 import { anonymousFilm, readCourtShare, type CourtShare } from "@/lib/court-share";
 import { resolveCourtTitle } from "@/lib/court-server";
+import { courtJudgeFile } from "@/lib/court-judge";
 
 export const runtime = "nodejs";
 
@@ -16,12 +17,6 @@ async function fallback() {
     headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=300" },
   });
 }
-
-const artwork = {
-  judge: "judge.png",
-  doubt: "doubt.png",
-  pleased: "pleased.png",
-};
 
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
@@ -45,7 +40,7 @@ async function renderVerdictImage(share: CourtShare, portrait: boolean) {
   const [title, font, image, paper] = await Promise.all([
     resolveCourtTitle(share),
     readFile(join(process.cwd(), "src/assets/court/ZenKurenaido-Regular.ttf")),
-    readArt(artwork[verdict.pose]),
+    readArt(courtJudgeFile(share.judge ?? "cat", verdict.pose)),
     readArt("paper.png"),
   ]);
   const film = title || anonymousFilm(locale);

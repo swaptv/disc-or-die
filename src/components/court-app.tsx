@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useLayoutEffect, useRef, useState } from "react";
 import { courtQuestions, courtText, evaluateCourt, type Appeal, type CourtAnswers, type CourtChoice } from "@/lib/court";
 import type { ShopConfig } from "@/lib/affiliate";
+import { courtLocation, type CourtJudge } from "@/lib/court-judge";
 import type { MovieInfo } from "@/lib/types";
 import { CourtQuestionView } from "./court-question";
 import { CourtResult, type AfterVerdict } from "./court-result";
@@ -14,9 +15,9 @@ import { MovieForm } from "./movie-form";
 const emptyMovie: MovieInfo = { title: "", price: null };
 
 export function CourtApp({
-  initialMovie = emptyMovie, from30film, failedHandoff, shops,
+  initialMovie = emptyMovie, from30film, failedHandoff, shops, judge,
 }: {
-  initialMovie?: MovieInfo; from30film: boolean; failedHandoff: boolean; shops: ShopConfig;
+  initialMovie?: MovieInfo; from30film: boolean; failedHandoff: boolean; shops: ShopConfig; judge: CourtJudge;
 }) {
   const { locale, t } = useLanguage();
   const router = useRouter();
@@ -93,7 +94,7 @@ export function CourtApp({
     setScreen("form");
   }
 
-  return <CourtShell shops={shops}>
+  return <CourtShell shops={shops} judge={judge}>
     <div ref={content}>
       {backToFilm && screen === "hearing" && <p className="handoff-strip">
         <span>{t("30 FILM CHALLENGE の作品ページから")}</span><a href={backToFilm}>{t("← 作品ページへ")}</a>
@@ -102,7 +103,7 @@ export function CourtApp({
         {unavailable && <p className="court-handoff-error" role="status">{courtText(locale, ["作品を引き継げませんでした。検索または手入力で審理を始められます。", "The film couldn't be loaded. Search for it or enter its title to start the hearing."])}</p>}
         <MovieForm initial={movie} shops={shops} onSubmit={submitMovie} focusPrice={editing === "price"}
           backLabel={editing ? courtText(locale, ["← 審理に戻る", "← Back to the hearing"]) : undefined}
-          onBack={() => { if (editing) setScreen("hearing"); else router.push(`/?lang=${locale}`); }} />
+          onBack={() => { if (editing) setScreen("hearing"); else router.push(courtLocation("/", locale, judge)); }} />
       </>}
       {screen === "hearing" && <CourtQuestionView key={step} step={step} movie={movie} answers={answers} shops={shops}
         onAnswer={answer} onBack={() => { if (step) setStep(step - 1); else editMovie(); }} onEdit={editMovie} />}

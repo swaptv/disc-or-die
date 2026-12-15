@@ -1,11 +1,16 @@
+"use client";
+
 import Image from "next/image";
 import { BASE_PATH } from "@/lib/base-path";
+import { courtJudgeFile } from "@/lib/court-judge";
 import { anonymousFilm } from "@/lib/court-share";
 import { courtText, courtVerdicts, type CourtDialogue, type JudgePose, type VerdictId } from "@/lib/court";
 import type { Locale } from "@/lib/i18n";
+import { useCourtJudge } from "./court-shell";
 
-export function CourtArt({ pose, priority = false }: { pose: JudgePose | "collector"; priority?: boolean }) {
-  return <Image className="court-art" src={`${BASE_PATH}/court/${pose}.png`} width={384} height={384}
+export function CourtArt({ pose, priority = false }: { pose: JudgePose; priority?: boolean }) {
+  const judge = useCourtJudge();
+  return <Image className="court-art" src={`${BASE_PATH}/court/${courtJudgeFile(judge, pose)}`} width={384} height={384}
     alt="" loading={priority ? "eager" : "lazy"} unoptimized />;
 }
 
