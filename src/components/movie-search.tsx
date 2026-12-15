@@ -5,11 +5,12 @@ import { BASE_PATH } from "@/lib/base-path";
 import type { ApiResponse, MovieMatch } from "@/lib/types";
 
 type SearchState = { status: "idle" | "loading" } | { status: "ready"; movies: MovieMatch[] } | { status: "error"; message: string };
-export function MovieSearch({ title, selected, onChange, onSelect }: {
+export function MovieSearch({ title, selected, onChange, onSelect, autofocus = true }: {
   title: string;
   selected?: MovieMatch;
   onChange: (title: string) => void;
   onSelect: (movie: MovieMatch) => void;
+  autofocus?: boolean;
 }) {
   const { t, locale } = useLanguage();
   const [state, setState] = useState<SearchState>({ status: "idle" });
@@ -64,7 +65,7 @@ export function MovieSearch({ title, selected, onChange, onSelect }: {
     <div className="search-input-row">
       <input id="movie-title" value={title} onChange={e => { cancel(); setState({ status: "idle" }); onChange(e.target.value); }} onKeyDown={e => {
         if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); void search(); }
-      }} placeholder={t("例：ヴィデオドローム")} required maxLength={200} autoFocus aria-describedby="movie-search-help" />
+      }} placeholder={t("例：ヴィデオドローム")} required maxLength={200} autoFocus={autofocus} aria-describedby="movie-search-help" />
       <button className="secondary search-button" type="button" disabled={state.status === "loading"} onClick={() => void search()}>{state.status === "loading" ? t("検索中…") : t("作品を検索")}<span aria-hidden="true">↗</span></button>
     </div>
     <p className="fine-print" id="movie-search-help">{t("日本語・原題で映画を検索できます。見つからない作品は、手入力のまま進められます。")}</p>
@@ -78,6 +79,6 @@ export function MovieSearch({ title, selected, onChange, onSelect }: {
         <span><strong>{movie.title}</strong><small>{movie.originalTitle}</small></span><span className="match-year">{movie.releaseYear ?? t("公開年不明")}<span aria-hidden="true"> +</span></span>
       </button>
     </li>)}</ul>}
-    {selected && <div ref={selectedRef} className="selected-movie"><p><strong>{selected.title}</strong> <span>({selected.releaseYear ?? t("公開年不明")})</span></p><p className="fine-print">{selected.originalTitle}{t(" · 日本の配信情報を質問5で確認できます。")}</p><div className="selected-actions"><a href={`https://www.themoviedb.org/movie/${selected.id}`} target="_blank" rel="noopener noreferrer">{t("作品詳細 ↗")}</a><button type="button" onClick={() => { cancel(); setState({ status: "idle" }); onChange(title); }}>{t("選択を解除して手入力にする")}</button></div></div>}
+    {selected && <div ref={selectedRef} className="selected-movie"><p><strong>{selected.title}</strong> <span>({selected.releaseYear ?? t("公開年不明")})</span></p><p className="fine-print">{selected.originalTitle}{locale === "ja" ? " · 日本の配信情報を審理中に確認できます。" : " · Check streaming availability in Japan during the hearing."}</p><div className="selected-actions"><a href={`https://www.themoviedb.org/movie/${selected.id}`} target="_blank" rel="noopener noreferrer">{t("作品詳細 ↗")}</a><button type="button" onClick={() => { cancel(); setState({ status: "idle" }); onChange(title); }}>{t("選択を解除して手入力にする")}</button></div></div>}
   </div>;
 }

@@ -1,6 +1,6 @@
 # DISC OR DIE
 
-物理メディアの購入判断ツール。Next.js App Router / TypeScript / Tailwind CSS。TMDBによる映画検索・日本の配信情報に対応。DB・ログイン・AI API・Amazon APIは使用しません。回答はReactのクライアント状態のみで管理し、リロード時に消えます。TMDB未設定でも手入力で診断できます。
+Blu-ray、4K UHD、DVDの購入を6問で審理する「映画購入裁判」。回答から判決を出し、控訴や判決書の共有ができます。Next.js App Router / TypeScript / Tailwind CSS。TMDBによる映画検索・日本の配信情報に対応します。回答はブラウザ内だけに保持し、リロードすると審理の入口に戻ります。TMDB未設定でも手入力で遊べます。
 
 ## 表示言語
 
@@ -10,14 +10,14 @@
 
 ## 30 FILM CHALLENGEからの引き継ぎ
 
-`https://discordie.swaptv.tokyo/?tmdb=<TMDBの作品ID>&from=30film` で開くと、その作品を入れた状態で質問1から始まります（30 FILM CHALLENGEの作品ページのカードから遷移）。URLから受け取るのはIDだけで、題名・公開年・ポスターはサーバーがTMDBの作品詳細（`/movie/:id`、表示言語のタイトル、1時間キャッシュ）から取り直します。`from=30film` のときは質問画面の上に「30 FILM CHALLENGE の作品ページから」と、作品ページ（`https://30film.swaptv.tokyo/movies/<ID>`）へ戻るリンクを出します。結果画面でも「もう一度診断する」「Xで共有」の下に、横幅いっぱいの「30 FILM CHALLENGE 作品ページに戻る」を出します（作品を変更した後や、もう一度診断した後は出しません）。質問1の作品名の下に「価格を入れる」（価格が未入力のとき）「作品を変更」を出し、どちらも作品入力画面を開きます。IDが不正・TMDB未設定・取得失敗のときは作品入力画面から始めます。価格は空のまま始まるので、価格の質問は価格表示なしで出ます。
+`https://discordie.swaptv.tokyo/?tmdb=<TMDBの作品ID>&from=30film` で開くと、その作品を入れた状態で質問1から始まります。作品名・公開年・ポスターはサーバーがTMDBの作品詳細（`/movie/:id`、表示言語のタイトル、1時間キャッシュ）から取得します。質問画面と結果画面に、元の作品ページへ戻るリンクを表示します。作品変更や「別の一本」で戻り先をリセットします。価格は任意で、質問1の作品名の下から変更できます。取得失敗時は作品入力に進みます。
 
 ## アフィリエイトリンク
 
-作品入力画面の価格欄の下と、最後の質問「今の価格に納得している？」に「今の価格を調べる」、質問6「現在、廃盤になっている？」に「入手状況を調べる」（いずれも「広告 / PR」の札）を出し、作品のDVD・Blu-ray検索を別タブで開きます（`rel="sponsored noopener"`）。作品入力画面では、TMDBで作品を選んだとき（または診断に使った題名のまま戻ったとき）だけ出します。
+作品入力と質問6に「今の価格を調べる」、質問5に「入手状況を調べる」を表示します。判決で購入を許可されて「判決に従う」を選ぶか、「判決を無視して買う」を選んだ場合も、作品のDVD・Blu-ray検索リンクを表示します。広告のあるリンク群には「広告 / PR」を表示し、広告リンクは `rel="sponsored noopener"` を付けて別タブで開きます。
 
 - 楽天：楽天ブックスのDVD・Blu-ray検索（`https://books.rakuten.co.jp/search?sitem=題名&g=003`）を、楽天アフィリエイトのリンク（`https://hb.afl.rakuten.co.jp/ichiba/<アフィリエイトID>/_RTLink157309?pc=検索URL&link_type=text`）で包みます。アフィリエイトIDと計測ID（`_RTLink157309`）は `src/lib/affiliate.ts` に埋め込み。環境変数 `RAKUTEN_AFFILIATE_ID` があればIDをそちらに替え、空や形式違いなら楽天を出しません。
-- Amazon：環境変数 `AMAZON_TAG`（`xxxx-22`）があるときだけ、Amazon.co.jpのDVD・ブルーレイ検索（`k=題名&i=dvd&tag=ID`）を出します。質問6だけは答えるのに店の確認が要るので、`AMAZON_TAG` が無くてもタグなしのAmazon検索（題名 + Blu-ray）を出します（そのリンクだけなら「広告」の札は付けません）。
+- Amazon：環境変数 `AMAZON_TAG`（`xxxx-22`）があれば、Amazon.co.jpのDVD・Blu-ray検索にタグを付けます。質問5と判決後の購入先では、タグ未設定でもタグなしの検索を案内します。
 - 有効なリンクに応じて、クレジット欄に「Amazonのアソシエイトとして…」「楽天アフィリエイトに参加しています」を表示します。価格・在庫の自動取得はしません。
 
 ## ローカル起動
@@ -53,25 +53,12 @@ Vercelプロジェクトに `discordie.swaptv.tokyo` を追加し、お名前.co
 ## 構成と編集ポイント
 
 - `src/app/`：App Router、メタデータ、レスポンシブCSS
-- `src/components/disc-app.tsx`：トップとクライアント画面遷移、分岐・戻る操作
-- `src/components/movie-form.tsx`：独立した作品入力
-- `src/components/shop-links.tsx`・`src/lib/affiliate.ts`：アフィリエイトリンク
-- `src/components/question-card.tsx`：1問表示、入手状況・価格を調べるリンク
-- `src/components/progress.tsx`：プログレス
-- `src/components/result-card.tsx`：結果、指標バー、X共有
-- `src/data/questions.ts`：質問文・選択肢・分岐パス
-- `src/data/scoring.ts`：指標値・重み・閾値
-- `src/data/results.ts`：結果コメント
-- `src/lib/decision.ts`：順序付きの優先ルールとスコア判定
-- `src/lib/types.ts`：共有型
-- `src/lib/links.ts`：Amazon検索・共有URL・円表示
-- `tests/decision.test.ts`：全256通りの回答経路と優先判定の確認
+- `src/components/court-*.tsx` は表紙、審理、判決書、控訴、共有のUI。
+- `src/lib/court.ts` は日英の質問と判決、優先順。設計は [映画購入裁判](docs/design/court.md)。
+- `src/lib/court-share.ts` は公開する情報の選択、共有URL、投稿文。画像は `src/app/share/court-image/route.tsx` が生成する。
+- `tests/court.test.ts` は全3,072通りの証言と控訴を検証する。
 
-質問の追加はQuestionId型、質問データ、getQuestionPathを変更します。表示数はパスの長さから決まります。Q1を変更するとQ2の両分岐の回答を消去します。指標は回答に基づく目安で、実在庫・市場価格を示すものではありません。
-
-優先順：WATCH FIRST → BUY IT候補 → 価格待ち／通常在庫のFOMO → 重み付き判定。希少性だけでは購入を推奨しないように重みを小さくしています。すべての優先ルールは`decision.ts`、数値は`scoring.ts`で調整できます。
-
-Amazon・楽天のリンクは検索ページを別タブで開くだけです。データの取得はしません。X共有はユーザー操作時にintentページを開き、本文と共有用結果ページのURLを渡します。共有用URLには作品名、判定、ポスターの公開パス、4指標（0〜100）、表示言語だけを含め、価格や個々の回答は含めません。投稿の確定はX側で行います。
+新しい判決書の共有リンクは `/share?v=2&game=court&id=…` を使います。含める作品情報はTMDB IDまたは手入力の題名のいずれかで、作品名をオフにすると両方とも省略します。価格・個別の回答・控訴履歴は含めません。旧購入診断の共有リンクは同じ `/share` で引き続き表示します。
 
 ## TMDBの設定
 
@@ -83,17 +70,16 @@ Amazon・楽天のリンクは検索ページを別タブで開くだけです�
 TMDB_READ_ACCESS_TOKEN=your_read_access_token
 ```
 
-作品入力の「作品を検索」で日本語タイトル・原題・公開年の候補を最大20件表示します。選択するとTMDB IDを保持し、質問5で日本（JP）の見放題・無料・広告付き・レンタル・デジタル購入先を表示します。「視聴できることを確認した：Aで回答」で診断に反映できます。候補なし・未設定・通信失敗の場合も手入力とA/B回答で続けられます。
+作品入力の「作品を検索」で日本語タイトル・原題・公開年の候補を最大20件表示します。候補を選ぶと、質問4の「日本の配信情報」から日本（JP）の見放題・無料・広告付き・レンタル・デジタル購入先を確認できます。確認は任意で、回答は自分で選びます。候補なし・未設定・通信失敗の場合は手入力で進めます。
 
-配信先の掲載は、利用者の契約・字幕・吹替などの条件を保証しません。日本の情報がない場合は「配信なし」と自動判定しません。最終的な質問5の回答は利用者が確認して選びます。タイトルの編集・選択解除時はTMDB IDを消去し、別作品に変更した場合は回答もリセットします。
+配信先の掲載は、利用者の契約・字幕・吹替などの条件を保証しません。日本の情報がない場合は「配信なし」と自動判定しません。タイトルの編集・選択解除時はTMDB IDを消去し、別作品に変更した場合は回答もリセットします。
 
 ### 追加・変更箇所
 
 - `src/components/movie-search.tsx`：検索・候補選択・通信中断と古い結果の破棄
 - `src/components/movie-form.tsx`：選択作品の保持、手入力への切り替え
-- `src/components/watch-providers.tsx`：地域JPの配信情報、再試行、確認後のA回答
-- `src/components/question-card.tsx`：質問5への配信情報の組み込み
-- `src/components/disc-app.tsx`：作品変更時の回答リセット、クレジット表示
+- `src/components/watch-providers.tsx`：地域JPの配信情報・再試行
+- `src/components/court-question.tsx`：質問4への配信情報の組み込み
 - `src/components/credits.tsx`：TMDB公式ロゴ・指定文言・JustWatchへのリンク
 - `public/tmdb-logo.svg` / `public/tmdb-logo-license.txt`：公式ロゴのWikimedia掲載版（改変なし）と出典・ライセンス
 - `src/app/api/tmdb/search/route.ts`：映画検索のGETエンドポイント
@@ -107,7 +93,7 @@ TMDB_READ_ACCESS_TOKEN=your_read_access_token
 - `tests/tmdb.test.ts`：モックしたTMDB応答によるAPI・異常系テスト
 - `package.json`：全テストファイルを実行するtestスクリプト
 
-検索語は検索操作時にサーバー経由でTMDBへ、作品IDは質問5の表示時にTMDBへ送信します。価格・診断回答は送信しません。トークンと上流のエラー本文はブラウザへ返しません。成功応答のみ共有CDNキャッシュを検索5分・配信情報1時間に設定し、エラーはキャッシュしません。配信サービスはTMDBのロゴ（`image.tmdb.org`、サービス名を代替テキストとツールチップに）をアイコンで表示し、ロゴが無い・読み込めないときはサービス名を表示します。ローカル環境ではCDNキャッシュは動作しません。TMDB連携用の追加ライブラリはありません。
+検索語は検索操作時にサーバー経由でTMDBへ、作品IDは配信情報の展開時や共有・引き継ぎ先での作品復元時にTMDBへ送信します。価格や証言は送信しません。トークンと上流のエラー本文はブラウザへ返しません。成功応答のみ共有CDNキャッシュを検索5分・配信情報1時間に設定します。配信サービスはTMDBのロゴを表示し、ロゴが無い・読み込めないときはサービス名を表示します。
 
 ### 公式資料・出典
 

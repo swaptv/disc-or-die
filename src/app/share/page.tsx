@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import type { Metric, Metrics, ResultId } from "@/lib/types";
 import { LanguageProvider } from "@/components/language-provider";
 import { ShareView } from "@/components/share-view";
+import { CourtShareView } from "@/components/court-share-view";
+import { courtText, courtVerdicts } from "@/lib/court";
+import { resolveCourtTitle } from "@/lib/court-server";
+import { anonymousFilm, courtFallbackImage, courtImagePath, readCourtShare, siteOrigin, toSearchParams } from "@/lib/court-share";
 import { requestLocale } from "@/lib/locale-server";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -25,6 +29,21 @@ function readShare(params: Record<string, string | string[] | undefined>) {
 export async function generateMetadata({ searchParams }: ShareProps): Promise<Metadata> {
   const params = await searchParams;
   const locale = await requestLocale(params.lang);
+  if (params.v !== undefined) {
+    const share = readCourtShare(toSearchParams(params), locale);
+    const title = share ? await resolveCourtTitle(share) : null;
+    const verdict = share ? courtVerdicts[share.id] : null;
+    const heading = verdict ? `${title ?? anonymousFilm(locale)} — ${courtText(locale, verdict.stamp)} | DISC OR DIE` : "DISC OR DIE";
+    const description = verdict ? courtText(locale, verdict.order) : courtText(locale, ["映画購入裁判", "The Disc Court"]);
+    const image = new URL(share ? courtImagePath(share) : courtFallbackImage, siteOrigin).href;
+    return {
+      title: heading,
+      description,
+      robots: { index: false },
+      openGraph: { title: heading, description, images: [{ url: image, alt: description, width: 1200, height: 630 }] },
+      twitter: { card: "summary_large_image", title: heading, description, images: [image] },
+    };
+  }
   const { title, result, poster } = readShare(params);
   if (!title || !result) return { title: "DISC OR DIE" };
   const heading = `${title} — ${result} | DISC OR DIE`;
@@ -41,5 +60,11 @@ export async function generateMetadata({ searchParams }: ShareProps): Promise<Me
 
 export default async function SharePage({ searchParams }: ShareProps) {
   const params = await searchParams;
-  return <LanguageProvider initialLocale={await requestLocale(params.lang)}><ShareView {...readShare(params)} /></LanguageProvider>;
+  const locale = await requestLocale(params.lang);
+  if (params.v !== undefined) {
+    const share = readCourtShare(toSearchParams(params), locale);
+    const title = share ? await resolveCourtTitle(share) : null;
+    return <LanguageProvider initialLocale={locale}><CourtShareView share={share} title={title} /></LanguageProvider>;
+  }
+  return <LanguageProvider initialLocale={locale}><ShareView {...readShare(params)} /></LanguageProvider>;
 }

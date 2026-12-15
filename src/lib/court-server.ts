@@ -1,0 +1,27 @@
+import "server-only";
+import { cache } from "react";
+import { cleanCourtTitle, type CourtShare, type QueryParams } from "./court-share";
+import { shopConfig } from "./affiliate";
+import { tmdbMovie } from "./tmdb-server";
+import type { Locale } from "./i18n";
+
+const fetchCourtMovie = cache((id: string, locale: Locale) => tmdbMovie(id, locale));
+
+export async function resolveCourtEntry(query: QueryParams, locale: Locale) {
+  const rawId = typeof query.tmdb === "string" ? query.tmdb : undefined;
+  const movie = rawId ? await fetchCourtMovie(rawId, locale) : null;
+  const manual = !movie && query.tmdb === undefined && typeof query.title === "string" ? cleanCourtTitle(query.title) : "";
+  return {
+    initialMovie: movie ? { title: movie.title, price: null, tmdb: movie } : manual ? { title: manual, price: null } : undefined,
+    from30film: query.from === "30film" && !!movie,
+    failedHandoff: query.tmdb !== undefined && !movie,
+    shops: shopConfig({ AMAZON_TAG: process.env.AMAZON_TAG, RAKUTEN_AFFILIATE_ID: process.env.RAKUTEN_AFFILIATE_ID }),
+  };
+}
+
+export async function resolveCourtTitle(share: CourtShare) {
+  if (share.title) return share.title;
+  if (!share.tmdb) return null;
+  const movie = await fetchCourtMovie(share.tmdb, share.locale);
+  return movie ? cleanCourtTitle(movie.title) || null : null;
+}

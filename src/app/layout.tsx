@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./court.css";
 import { requestLocale } from "@/lib/locale-server";
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await requestLocale();
   return {
-    title: "DISC OR DIE — Should you buy that disc?",
-    description: locale === "en" ? "Blu-ray, 4K UHD, DVD. Buy, wait, watch first, or pass? Eight questions to settle your next disc purchase." : "Blu-ray、4K UHD、DVD。買うか、待つか、まず観るか、見送るか。8つの質問で、あなたの物理メディア欲に最終判定。",
+    title: locale === "en" ? "The Disc Court | DISC OR DIE" : "映画購入裁判 | DISC OR DIE",
+    description: locale === "en" ? "Put your next Blu-ray, 4K UHD or DVD purchase on trial. Give your testimony and share your verdict." : "その一本、買う理由を述べよ。Blu-ray、4K UHD、DVDの購入を6つの質問で審理。判決書をシェアできます。",
   };
 }
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

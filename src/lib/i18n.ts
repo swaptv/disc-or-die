@@ -129,6 +129,7 @@ export const english: Record<string, string> = {
   "30 FILM CHALLENGE の作品ページから": "From 30 FILM CHALLENGE",
   "← 作品ページへ": "← Back to the movie page",
   "作品ページに戻る": "Back to the movie page",
+  "30 FILM CHALLENGE 作品ページに戻る": "Back to the 30 FILM CHALLENGE movie page",
   "価格を入れる": "Add a price",
   "作品を変更": "Change movie",
 };
