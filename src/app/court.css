@@ -78,7 +78,12 @@ html[lang="ja"] .court-cover-copy h2 { word-break: auto-phrase; }
 }
 .club-cover .court-cover-cta { background: var(--court-ink); color: var(--court-paper); }
 .court-cover-cta small { font: 700 12px/1.2 monospace; }
-.court-cover:hover h2 { text-decoration: underline; text-underline-offset: .13em; }
+a.court-cover:hover h2 { text-decoration: underline; text-underline-offset: .13em; }
+/* The collectors cover holds two buttons; they sit side by side and stack when the cover is too narrow. */
+.club-cover-ctas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+.club-cover-ctas .court-cover-cta { flex: 1 1 172px; margin-top: 0; white-space: nowrap; }
+.club-cover .club-cover-maniac { background: var(--court-red); color: var(--court-ink); }
+.club-cover-ctas .court-cover-cta:hover { text-decoration: underline; text-underline-offset: .13em; }
 
 .court-flow, .court-form {
   width: 100%;
