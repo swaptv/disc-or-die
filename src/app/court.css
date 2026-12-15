@@ -202,11 +202,15 @@ html[lang="en"] .court-stamp { font-size: clamp(15px, 3.5vw, 29px); overflow-wra
 .court-dialog .court-paper-figure .court-art { width: min(100%, 140px); }
 .court-post { margin: 12px 0; white-space: pre-line; font-size: 15px; overflow-wrap: anywhere; }
 .court-share-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.court-share-actions .primary { min-height: 46px; padding: 8px 12px; }
-.court-image-share { min-width: 0; }
-.court-image-share > button { width: 100%; }
+.court-share-actions > :is(.primary, .secondary), .court-image-share > .secondary {
+  width: 100%; min-width: 0; min-height: 48px; margin: 0; padding: 10px 12px;
+  justify-content: center; gap: 8px; font-size: 15px; line-height: 1.5; text-align: center;
+}
+.court-image-share { display: contents; }
+.court-image-share > .back { grid-column: 1 / -1; justify-self: start; }
 .court-image-share button:disabled { opacity: .5; cursor: default; }
-.court-image-share .fine-print { margin: 6px 0 0; }
+.court-image-share .fine-print { grid-column: 1 / -1; margin: 0; }
+.court-image-share .fine-print:empty { display: none; }
 .court-dialog input[readonly] { width: 100%; padding: 8px 10px; border: 1px solid #64665b; }
 .court-dialog > label[for="court-share-url"] { margin: 12px 0 5px; font-size: 14px; }
 @media (max-width: 600px) {
