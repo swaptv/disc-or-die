@@ -94,6 +94,7 @@
   padding: 8px 16px 8px 8px;
 }
 .court-speech .court-art { flex: none; width: clamp(72px, 24%, 116px); }
+.court-speech:not(.court-contempt) .court-art { width: clamp(92px, 32%, 148px); }
 .court-speech p { margin: 0; font-weight: 750; line-height: 1.55; }
 html[lang="ja"] :is(.court-speech p, .court-question-title) { word-break: auto-phrase; text-wrap: pretty; }
 .court-question-title:focus, .court-stamp:focus { outline: none; }
