@@ -2,7 +2,7 @@
 <html lang="ja">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DISC OR DIE • 積みディスク予報 / Design preview</title>
+<title>DISC OR DIE • 積盤予報 / Design preview</title>
 <style>
 @font-face{font-family:pen;src:url(../../src/assets/court/ZenKurenaido-Regular.ttf)}
 *{box-sizing:border-box}
@@ -76,7 +76,7 @@ const row=(a,b)=>'<div class="line"><span>'+a+'</span><strong>'+b+'</strong></di
 const mast=s=>'<div class="mast">'+s+'</div>'
 function inputs(){
  const names=[t('いま未鑑賞','Unwatched'),t('毎月買う','Buy / month'),t('毎月初めて観る','Watch¹ / month'),t('平均単価（任意）','Price each (opt.)')]
- return mast('DISC FORECAST')+'<h1>'+t('積みディスク予報','Disc Forecast')+'</h1>'+
+ return mast('DISC FORECAST')+'<h1>'+t('積盤予報','Disc Forecast')+'</h1>'+
  art('fan',t('この山、いつか<br>見晴らしよくなる？','Will I ever see<br>the floor again?'))+
  names.map((name,i)=>'<label><span>'+name+'</span><input type="text" inputmode="numeric" data-i="'+i+'" placeholder="'+(i===3?'—':'')+'">'+(i===3?t('円','JPY'):t('枚','discs'))+'</label>').join('')+
  '<p>'+t('再鑑賞は除きます。BOXは作品ごとに1枚。','¹ First watches only. Count each film in a box set separately.')+'</p><p role="alert" id="error"></p>'+
@@ -123,7 +123,7 @@ function result(f){
 }
 function sharing(f){
  const {title,scenario,at,pose,quote,cost,buy}=f
- const tags=t('#積みディスク予報 ','')+'#DiscOrDie_Forecast'
+ const tags=t('#積盤予報 ','')+'#DiscOrDie_Forecast'
  const year=t('10年後の未鑑賞','Unwatched in 10 years')
  const price=t('10年間の購入費 ','10 years of purchases ')+yen(cost)
  const publicScenario=mode==='more'&&!count?t('もう少し観る','Watch more'):scenario
