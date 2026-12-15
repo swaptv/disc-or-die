@@ -3,6 +3,7 @@ import Script from "next/script";
 import "./globals.css";
 import "./court.css";
 import "./club.css";
+import "./forecast.css";
 import { requestLocale } from "@/lib/locale-server";
 import { analyticsConfig } from "@/lib/analytics";
 import { BASE_PATH } from "@/lib/base-path";

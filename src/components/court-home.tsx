@@ -25,7 +25,7 @@ export function CourtHome({ initialJudge }: { initialJudge: CourtJudge }) {
     <section className="court-home">
       <h1>{courtText(locale, ["映画を愛しすぎた人たちへ", "For people who love movies a little too much"])}<span className="red">{locale === "ja" ? "。" : "."}</span></h1>
       <fieldset className="court-judge-choice">
-        <legend>{courtText(locale, ["裁判長を選ぶ", "Choose your judge"])}</legend>
+        <legend>{courtText(locale, ["案内役を選ぶ", "Choose your guide"])}</legend>
         <label><input type="radio" name="court-judge" checked={judge === "dog"} onChange={() => chooseJudge("dog")} />
           {courtText(locale, ["わたしは犬です", "I’m a dog"])}</label>
         <label><input type="radio" name="court-judge" checked={judge === "cat"} onChange={() => chooseJudge("cat")} />
@@ -48,6 +48,15 @@ export function CourtHome({ initialJudge }: { initialJudge: CourtJudge }) {
             <h2>{courtText(locale, ["映画コレクター重症度診断", "Film Collector Severity Check"])}</h2>
             <p>{courtText(locale, ["観るのが先か、棚が埋まるのが先か。", "Watch it first, or fill the shelf first?"])}</p>
             <span className="court-cover-cta">{courtText(locale, ["診断する", "Take the test"])}<small>{courtText(locale, ["全10問", "10 QUESTIONS"])} ↗</small></span>
+          </div>
+        </Link>
+        <Link className="court-cover forecast-cover" href={courtLocation("/forecast", locale, judge)}>
+          <div className="court-cover-label">DOD — 003 <span>DISC FORECAST</span></div>
+          <ClubArt pose="hug" />
+          <div className="court-cover-copy">
+            <h2>{courtText(locale, ["積盤予報", "Disc Forecast"])}</h2>
+            <p>{courtText(locale, ["その山、10年後は何枚？", "How big will your pile be in 10 years?"])}</p>
+            <span className="court-cover-cta">{courtText(locale, ["予報を見る", "Get my forecast"])}<small>{courtText(locale, ["必須3項目", "3 NUMBERS"])} ↗</small></span>
           </div>
         </Link>
       </div>
