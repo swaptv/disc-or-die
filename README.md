@@ -1,6 +1,6 @@
 # DISC OR DIE
 
-Blu-ray、4K UHD、DVDの購入を6問で審理する「円盤購入裁判」。回答から判決を出し、控訴や判決書の共有ができます。Next.js App Router / TypeScript / Tailwind CSS。TMDBによる映画検索・日本の配信情報に対応します。回答はブラウザ内だけに保持し、リロードすると審理の入口に戻ります。TMDB未設定でも手入力で遊べます。
+Blu-ray、4K UHD、DVDの購入を6問で審理する「円盤購入裁判」。回答から判決を出し、控訴や判決書の共有ができます。トップの2本目「映画コレクター重症度診断」（`/club`）は全10問で棚のクセを5軸に集計し、全12種の会員証を発行します。作品入力・ログインは不要です。Next.js App Router / TypeScript / Tailwind CSS。TMDBによる映画検索・日本の配信情報に対応します。回答はブラウザ内だけに保持し、リロードすると審理の入口に戻ります。TMDB未設定でも手入力で遊べます。
 
 ## 表示言語
 
@@ -63,8 +63,11 @@ Vercel Productionの環境変数 `POSTHOG_TOKEN` にPostHogの公開Project toke
 - `src/lib/court.ts` は日英の質問と判決、優先順。設計は [円盤購入裁判](docs/design/court.md)。
 - `src/lib/court-share.ts` は公開する情報の選択、共有URL、投稿文。画像は `src/app/share/court-image/route.tsx` が生成する。
 - `tests/court.test.ts` は全3,072通りの証言と控訴を検証する。
+- `src/lib/club.ts` は重症度診断の日英の質問、採点・同点処理、会員証12種、猫のセリフ。設計は [映画コレクター重症度診断](docs/design/club.md)。UIは `src/components/club-*.tsx`、絵は `public/club/`（原画 `docs/design/cats-v4.png`・`dogs-v2.png` のセルから書き出し）。
+- `src/lib/club-share.ts` は会員証の共有URLと投稿文。画像は `src/app/share/club-image/route.tsx` が生成する。
+- `tests/club.test.ts` は全59,049通りの回答と共有URLの検証を行う。
 
-新しい判決書の共有リンクは `/share?v=2&game=court&id=…` を使います。含める作品情報はTMDB IDまたは手入力の題名のいずれかで、作品名をオフにすると両方とも省略します。価格・個別の回答・控訴履歴は含めません。旧購入診断の共有リンクは同じ `/share` で引き続き表示します。
+新しい判決書の共有リンクは `/share?v=2&game=court&id=…` 、会員証は `/share?v=2&game=club&id=01&score=80` を使います。会員証の共有に含めるのは番号・重症度・言語（犬版は `judge=dog`）だけで、番号と重症度の組み合わせが診断で出ない値なら無効として扱います。含める作品情報はTMDB IDまたは手入力の題名のいずれかで、作品名をオフにすると両方とも省略します。価格・個別の回答・控訴履歴は含めません。旧購入診断の共有リンクは同じ `/share` で引き続き表示します。
 
 ## TMDBの設定
 

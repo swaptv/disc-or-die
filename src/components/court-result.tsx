@@ -13,7 +13,7 @@ import { ShopLinks } from "./shop-links";
 
 export type AfterVerdict = "closed" | "contempt" | null;
 
-function ImageShareButton({ imagePath, text }: { imagePath: string; text: string }) {
+export function ImageShareButton({ imagePath, text, filename = "disc-or-die-verdict.png" }: { imagePath: string; text: string; filename?: string }) {
   const { locale } = useLanguage();
   const [image, setImage] = useState<File | null>(null);
   const [preparation, setPreparation] = useState<"loading" | "ready" | "unsupported" | "error">("loading");
@@ -31,7 +31,7 @@ function ImageShareButton({ imagePath, text }: { imagePath: string; text: string
       try {
         const response = await fetch(imagePath, { signal: controller.signal });
         if (!response.ok || !response.headers.get("Content-Type")?.startsWith("image/png")) throw new Error("Image unavailable");
-        const file = new File([await response.blob()], "disc-or-die-verdict.png", { type: "image/png" });
+        const file = new File([await response.blob()], filename, { type: "image/png" });
         if (controller.signal.aborted) return;
         if (!navigator.canShare({ files: [file] })) {
           setPreparation("unsupported");
@@ -45,7 +45,7 @@ function ImageShareButton({ imagePath, text }: { imagePath: string; text: string
     }
     void prepare();
     return () => controller.abort();
-  }, [imagePath, attempt]);
+  }, [imagePath, filename, attempt]);
 
   async function shareImage() {
     if (!image || sharing) return;

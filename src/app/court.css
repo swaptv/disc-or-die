@@ -32,34 +32,42 @@
   font-size: 14px; font-weight: 700;
 }
 .court-judge-choice label:has(:checked) { background: var(--court-paper); color: var(--court-ink); }
-.court-judge-choice input { margin: 0; accent-color: var(--court-stamp); }
-.court-cover {
+.court-judge-choice input { display: inline-block; width: auto; min-height: 0; margin: 0; padding: 0; accent-color: var(--court-stamp); }
+.court-covers {
   display: grid;
-  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
-  align-items: center;
-  column-gap: clamp(20px, 6vw, 88px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.court-cover {
+  display: flex;
+  flex-direction: column;
   color: var(--court-ink);
-  padding: clamp(18px, 4vw, 48px);
+  padding: clamp(16px, 3vw, 32px);
 }
 .court-cover-label {
-  grid-column: 1 / -1;
-  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
   padding: 8px 0;
   border-block: 2px solid;
   font: 700 12px/1.4 monospace;
   letter-spacing: .09em;
 }
-.court-cover .court-art { width: min(100%, 350px); justify-self: center; }
+.court-cover .court-art { width: min(74%, 330px); margin: 4px auto 0; align-self: center; }
+.court-cover-copy { display: flex; flex: 1; flex-direction: column; }
 .court-cover-copy h2 {
   margin: 0;
-  font-size: clamp(30px, 5vw, 60px);
-  line-height: 1.12;
+  font-size: clamp(26px, 3vw, 38px);
+  line-height: 1.2;
   font-weight: 950;
   letter-spacing: -.04em;
+  text-wrap: balance;
 }
-.court-cover-copy p { margin: 10px 0 22px; font-weight: 700; }
+html[lang="ja"] .court-cover-copy h2 { word-break: auto-phrase; }
+.court-cover-copy p { margin: 8px 0 20px; font-weight: 700; }
 .court-cover-cta {
   min-height: 54px;
+  margin-top: auto;
   padding: 12px 16px;
   display: flex;
   align-items: center;
@@ -68,6 +76,7 @@
   background: var(--court-red);
   font-weight: 850;
 }
+.club-cover .court-cover-cta { background: var(--court-ink); color: var(--court-paper); }
 .court-cover-cta small { font: 700 12px/1.2 monospace; }
 .court-cover:hover h2 { text-decoration: underline; text-underline-offset: .13em; }
 
@@ -213,10 +222,12 @@ html[lang="en"] .court-stamp { font-size: clamp(15px, 3.5vw, 29px); overflow-wra
 .court-image-share .fine-print:empty { display: none; }
 .court-dialog input[readonly] { width: 100%; padding: 8px 10px; border: 1px solid #64665b; }
 .court-dialog > label[for="court-share-url"] { margin: 12px 0 5px; font-size: 14px; }
+@media (max-width: 760px) {
+  .court-covers { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .court-cover .court-art { width: min(60%, 255px); margin: -4px auto 0; }
+}
 @media (max-width: 600px) {
   .court-home { margin-top: 24px; }
-  .court-cover { grid-template-columns: minmax(0, 1fr); }
-  .court-cover .court-art { width: min(67%, 255px); margin: -8px 0 4px; }
 }
 @media (max-width: 360px) {
   .court-shell .site-header { gap: 8px; }
