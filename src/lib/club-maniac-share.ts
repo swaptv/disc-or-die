@@ -1,5 +1,8 @@
 import { BASE_PATH } from "./base-path.ts";
-import { isManiacId, isManiacResultSet, isManiacSeverity, maniacIds, maniacMembers, type ManiacId } from "./club-maniac.ts";
+import {
+  isManiacId, isManiacResultSet, isManiacSeverity, maniacIds, maniacMembers, maniacPointsCode, readManiacPoints,
+  type ManiacId, type ManiacScores,
+} from "./club-maniac.ts";
 import type { CourtJudge } from "./court-judge.ts";
 import { isLocale, type Locale } from "./i18n.ts";
 
@@ -7,11 +10,14 @@ import { isLocale, type Locale } from "./i18n.ts";
  * One title, or the titles still tied after the tie-break questions, in title order, with the severity (%).
  * Links made before severity was added have no score and show the card without it.
  */
-export type ManiacShare = { ids: ManiacId[]; score?: number; locale: Locale; judge?: CourtJudge };
+export type ManiacShare = { ids: ManiacId[]; score?: number; locale: Locale; judge?: CourtJudge; points?: ManiacScores };
 
-/** `v=2&game=maniac&ids=02-08&score=42&lang=ja&judge=dog`. Only results and severities the diagnosis can produce are accepted. */
+/**
+ * `v=2&game=maniac&ids=02-08&score=42&lang=ja&judge=dog&pts=…`. Only results and severities the diagnosis can produce
+ * are accepted. `pts` (points per title, for the chart) is optional and must agree with the result.
+ */
 export function readManiacShare(params: URLSearchParams, fallbackLocale: Locale): ManiacShare | null {
-  const allowed = ["v", "game", "ids", "score", "lang", "judge"];
+  const allowed = ["v", "game", "ids", "score", "lang", "judge", "pts"];
   const keys = [...params.keys()];
   if (keys.some(key => !allowed.includes(key)) || new Set(keys).size !== keys.length) return null;
   if (params.get("v") !== "2" || params.get("game") !== "maniac") return null;
@@ -27,7 +33,11 @@ export function readManiacShare(params: URLSearchParams, fallbackLocale: Locale)
   const judge = params.get("judge");
   if (lang !== null && !isLocale(lang)) return null;
   if (judge !== null && judge !== "dog" && judge !== "cat") return null;
-  return { ids, ...(rawScore === null ? {} : { score: Number(rawScore) }), locale: lang ?? fallbackLocale, ...(judge === "dog" ? { judge } : {}) };
+  const share: ManiacShare = { ids, ...(rawScore === null ? {} : { score: Number(rawScore) }), locale: lang ?? fallbackLocale, ...(judge === "dog" ? { judge } : {}) };
+  const code = params.get("pts");
+  if (code === null) return share;
+  const points = readManiacPoints(code, ids);
+  return points ? { ...share, points } : null;
 }
 
 export function maniacShareParams(share: ManiacShare) {
@@ -35,11 +45,13 @@ export function maniacShareParams(share: ManiacShare) {
   if (share.score !== undefined) params.set("score", String(share.score));
   params.set("lang", share.locale);
   if (share.judge === "dog") params.set("judge", share.judge);
+  if (share.points) params.set("pts", maniacPointsCode(share.points));
   return params;
 }
 
 export function maniacImagePath(share: ManiacShare, portrait = false) {
   const params = maniacShareParams(share);
+  params.delete("pts");
   if (portrait) params.set("format", "portrait");
   return `${BASE_PATH}/share/maniac-image?${params}`;
 }

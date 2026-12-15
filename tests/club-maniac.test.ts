@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import type { ClubAnswer } from "../src/lib/club.ts";
 import {
-  isManiacResultSet, isManiacSeverity, maniacArtFile, maniacIds, maniacMembers, maniacPercent, maniacProgress, maniacQuestions, maniacResults, maniacSeverity,
+  isManiacResultSet, isManiacSeverity, maniacArtFile, maniacPointsCode, maniacRanking, readManiacPoints, maniacIds, maniacMembers, maniacPercent, maniacProgress, maniacQuestions, maniacResults, maniacSeverity,
   maniacShelfThreshold, maniacTieLimit, maniacTieOptions, maniacTieQuestions, maniacWeights, nextManiacTieQuestion,
   scoreManiac, type ManiacId,
 } from "../src/lib/club-maniac.ts";
@@ -212,6 +212,12 @@ test("maniac shares carry one title or a reachable tie, with the guide and langu
   assert.equal(maniacShareParams(tie).toString(), "v=2&game=maniac&ids=02-08&score=42&lang=en&judge=dog");
   assert.deepEqual(readManiacShare(maniacShareParams(tie), "ja"), tie);
   assert.equal(maniacImagePath(tie, true), "/share/maniac-image?v=2&game=maniac&ids=02-08&score=42&lang=en&judge=dog&format=portrait");
+  const charted = { ...single, points: scoreManiac(byTitle({ "05": 2 }))!.scores };
+  assert.equal(maniacShareParams(charted).get("pts"), "20004020000");
+  assert.deepEqual(readManiacShare(maniacShareParams(charted), "en"), charted);
+  assert.equal(maniacImagePath(charted), "/share/maniac-image?v=2&game=maniac&ids=05&score=42&lang=ja");
+  assert.equal(readManiacShare(new URLSearchParams("v=2&game=maniac&ids=05&pts=20004020008"), "ja"), null);
+  assert.equal(readManiacShare(new URLSearchParams("v=2&game=maniac&ids=05&pts=2000402000"), "ja"), null);
   // Links made before severity was added still open, without it.
   assert.deepEqual(readManiacShare(new URLSearchParams("v=2&game=maniac&ids=12"), "en"), { ids: ["12"], locale: "en" });
   assert.deepEqual(readManiacShare(new URLSearchParams("v=2&game=maniac&ids=01&judge=cat"), "ja"), { ids: ["01"], locale: "ja" });
@@ -239,6 +245,21 @@ test("severity is the twelve base answers out of 24 points, rounded to a whole p
   assert.equal(maniacSeverity(same(2).slice(0, 11)), null);
   assert.deepEqual(Array.from({ length: 25 }, (_, points) => maniacPercent(points)).slice(0, 6), [0, 4, 8, 13, 17, 21]);
   assert.ok(isManiacSeverity(["02", "08"], 42) && !isManiacSeverity(["02", "08"], 38));
+});
+
+test("the closest-titles chart lists the result first and marks titles lost in the tie-breakers", () => {
+  const answers = byTitle({ "02": 2, "03": 2, "10": 2 });
+  const scores = scoreManiac(answers)!.scores;
+  assert.equal(maniacPointsCode(scores), "06620200240");
+  assert.deepEqual(maniacRanking(scores, ["03"]).map(rank => [rank.id, rank.score, rank.chosen, rank.tied]), [
+    ["03", 6, true, false], ["02", 6, false, true], ["10", 4, false, false], ["04", 2, false, false], ["06", 2, false, false],
+  ]);
+  assert.deepEqual(maniacRanking(scoreManiac(same(2))!.scores, ["12"]).map(rank => rank.chosen || rank.tied), [false, false, false, false, false]);
+  assert.deepEqual(readManiacPoints("06620200240", ["03"]), scores);
+  assert.deepEqual(readManiacPoints("06620200240", ["02", "03"]), scores);
+  for (const [code, ids] of [["06620200240", ["10"]], ["06620200240", ["02", "08"]], ["0662020024", ["03"]], ["066202002409", ["03"]],
+    ["06620200249", ["03"]], ["0662020024x", ["03"]]] as [string, ManiacId[]][]) assert.equal(readManiacPoints(code, ids), null, code);
+  assert.ok(readManiacPoints("12345678012", ["12"]));
 });
 
 test("maniac posts list every title with its description", () => {

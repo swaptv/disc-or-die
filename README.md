@@ -75,7 +75,7 @@ Vercel Productionの環境変数 `POSTHOG_TOKEN` にPostHogの公開Project toke
 - `tests/club.test.ts` は全59,049通りの回答と共有URLの検証を行う。
 - `src/lib/club-maniac.ts` はマニアック版の質問・配点・追加質問・称号12種。設計は [マニアック版](docs/design/club-maniac.md)。UIは `src/components/club-maniac-*.tsx`、絵は `public/club/maniac/`（原画 `docs/design/maniac/` を512pxに縮小）。共有URLと投稿文は `src/lib/club-maniac-share.ts`、画像は `src/app/share/maniac-image/route.tsx`。`tests/club-maniac.test.ts` は全531,441通りの基本回答と全追加質問の分岐を検証する。
 
-新しい判決書の共有リンクは `/share?v=2&game=court&id=…` 、会員証は `/share?v=2&game=club&id=01&score=80`、マニアック版は `/share?v=2&game=maniac&ids=02-08&score=42` を使います。会員証の共有に含めるのは番号・重症度・言語（犬版は `judge=dog`）だけで、番号と重症度の組み合わせが診断で出ない値なら無効として扱います。含める作品情報はTMDB IDまたは手入力の題名のいずれかで、作品名をオフにすると両方とも省略します。価格・個別の回答・控訴履歴は含めません。旧購入診断の共有リンクは同じ `/share` で引き続き表示します。
+新しい判決書の共有リンクは `/share?v=2&game=court&id=…` 、会員証は `/share?v=2&game=club&id=01&score=80`、マニアック版は `/share?v=2&game=maniac&ids=02-08&score=42` を使い、「近い称号」グラフ用に称号ごとの点 `pts`（11桁）を付けます。会員証の共有に含めるのは番号・重症度・言語（犬版は `judge=dog`）だけで、番号と重症度の組み合わせが診断で出ない値なら無効として扱います。含める作品情報はTMDB IDまたは手入力の題名のいずれかで、作品名をオフにすると両方とも省略します。価格・個別の回答・控訴履歴は含めません。旧購入診断の共有リンクは同じ `/share` で引き続き表示します。
 
 ## TMDBの設定
 

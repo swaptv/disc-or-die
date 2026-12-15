@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useLayoutEffect, useRef, useState } from "react";
 import { clubChoices, clubText, type ClubAnswer } from "@/lib/club";
 import {
-  maniacProgress, maniacQuestionCount, maniacSeverity, maniacQuestions, maniacReaction, maniacTieLimit, maniacTieOptions,
+  maniacProgress, maniacQuestionCount, maniacSeverity, scoreManiac, type ManiacScores, maniacQuestions, maniacReaction, maniacTieLimit, maniacTieOptions,
   type ManiacId, type ManiacStep,
 } from "@/lib/club-maniac";
 import { maniacImagePath, maniacPost, maniacShareParams, type ManiacShare } from "@/lib/club-maniac-share";
@@ -14,7 +14,7 @@ import { courtLocation, type CourtJudge } from "@/lib/court-judge";
 import type { Locale } from "@/lib/i18n";
 import { ClubShareDialog } from "./club-app";
 import { ClubArt, ClubModes } from "./club-card";
-import { ManiacCard } from "./club-maniac-card";
+import { ManiacCard, ManiacHabits } from "./club-maniac-card";
 import { CourtShell, useCourtJudge } from "./court-shell";
 import { useLanguage } from "./language-provider";
 
@@ -91,16 +91,19 @@ function TieQuestion({ index, step, selected, onAnswer, onBack }: {
   </section>;
 }
 
-function ResultView({ ids, score, onReview, onRestart }: { ids: ManiacId[]; score: number; onReview: () => void; onRestart: () => void }) {
+function ResultView({ ids, score, points, onReview, onRestart }: {
+  ids: ManiacId[]; score: number; points: ManiacScores; onReview: () => void; onRestart: () => void;
+}) {
   const { locale } = useLanguage();
   const judge = useCourtJudge();
-  const share: ManiacShare = { ids, score, locale, ...(judge === "dog" ? { judge } : {}) };
+  const share: ManiacShare = { ids, score, locale, ...(judge === "dog" ? { judge } : {}), points };
   return <section className="court-flow court-result">
     <ManiacCard ids={ids} score={score} locale={locale} heading animate />
     <ClubShareDialog key={`${ids.join("-")}-${score}`} query={maniacShareParams(share)} post={maniacPost(share)} portrait={maniacImagePath(share, true)}
-      note={clubText(locale, ["共有リンクを開くと、この会員証が表示されます。", "The share link shows this membership card."])}>
+      note={clubText(locale, ["共有リンクを開くと、会員証と「近い称号」のグラフが表示されます。", "The share link shows your membership card and closest titles chart."])}>
       <ManiacCard ids={ids} score={score} locale={locale} />
     </ClubShareDialog>
+    <ManiacHabits ids={ids} points={points} locale={locale} />
     <p className="fine-print maniac-fine-print">{clubText(locale, [
       "重症度は基本12問の合計（24点満点）を％にした、映画収集あるあるへの共感度です。称号もその回答から選んでいます。医学的な評価でも、映画愛の優劣でもありません。",
       "Severity is your total on the twelve main questions (out of 24) as a percentage: how much you relate to collector habits. Your title comes from the same answers. It is not a medical assessment or a ranking of how much you love film.",
@@ -184,7 +187,7 @@ export function ClubManiacApp({ judge }: { judge: CourtJudge }) {
 
   return <CourtShell judge={judge}>
     <div ref={content}>
-      {result ? <ResultView ids={result} score={maniacSeverity(answers) ?? 0}
+      {result ? <ResultView ids={result} score={maniacSeverity(answers) ?? 0} points={scoreManiac(answers)!.scores}
         onReview={() => setStep(total + (progress?.steps.length ?? 0) - 1)}
         onRestart={() => { setAnswers([]); setTies([]); setStep(0); }} />
         : tieStep ? <TieQuestion key={step} index={tieIndex} step={tieStep} selected={ties[tieIndex]} onAnswer={answerTie} onBack={back} />

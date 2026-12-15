@@ -238,6 +238,37 @@ export function maniacProgress(answers: ManiacAnswers, tieAnswers: readonly numb
   return { done: true, steps, ids: candidates };
 }
 
+/** Points per regular title as 11 digits (01 to 11), e.g. "40213000800". */
+export function maniacPointsCode(scores: ManiacScores) {
+  return maniacRegularIds.map(id => scores[id]).join("");
+}
+
+/**
+ * Reads a points code and checks it against the result: every title shown must hold the top score, since only titles
+ * level on points go on to the tie-breakers. 12 is decided by its own rule, so any points can come with it.
+ */
+export function readManiacPoints(code: string, ids: readonly ManiacId[]): ManiacScores | null {
+  if (!/^[0-8]{11}$/.test(code)) return null;
+  const scores = Object.fromEntries(maniacRegularIds.map((id, index) => [id, Number(code[index])])) as ManiacScores;
+  if (ids.includes("12")) return scores;
+  const top = Math.max(...maniacRegularIds.map(id => scores[id]));
+  return ids.every(id => id !== "12" && scores[id] === top) ? scores : null;
+}
+
+export type ManiacRank = { id: Exclude<ManiacId, "12">; score: number; chosen: boolean; tied: boolean };
+/**
+ * The titles closest to the result, for the “Closest titles” chart: the result first, then by points, then by number.
+ * `tied` marks titles that were level on points with the result but lost in the tie-breakers.
+ */
+export function maniacRanking(scores: ManiacScores, ids: readonly ManiacId[], limit = 5): ManiacRank[] {
+  const top = Math.max(...maniacRegularIds.map(id => scores[id]));
+  const shelf = ids.includes("12");
+  return maniacRegularIds
+    .map(id => ({ id, score: scores[id], chosen: ids.includes(id), tied: !shelf && !ids.includes(id) && scores[id] === top }))
+    .sort((a, b) => Number(b.chosen) - Number(a.chosen) || b.score - a.score || maniacIds.indexOf(a.id) - maniacIds.indexOf(b.id))
+    .slice(0, limit);
+}
+
 export function maniacTitle(ids: readonly ManiacId[], locale: Locale) {
   return ids.map(id => clubText(locale, maniacMembers[id].title)).join(" × ");
 }

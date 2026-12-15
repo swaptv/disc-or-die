@@ -150,5 +150,10 @@ html[lang="ja"] .club-title, html[lang="ja"] .club-card .court-remark { word-bre
 .maniac-entries strong { display: block; margin: 2px 0 4px; font-size: clamp(18px, 3.6vw, 24px); font-weight: 950; line-height: 1.3; }
 html[lang="ja"] .maniac-entries strong, html[lang="ja"] .maniac-entries .court-remark { word-break: auto-phrase; }
 .maniac-fine-print { margin-top: 20px; }
+/* Titles are long, so each name gets its own line above its bar. */
+.maniac-habits li { grid-template-columns: minmax(0, 1fr) 3em; gap: 4px 12px; }
+.maniac-habits .club-habit-name { grid-column: 1 / -1; }
+.maniac-habits li .club-bar { grid-column: 1; grid-row: 2; }
+.club-habit-name em.maniac-tied { border-color: currentColor; color: inherit; }
 .maniac-tie-spines { flex: 0 1 140px; }
 .club-progress > span { white-space: nowrap; }
