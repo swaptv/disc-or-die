@@ -7,7 +7,11 @@ import type { ShopConfig } from "@/lib/affiliate";
 export function Credits({ shops }: { shops?: ShopConfig }) {
   const { t } = useLanguage();
   return <section className="credits" aria-label={t("データ提供・クレジット")}>
-    <p className="creator-credit">{t("制作者：")}<a href="https://x.com/swaptv" target="_blank" rel="noopener noreferrer" aria-label={t("制作者 @swaptv のXプロフィール（別タブで開きます）")}>@swaptv <span aria-hidden="true">↗</span></a><span>on X</span></p>
+    <p className="creator-credit">
+      <span>{t("制作者：")}</span>
+      <a href="https://x.com/swaptv" target="_blank" rel="noopener noreferrer" aria-label={t("制作者 @swaptv のXプロフィール（別タブで開きます）")}>@swaptv on X <span aria-hidden="true">↗</span></a>
+      <a href="https://swaptv.tokyo" target="_blank" rel="noopener noreferrer">swaptv.tokyo <span aria-hidden="true">↗</span></a>
+    </p>
     <p className="eyebrow muted">DATA & CREDITS</p>
     <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer" aria-label="The Movie Database (TMDB)">
       <Image src={`${BASE_PATH}/tmdb-logo.svg`} alt="TMDB" width={74} height={53} unoptimized className="tmdb-logo" />
@@ -22,6 +26,5 @@ export function Credits({ shops }: { shops?: ShopConfig }) {
 export function SiteFooter() {
   return <footer className="site-footer">
     <span>© 2026 DISC OR DIE</span>
-    <a className="site-footer-link" href="https://swaptv.tokyo" target="_blank" rel="noopener noreferrer">swaptv.tokyo <span aria-hidden="true">↗</span></a>
   </footer>;
 }

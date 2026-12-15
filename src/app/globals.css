@@ -57,8 +57,6 @@ main { flex: 1; }
 .outcome-number { font-family: monospace; color: var(--red); font-size: 9px; padding-top: 4px; }.outcome-strip strong { font-family: Impact, "Arial Black", sans-serif; font-size: 21px; letter-spacing: -.3px; }.outcome-strip p { font-size: 14px; margin-top: 6px; color: var(--muted); }.outcome-cross { margin-left: auto; color: #626358; }
 .site-footer { padding: 27px 0; margin-top: 30px; display: flex; justify-content: space-between; gap: 15px; color: var(--muted); font-family: monospace; font-size: 8px; letter-spacing: .8px; }.site-footer .red { font-size: 14px; margin-left: 8px; }
 .site-footer { align-items: center; }
-.site-footer-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 12px; letter-spacing: .5px; color: var(--paper); text-decoration: underline; text-underline-offset: .2em; }
-.site-footer-link:hover { color: var(--red); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .flow-panel { max-width: 660px; margin: 66px auto 50px; }.section-title { font-family: Impact, "Arial Black", sans-serif; font-size: clamp(50px, 7vw, 82px); line-height: 1; letter-spacing: -2px; margin: 23px 0; }.intro { color: var(--muted); font-size: 16px; line-height: 1.8; margin-bottom: 35px; }
 form label { display: flex; justify-content: space-between; font-size: 16px; margin: 28px 0 12px; }.field-tag { font-family: monospace; font-size: 9px; color: var(--muted); letter-spacing: 1px; }
@@ -110,7 +108,7 @@ button:disabled { opacity: .55; cursor: wait; }
 .provider-confirm { width: 100%; text-align: left; gap: 15px; font-size: 16px; padding: 15px; }
 .credits { border-top: 1px solid var(--line); padding-top: 23px; margin-top: 35px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; color: var(--muted); font-size: 14px; line-height: 1.8; }
 .credits .eyebrow { width: 100%; }.credits > p:last-child { width: 100%; }.tmdb-logo { width: 74px; height: auto; }
-.credits .creator-credit { width: 100%; display: flex; align-items: center; gap: 8px; font-size: 16px; }
+.credits .creator-credit { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; font-size: 16px; }
 .creator-credit a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--paper); }
 .creator-credit a:hover { color: var(--red); }
 @media (max-width: 480px) { .search-input-row { flex-wrap: wrap; }.search-input-row input { flex-basis: 100%; }.search-button { width: 100%; min-height: 48px; }.provider-panel { padding: 17px; }.movie-match { gap: 12px; padding: 14px; } }
