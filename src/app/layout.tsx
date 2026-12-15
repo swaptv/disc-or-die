@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import "./globals.css";
 import "./court.css";
 import { requestLocale } from "@/lib/locale-server";
+import { analyticsConfig } from "@/lib/analytics";
+import { BASE_PATH } from "@/lib/base-path";
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await requestLocale();
   return {
@@ -10,5 +13,13 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang={await requestLocale()}><body>{children}</body></html>;
+  const analytics = analyticsConfig();
+  return (
+    <html lang={await requestLocale()}>
+      <body>
+        {children}
+        {analytics && <Script src={`${BASE_PATH}/pageview.js`} data-token={analytics.token} data-host={analytics.host} data-site="disc-or-die" data-ids="" />}
+      </body>
+    </html>
+  );
 }
