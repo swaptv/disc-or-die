@@ -45,20 +45,12 @@ const fieldCopy: Record<ForecastField, { label: [string, string]; unit: [string,
   price: { label: ["平均単価（任意）", "Price each (opt.)"], unit: ["円", "JPY"] },
 };
 
-function ForecastInput({ raw, error, judge, onJudge, onChange, onExample, onSubmit }: {
-  raw: ForecastRaw; error: { field: ForecastField; limit: number } | null; judge: CourtJudge;
-  onJudge: (judge: CourtJudge) => void; onChange: (field: ForecastField, value: string) => void;
+function ForecastInput({ raw, error, onChange, onExample, onSubmit }: {
+  raw: ForecastRaw; error: { field: ForecastField; limit: number } | null; onChange: (field: ForecastField, value: string) => void;
   onExample: () => void; onSubmit: () => void;
 }) {
   const { locale } = useLanguage();
   return <section className="forecast-flow">
-    <fieldset className="court-judge-choice">
-      <legend className="sr-only">{forecastText(locale, ["案内役を選ぶ", "Choose your guide"])}</legend>
-      <label><input type="radio" name="forecast-judge" checked={judge === "dog"} onChange={() => onJudge("dog")} />
-        {forecastText(locale, ["わたしは犬です", "I’m a dog"])}</label>
-      <label><input type="radio" name="forecast-judge" checked={judge === "cat"} onChange={() => onJudge("cat")} />
-        {forecastText(locale, ["わたしは猫です", "I’m a cat"])}</label>
-    </fieldset>
     <form className="forecast-paper" noValidate onSubmit={event => { event.preventDefault(); onSubmit(); }}>
       <Mast>DISC FORECAST</Mast>
       <h1 className="forecast-title" tabIndex={-1} data-forecast-focus>{forecastText(locale, ["積盤予報", "Disc Forecast"])}</h1>
@@ -237,8 +229,7 @@ function ForecastShare({ values, mode, onBack }: { values: ForecastValues; mode:
   </section>;
 }
 
-export function ForecastApp({ initialJudge }: { initialJudge: CourtJudge }) {
-  const [judge, setJudge] = useState(initialJudge);
+export function ForecastApp({ judge }: { judge: CourtJudge }) {
   const [screen, setScreen] = useState<Screen>("input");
   const [raw, setRaw] = useState<ForecastRaw>(emptyRaw);
   const [values, setValues] = useState<ForecastValues | null>(null);
@@ -256,14 +247,6 @@ export function ForecastApp({ initialJudge }: { initialJudge: CourtJudge }) {
   function go(next: Screen) {
     setScreen(next);
     setFocus(value => value + 1);
-  }
-
-  function chooseJudge(next: CourtJudge) {
-    setJudge(next);
-    const url = new URL(window.location.href);
-    if (next === "dog") url.searchParams.set("judge", next);
-    else url.searchParams.delete("judge");
-    window.history.replaceState(null, "", url);
   }
 
   function submit() {
@@ -288,7 +271,7 @@ export function ForecastApp({ initialJudge }: { initialJudge: CourtJudge }) {
   return <CourtShell judge={judge}>
     <div ref={root} className="forecast">
       {screen === "input" || !values
-        ? <ForecastInput raw={raw} error={error} judge={judge} onJudge={chooseJudge}
+        ? <ForecastInput raw={raw} error={error}
           onChange={(field, value) => setRaw(current => ({ ...current, [field]: value }))}
           onExample={() => { setRaw({ ...forecastExample }); setError(null); }} onSubmit={submit} />
         : screen === "result"

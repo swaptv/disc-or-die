@@ -13,7 +13,6 @@
   max-width: 560px;
   margin: clamp(20px, 5vw, 44px) auto 42px;
 }
-.forecast-flow .court-judge-choice { margin-bottom: 10px; }
 .forecast-paper {
   display: block;
   padding: clamp(14px, 5vw, 24px);

@@ -19,5 +19,5 @@ export async function generateMetadata({ searchParams }: ForecastProps): Promise
 export default async function ForecastPage({ searchParams }: ForecastProps) {
   const query = await searchParams;
   const locale = await requestLocale(query.lang);
-  return <LanguageProvider initialLocale={locale}><ForecastApp initialJudge={courtJudge(query.judge)} /></LanguageProvider>;
+  return <LanguageProvider initialLocale={locale}><ForecastApp judge={courtJudge(query.judge)} /></LanguageProvider>;
 }
