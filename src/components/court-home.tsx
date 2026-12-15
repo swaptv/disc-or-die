@@ -45,7 +45,7 @@ export function CourtHome({ initialJudge }: { initialJudge: CourtJudge }) {
           <div className="court-cover-label">DOD — 002 <span>COLLECTORS CLUB</span></div>
           <ClubArt pose="pile" priority />
           <div className="court-cover-copy">
-            <h2>{courtText(locale, ["円盤コレクター重症度診断", "Disc Collector Severity Check"])}</h2>
+            <h2>{courtText(locale, ["映画コレクター重症度診断", "Film Collector Severity Check"])}</h2>
             <p>{courtText(locale, ["観るのが先か、棚が埋まるのが先か。", "Watch it first, or fill the shelf first?"])}</p>
             <span className="court-cover-cta">{courtText(locale, ["診断する", "Take the test"])}<small>{courtText(locale, ["全10問", "10 QUESTIONS"])} ↗</small></span>
           </div>

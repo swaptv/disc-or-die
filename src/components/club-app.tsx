@@ -129,7 +129,7 @@ function ClubResultView({ result, onReview, onRestart }: { result: ClubResult; o
       </ul>
       <p>{clubNote(result, locale)}</p>
       <p className="fine-print">{clubText(locale, [
-        "重症度は円盤収集あるあるへの共感度です。医学的な評価でも、映画愛の優劣でもありません。",
+        "重症度は映画収集あるあるへの共感度です。医学的な評価でも、映画愛の優劣でもありません。",
         "Severity measures how much you relate to collector habits. It is not a medical assessment or a ranking of how much you love film.",
       ])}</p>
     </section>

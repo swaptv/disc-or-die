@@ -26,7 +26,7 @@ export function ClubCard({
   const Title = heading ? "h1" : "p";
   return <article className="court-paper club-card" data-animate={animate}>
     <header className="court-paper-label">
-      <strong>{clubText(locale, ["円盤収集家会員証", "Disc Collectors Club"])}</strong>
+      <strong>{clubText(locale, ["映画収集家会員証", "Film Collectors Club"])}</strong>
       <span className="club-number">No. {id} / 12</span>
     </header>
     <div className="club-card-figure">
