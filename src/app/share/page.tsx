@@ -36,7 +36,7 @@ export async function generateMetadata({ searchParams }: ShareProps): Promise<Me
     const share = readClubShare(toSearchParams(params), locale);
     const member = share ? clubMembers[share.id] : null;
     const heading = share && member ? `${clubText(locale, member.title)} ${share.score}% | DISC OR DIE` : "DISC OR DIE";
-    const description = member ? clubText(locale, member.line) : clubText(locale, ["映画コレクター重症度診断", "Film Collector Severity Check"]);
+    const description = member ? clubText(locale, member.line) : clubText(locale, ["円盤コレクター重症度診断", "Disc Collector Severity Check"]);
     const image = new URL(share ? clubImagePath(share) : courtFallbackImage, siteOrigin).href;
     return {
       title: heading,

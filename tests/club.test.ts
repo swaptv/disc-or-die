@@ -98,6 +98,6 @@ test("club shares carry only the card number, score and language", () => {
 
 test("posts follow the sample in the design document", () => {
   assert.equal(clubPost({ id: "01", score: 80, locale: "ja" }),
-    "映画コレクター重症度 80%｜私設映画保存協会会長\n\n配信が終わっても、うちにあります。開封はまだです。\n\nあなたの棚は何タイプ？ #映画コレクター重症度診断 #DiscOrDie");
-  assert.match(clubPost({ id: "01", score: 80, locale: "en" }), /^Film collector severity 80% \| President of the One-Person Film Archive\n/);
+    "円盤コレクター重症度 80%｜私設映画保存協会会長\n\n配信が終わっても、うちにあります。開封はまだです。\n\nあなたの棚は何タイプ？ #円盤コレクター重症度診断 #DiscOrDie");
+  assert.match(clubPost({ id: "01", score: 80, locale: "en" }), /^Disc collector severity 80% \| President of the One-Person Film Archive\n/);
 });

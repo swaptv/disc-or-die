@@ -10,8 +10,8 @@ type ClubProps = { searchParams: Promise<QueryParams> };
 export async function generateMetadata({ searchParams }: ClubProps): Promise<Metadata> {
   const locale = await requestLocale((await searchParams).lang);
   return locale === "en"
-    ? { title: "Film Collector Severity Check | DISC OR DIE", description: "Watch first, or fill the shelf first? Ten questions to issue your film collector membership card." }
-    : { title: "映画コレクター重症度診断 | DISC OR DIE", description: "観るのが先か、棚が埋まるのが先か。全10問で、棚のクセが伝わる会員証を発行します。" };
+    ? { title: "Disc Collector Severity Check | DISC OR DIE", description: "Watch first, or fill the shelf first? Ten questions to issue your disc collector membership card." }
+    : { title: "円盤コレクター重症度診断 | DISC OR DIE", description: "観るのが先か、棚が埋まるのが先か。全10問で、棚のクセが伝わる会員証を発行します。" };
 }
 
 export default async function ClubPage({ searchParams }: ClubProps) {

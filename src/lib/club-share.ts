@@ -34,15 +34,15 @@ export function clubImagePath(share: ClubShare, portrait = false) {
   return `${BASE_PATH}/share/club-image?${params}`;
 }
 
-export const clubGameName: readonly [string, string] = ["映画コレクター重症度診断", "Film Collector Severity Check"];
+export const clubGameName: readonly [string, string] = ["円盤コレクター重症度診断", "Disc Collector Severity Check"];
 
 export function clubPost(share: ClubShare) {
   const { locale } = share;
   const member = clubMembers[share.id];
   const heading = locale === "ja"
-    ? `映画コレクター重症度 ${share.score}%｜${member.title[0]}`
-    : `Film collector severity ${share.score}% | ${member.title[1]}`;
+    ? `円盤コレクター重症度 ${share.score}%｜${member.title[0]}`
+    : `Disc collector severity ${share.score}% | ${member.title[1]}`;
   const question = clubText(locale, ["あなたの棚は何タイプ？", "What type is your shelf?"]);
-  const hashtags = locale === "ja" ? "#映画コレクター重症度診断 #DiscOrDie" : "#DiscOrDie";
+  const hashtags = locale === "ja" ? "#円盤コレクター重症度診断 #DiscOrDie" : "#DiscOrDie";
   return `${heading}\n\n${clubText(locale, member.line)}\n\n${question} ${hashtags}`;
 }

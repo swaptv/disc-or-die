@@ -58,7 +58,7 @@ async function renderCardImage(share: ClubShare, portrait: boolean) {
         flexDirection: "column", padding: portrait ? "67px 74px" : "36px 54px", fontFamily: "Zen" }}>
         <div style={{ display: "flex", justifyContent: "space-between", padding: "12px 0",
           borderTop: "3px solid #111211", borderBottom: "3px solid #111211", fontSize: portrait ? 34 : 26 }}>
-          <span>{clubText(locale, ["映画収集家会員証", "FILM COLLECTORS CLUB"])}</span>
+          <span>{clubText(locale, ["円盤収集家会員証", "DISC COLLECTORS CLUB"])}</span>
           <span>No. {share.id} / 12</span>
         </div>
         <div style={{ display: "flex", flex: 1, flexDirection: portrait ? "column" : "row", alignItems: portrait ? "stretch" : "center",
@@ -77,7 +77,7 @@ async function renderCardImage(share: ClubShare, portrait: boolean) {
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", borderTop: "2px dashed #111211", paddingTop: 12, fontSize: portrait ? 28 : 23 }}>
           <span>DISC / OR DIE</span>
-          <span>{clubText(locale, ["#映画コレクター重症度診断", "#DiscOrDie"])}</span>
+          <span>{clubText(locale, ["#円盤コレクター重症度診断", "#DiscOrDie"])}</span>
         </div>
       </div>,
     { width, height, fonts: [{ name: "Zen", data: new Uint8Array(font).buffer, weight: 400, style: "normal" }] },
