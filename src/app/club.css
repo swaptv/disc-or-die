@@ -116,13 +116,13 @@ html[lang="ja"] .club-title, html[lang="ja"] .club-card .court-remark { word-bre
 .club-modes a:hover strong { text-decoration: underline; text-underline-offset: .13em; }
 .club-modes a small { color: var(--court-red); }
 
+.maniac-card .court-paper-label > strong { display: inline-flex; align-items: center; gap: 8px; }
 .maniac-badge {
-  margin-left: 8px;
   padding: 0 5px;
   border: 1px solid var(--court-red);
   color: var(--court-red);
   font-size: 12px;
-  vertical-align: middle;
+  line-height: 1.5;
 }
 .maniac-figure { margin: 10px 0 0; }
 .maniac-score-figure { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }

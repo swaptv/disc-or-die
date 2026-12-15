@@ -45,9 +45,13 @@ async function renderCardImage(share: ManiacShare, portrait: boolean) {
     ...ids.map(id => readPublic(maniacArtFile(id, judge))),
   ]);
   const ja = locale === "ja";
-  const label = <span style={{ display: "flex", alignSelf: "flex-start", padding: portrait ? "4px 16px" : "2px 12px",
-    border: "3px solid #b52414", color: "#b52414", fontSize: portrait ? 30 : 22, fontWeight: 900 }}>
-    {clubText(locale, ["マニアック版", "MANIAC EDITION"])}
+  // Sits in the header next to the card's name, as on the result page.
+  const label = <span style={{ display: "flex", alignItems: "center", gap: portrait ? 16 : 12 }}>
+    {clubText(locale, ["映画収集家会員証", "FILM COLLECTORS CLUB"])}
+    <span style={{ display: "flex", padding: portrait ? "2px 12px" : "1px 8px", border: `${portrait ? 3 : 2}px solid #b52414`,
+      color: "#b52414", fontSize: portrait ? 26 : 18, lineHeight: 1.3, fontWeight: 900 }}>
+      {clubText(locale, ["マニアック版", "MANIAC EDITION"])}
+    </span>
   </span>;
   const severity = (size: number, row = false) => share.score === undefined ? null
     : <div style={{ display: "flex", flexDirection: row ? "row" : "column", alignItems: row ? "baseline" : "flex-start", gap: row ? 14 : 0 }}>
@@ -68,7 +72,6 @@ async function renderCardImage(share: ManiacShare, portrait: boolean) {
         {portrait && severity(share.score === 100 ? 166 : 200)}
       </div>
       <div style={{ display: "flex", flexDirection: "column", width: portrait ? "100%" : 650, gap: portrait ? 20 : 12 }}>
-        {label}
         {!portrait && severity(110, true)}
         <div style={{ display: "flex", fontWeight: 900, lineHeight: 1.14, letterSpacing: portrait ? -4 : -2,
           fontSize: portrait ? (ja ? 84 : 66) : (ja ? 58 : 46) }}>{clubText(locale, member.title)}</div>
@@ -83,7 +86,7 @@ async function renderCardImage(share: ManiacShare, portrait: boolean) {
     const art = portrait ? Math.min(380, Math.floor(900 / ids.length) - 40) : Math.min(240, Math.floor(column * .42));
     const words = column - art - (portrait ? 28 : 14);
     body = <div style={{ display: "flex", flexGrow: 1, flexDirection: "column", justifyContent: "center", gap: portrait ? 18 : 14 }}>
-      <div style={{ display: "flex", alignItems: "center", gap: portrait ? 32 : 24 }}>{label}{severity(portrait ? 110 : 64, true)}</div>
+      {severity(portrait ? 110 : 64, true)}
       <div style={{ display: "flex", flexDirection: portrait ? "column" : "row", gap }}>
         {ids.map((id, index) => {
           const member = maniacMembers[id];
@@ -105,7 +108,7 @@ async function renderCardImage(share: ManiacShare, portrait: boolean) {
   }
   const response = new ImageResponse(
     <SharePaper portrait={portrait} paper={paper}
-      label={clubText(locale, ["映画収集家会員証", "FILM COLLECTORS CLUB"])} serial={`No. ${ids.join(" × ")}`}>
+      label={label} serial={`No. ${ids.join(" × ")}`}>
       {body}
     </SharePaper>,
     { ...shareImageSize(portrait), fonts },

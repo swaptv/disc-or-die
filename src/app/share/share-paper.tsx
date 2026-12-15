@@ -26,7 +26,7 @@ export async function shareFonts(includeFilmTitle = false) {
 export function SharePaper({ portrait, paper, label, serial, children }: {
   portrait: boolean;
   paper: Buffer;
-  label: string;
+  label: ReactNode;
   serial: string;
   children: ReactNode;
 }) {
@@ -37,7 +37,7 @@ export function SharePaper({ portrait, paper, label, serial, children }: {
     <div style={{ display: "flex", flexShrink: 0, height: portrait ? 106 : 60,
       alignItems: "center", justifyContent: "space-between",
       borderTop: `4px solid ${ink}`, borderBottom: `4px solid ${ink}` }}>
-      <span style={{ fontSize: portrait ? 39 : 26, fontWeight: 900 }}>{label}</span>
+      <span style={{ display: "flex", fontSize: portrait ? 39 : 26, fontWeight: 900 }}>{label}</span>
       <span style={{ fontSize: portrait ? 29 : 21, letterSpacing: 2 }}>{serial}</span>
     </div>
     {children}
