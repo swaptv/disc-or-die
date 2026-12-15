@@ -3,9 +3,10 @@
 // is an ID (e.g. "lists,edit": /edit/abc -> /edit/:id). Do Not Track and Global Privacy Control turn it off.
 // Since 2026-12-14 a page view is sent only for the top page: "/" and the paths in data-top (e.g. an old URL's prefix
 // "/henai-cinema"). data-clicks (a CSS selector, optional) sends `link clicked` with the link's path when a same-site
-// link matching it is clicked, on any page. The page may also send its own event by dispatching
-// `new CustomEvent('swaptv:event', { detail: { event: 'result reached', props: { game: 'court' } } })` on window: the name is
-// lower-case words, each prop value a short slug, so no free text (inputs, titles) can be sent. Since 2026-12-15.
+// link matching it is clicked, on any page. The page may also send its own event with
+// `(window.swaptvEvents = window.swaptvEvents || []).push({ event: 'result reached', props: { game: 'court' } })`, also before
+// this script has loaded: the name is lower-case words, each prop value a short slug, so no free text (inputs, titles) can be
+// sent. Since 2026-12-15.
 // This file is the same in every swaptv site that uses it.
 (function () {
   var HOSTS = ['https://us.i.posthog.com', 'https://eu.i.posthog.com'];
@@ -73,9 +74,9 @@
         send('link clicked', from, { from_path: from, to_path: pathOf(to.pathname) });
       } catch (e2) { /* analytics must never break the page */ }
     }
-    function custom(e) {
+    function custom(d) {
       try {
-        var d = e && e.detail, extra = {};
+        var extra = {};
         if (!d || typeof d.event !== 'string' || !/^[a-z][a-z0-9 ]{0,39}$/.test(d.event)) return;
         for (var k in d.props || {}) {
           if (!/^[a-z][a-z0-9_]{0,31}$/.test(k) || typeof d.props[k] !== 'string' || !/^[a-z0-9_-]{1,32}$/.test(d.props[k])) return;
@@ -84,7 +85,6 @@
         send(d.event, pathOf(env.location.pathname), extra);
       } catch (e2) { /* analytics must never break the page */ }
     }
-    env.addEventListener('swaptv:event', custom);
     // In-app navigation (history API) counts as a page view too.
     var h = env.history;
     ['pushState', 'replaceState'].forEach(function (name) {
@@ -95,6 +95,10 @@
     env.addEventListener('popstate', function () { env.setTimeout(page, 0); });
     if (config.clicks && env.document && typeof env.document.addEventListener === 'function') env.document.addEventListener('click', click, true);
     page();
+    // Events queued by the page before this script loaded, then any later ones.
+    var queued = env.swaptvEvents;
+    if (queued && typeof queued.forEach === 'function') queued.forEach(custom);
+    env.swaptvEvents = { push: function () { for (var i = 0; i < arguments.length; i++) custom(arguments[i]); } };
     return { page: page, pathOf: pathOf, click: click, custom: custom };
   }
   if (typeof module === 'object' && module.exports) module.exports = { start: start };

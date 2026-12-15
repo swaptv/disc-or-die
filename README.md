@@ -59,7 +59,9 @@ Vercel Productionの環境変数 `POSTHOG_TOKEN` にPostHogの公開Project toke
 2026-12-15から、次の2つも送ります（条件と送る項目は上と同じ）。
 
 - `link clicked`：トップの表紙（`.court-cover`）を押したとき。`from_path`（`/`）と `to_path`（`/court`・`/club`・`/forecast`）だけで、言語や案内役のクエリは含みません。
-- `result reached`：円盤購入裁判・映画コレクター重症度診断・積盤予報の結果画面に着いたとき。`game`（`court`・`club`・`forecast`）だけで、回答・判決・称号・作品名・入力した数字は送りません。回答を見直して結果に戻ると、もう一度送ります。積盤予報は「10年後の棚を見る」を押すたびに送り、分岐の切り替えや共有画面からの戻りでは送りません。アプリ側は `trackResult()`（`src/lib/analytics.ts`）で `swaptv:event` を発火し、`public/pageview.js` が名前と値の形式を確かめてから送ります。
+- `result reached`：円盤購入裁判・映画コレクター重症度診断・積盤予報の結果画面に着いたとき。`game`（`court`・`club`・`forecast`）だけで、回答・判決・称号・作品名・入力した数字は送りません。回答を見直して結果に戻ると、もう一度送ります。積盤予報は「10年後の棚を見る」を押すたびに送り、分岐の切り替えや共有画面からの戻りでは送りません。- `handoff arrived`：30 FILM CHALLENGEのバナーから `/?tmdb=…&from=30film` で開き、作品を取得できたとき。`from`（`30film`）と `tmdb`（TMDBの作品ID）だけで、作品名は送りません（作品名はPostHog側でIDから照合します）。`from=30film` がない場合や作品を取得できなかった場合は送りません。バナーのクリックそのものではなく着地なので、読み込み前に閉じた場合は数えません。
+
+アプリ側は `src/lib/analytics.ts` の `trackResult()`・`trackHandoff()` で `window.swaptvEvents` にイベントを積み、`public/pageview.js` が読み込み後に名前と値の形式（英小文字の名前、短い英数字の値のみ）を確かめてから送ります。スクリプトより先に積んだイベントも、ページ表示の後に送ります。
 
 ## 構成と編集ポイント
 

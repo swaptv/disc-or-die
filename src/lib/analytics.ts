@@ -12,8 +12,22 @@ export function analyticsConfig(env: Record<string, string | undefined> = proces
 
 export type AnalyticsGame = "court" | "club" | "forecast";
 
-/** Tells public/pageview.js that a result screen was reached. Only the game's name is sent, never answers or results. */
-export function trackResult(game: AnalyticsGame) {
+type AnalyticsEvent = { event: string; props?: Record<string, string> };
+declare global { interface Window { swaptvEvents?: { push: (...events: AnalyticsEvent[]) => unknown } } }
+
+/** Queues an event for public/pageview.js, which sends it once loaded (and only when analytics is on). */
+function track(event: AnalyticsEvent) {
   if (typeof window === "undefined") return;
-  window.dispatchEvent(new CustomEvent("swaptv:event", { detail: { event: "result reached", props: { game } } }));
+  (window.swaptvEvents ??= [] as AnalyticsEvent[]).push(event);
+}
+
+/** A result screen was reached. Only the game's name is sent, never answers or results. */
+export function trackResult(game: AnalyticsGame) {
+  track({ event: "result reached", props: { game } });
+}
+
+/** The court opened with a film handed over from 30 FILM CHALLENGE. Only the TMDB ID is sent, not the title. */
+export function trackHandoff(tmdbId: number) {
+  if (!Number.isSafeInteger(tmdbId) || tmdbId <= 0) return;
+  track({ event: "handoff arrived", props: { from: "30film", tmdb: String(tmdbId) } });
 }

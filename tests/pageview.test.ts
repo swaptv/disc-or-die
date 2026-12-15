@@ -82,11 +82,13 @@ test("the script is only for Vercel Production with a valid public token", () =>
   }
 });
 
+const queue = (env: object) => (env as { swaptvEvents: { push: (event: unknown) => void } }).swaptvEvents;
+
 test("result events carry only the event name and a game slug", () => {
-  const { start, env, calls, listeners, flush } = fixture("/");
+  const { start, env, calls, flush } = fixture("/");
   start(config);
   env.history.pushState(null, "", "/forecast"); flush();
-  listeners["swaptv:event"]({ detail: { event: "result reached", props: { game: "forecast" } } });
+  queue(env).push({ event: "result reached", props: { game: "forecast" } });
   assert.equal(calls.length, 2);
   const { data } = calls[1];
   assert.equal(data.event, "result reached");
@@ -95,7 +97,7 @@ test("result events carry only the event name and a game slug", () => {
   for (const detail of [
     null, { event: "$pageview" }, { event: "Result Reached" }, { event: "result reached", props: { game: "300 discs, ¥3,600,000" } },
     { event: "result reached", props: { title: "x".repeat(33) } }, { event: "result reached", props: { game: 3 } },
-  ]) listeners["swaptv:event"]({ detail });
+  ]) queue(env).push(detail);
   assert.equal(calls.length, 2);
 });
 
@@ -110,4 +112,13 @@ test("cover clicks send the destination path only", () => {
   assert.equal(calls[1].data.event, "link clicked");
   assert.deepEqual([calls[1].data.properties.from_path, calls[1].data.properties.to_path], ["/", "/forecast"]);
   assert.doesNotMatch(JSON.stringify(calls[1].data), /judge|lang/);
+});
+
+test("events queued before the script loads are sent after the page view", () => {
+  const { start, env, calls } = fixture("/");
+  Object.assign(env, { swaptvEvents: [{ event: "handoff arrived", props: { from: "30film", tmdb: "550" } }] });
+  start(config);
+  assert.deepEqual(calls.map(c => c.data.event), ["$pageview", "handoff arrived"]);
+  assert.equal(calls[1].data.properties.tmdb, "550");
+  assert.equal(calls[1].data.properties.from, "30film");
 });

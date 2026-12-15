@@ -1,8 +1,8 @@
 "use client";
 
-import { trackResult } from "@/lib/analytics";
+import { trackHandoff, trackResult } from "@/lib/analytics";
 import { useRouter } from "next/navigation";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { courtQuestions, courtText, evaluateCourt, type Appeal, type CourtAnswers, type CourtChoice } from "@/lib/court";
 import type { ShopConfig } from "@/lib/affiliate";
 import { courtLocation, type CourtJudge } from "@/lib/court-judge";
@@ -38,6 +38,9 @@ export function CourtApp({
     window.scrollTo({ top: 0, behavior: "instant" });
     content.current?.querySelector<HTMLElement>("[data-court-focus], h1[tabindex]")?.focus({ preventScroll: true });
   }, [screen, step, appeal]);
+
+  const handoffId = from30film ? initialMovie.tmdb?.id : undefined;
+  useEffect(() => { if (handoffId !== undefined) trackHandoff(handoffId); }, [handoffId]);
 
   const backToFilm = fromFilmPage && movie.tmdb ? `https://30film.swaptv.tokyo/movies/${movie.tmdb.id}` : null;
   const original = screen === "result" ? evaluateCourt(answers) : null;
