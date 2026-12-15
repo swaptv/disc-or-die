@@ -87,7 +87,7 @@ async function renderCardImage(share: ManiacShare, portrait: boolean) {
       <div style={{ display: "flex", flexDirection: portrait ? "column" : "row", gap }}>
         {ids.map((id, index) => {
           const member = maniacMembers[id];
-          return <div key={id} style={{ display: "flex", flexDirection: "row", alignItems: "center", width: column,
+          return <div key={id} style={{ display: "flex", flexDirection: portrait && index % 2 ? "row-reverse" : "row", alignItems: "center", width: column,
             gap: portrait ? 28 : 14, ...(index === 0 ? {} : portrait
               ? { borderTop: "2px dashed #111211", paddingTop: gap }
               : { borderLeft: "2px dashed #111211", paddingLeft: 10 }) }}>

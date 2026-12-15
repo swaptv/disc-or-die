@@ -143,6 +143,9 @@ html[lang="ja"] .club-title, html[lang="ja"] .club-card .court-remark { word-bre
   padding: 10px 0;
 }
 .maniac-entries li + li { border-top: 1px dashed; }
+/* Alternate sides so each picture sits beside its own title: left, right, left… */
+.maniac-entries li:nth-child(even) { grid-template-columns: minmax(0, 1fr) minmax(96px, 36%); }
+.maniac-entries li:nth-child(even) .court-art { order: 2; }
 .maniac-entries .court-art { width: 100%; }
 .maniac-entries strong { display: block; margin: 2px 0 4px; font-size: clamp(18px, 3.6vw, 24px); font-weight: 950; line-height: 1.3; }
 html[lang="ja"] .maniac-entries strong, html[lang="ja"] .maniac-entries .court-remark { word-break: auto-phrase; }
