@@ -34,7 +34,7 @@ export function CourtHome({ initialJudge }: { initialJudge: CourtJudge }) {
         <div className="court-cover-label">THE DISC COURT</div>
         <CourtArt pose="judge" priority />
         <div className="court-cover-copy">
-          <h2>{courtText(locale, ["映画購入裁判", "The Disc Court"])}</h2>
+          <h2>{courtText(locale, ["円盤購入裁判", "The Disc Court"])}</h2>
           <p>{courtText(locale, ["その一本、買う理由を述べよ。", "Tell the court why you need that disc."])}</p>
           <span className="court-cover-cta">{courtText(locale, ["出廷する", "Enter the court"])}<small>{courtText(locale, ["全6問", "6 QUESTIONS"])} ↗</small></span>
         </div>

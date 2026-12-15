@@ -32,7 +32,7 @@ export function CourtPaper({
   const Stamp = heading ? "h1" : "span";
   return <article className="court-paper">
     <header className="court-paper-label">
-      <strong>{courtText(locale, ["映画購入裁判所", "The Disc Court"])}</strong>
+      <strong>{courtText(locale, ["円盤購入裁判所", "The Disc Court"])}</strong>
       <span>{courtText(locale, ["判決書", "Verdict"])}</span>
     </header>
     <div className="court-paper-figure">

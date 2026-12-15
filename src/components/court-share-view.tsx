@@ -26,7 +26,7 @@ export function CourtShareView({ share, title }: { share: CourtShare | null; tit
       {share ? <CourtPaper id={share.id} title={title} locale={locale} heading /> : <article className="court-paper">
         <CourtArt pose="judge" />
         <h1>{courtText(locale, ["判決書が見つかりません", "Verdict unavailable"])}</h1>
-        <p>{courtText(locale, ["映画購入裁判で、新しい審理を始められます。", "You can open a new hearing in the Disc Court."])}</p>
+        <p>{courtText(locale, ["円盤購入裁判で、新しい審理を始められます。", "You can open a new hearing in the Disc Court."])}</p>
       </article>}
       <Link href={`/court?${query}`} className="primary court-wide">{cta} <span aria-hidden="true">↗</span></Link>
       <Link href={courtLocation("/", locale, judge)} className="back">{courtText(locale, ["← トップに戻る", "← Home"])}</Link>

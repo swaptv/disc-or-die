@@ -34,7 +34,7 @@ export async function generateMetadata({ searchParams }: ShareProps): Promise<Me
     const title = share ? await resolveCourtTitle(share) : null;
     const verdict = share ? courtVerdicts[share.id] : null;
     const heading = verdict ? `${title ?? anonymousFilm(locale)} — ${courtText(locale, verdict.stamp)} | DISC OR DIE` : "DISC OR DIE";
-    const description = verdict ? courtText(locale, verdict.order) : courtText(locale, ["映画購入裁判", "The Disc Court"]);
+    const description = verdict ? courtText(locale, verdict.order) : courtText(locale, ["円盤購入裁判", "The Disc Court"]);
     const image = new URL(share ? courtImagePath(share) : courtFallbackImage, siteOrigin).href;
     return {
       title: heading,

@@ -27,7 +27,7 @@ test("anonymous share serialization drops the title, ID, price and other private
 
 test("court posts use the dedicated Japanese and English hashtags", () => {
   assert.equal(courtPost({ id: "cover", locale: "ja" }, "遊星からの物体X").split("\n").at(-1),
-    "#映画購入裁判 #DiscOrDie_Court");
+    "#円盤購入裁判 #DiscOrDie_Court");
   assert.equal(courtPost({ id: "cover", locale: "en" }, "The Thing").split("\n").at(-1),
     "#DiscOrDie_Court");
 });

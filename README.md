@@ -1,6 +1,6 @@
 # DISC OR DIE
 
-Blu-ray、4K UHD、DVDの購入を6問で審理する「映画購入裁判」。回答から判決を出し、控訴や判決書の共有ができます。Next.js App Router / TypeScript / Tailwind CSS。TMDBによる映画検索・日本の配信情報に対応します。回答はブラウザ内だけに保持し、リロードすると審理の入口に戻ります。TMDB未設定でも手入力で遊べます。
+Blu-ray、4K UHD、DVDの購入を6問で審理する「円盤購入裁判」。回答から判決を出し、控訴や判決書の共有ができます。Next.js App Router / TypeScript / Tailwind CSS。TMDBによる映画検索・日本の配信情報に対応します。回答はブラウザ内だけに保持し、リロードすると審理の入口に戻ります。TMDB未設定でも手入力で遊べます。
 
 ## 表示言語
 
@@ -60,7 +60,7 @@ Vercel Productionの環境変数 `POSTHOG_TOKEN` にPostHogの公開Project toke
 
 - `src/app/`：App Router、メタデータ、レスポンシブCSS
 - `src/components/court-*.tsx` は表紙、審理、判決書、控訴、共有のUI。
-- `src/lib/court.ts` は日英の質問と判決、優先順。設計は [映画購入裁判](docs/design/court.md)。
+- `src/lib/court.ts` は日英の質問と判決、優先順。設計は [円盤購入裁判](docs/design/court.md)。
 - `src/lib/court-share.ts` は公開する情報の選択、共有URL、投稿文。画像は `src/app/share/court-image/route.tsx` が生成する。
 - `tests/court.test.ts` は全3,072通りの証言と控訴を検証する。
 

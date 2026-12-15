@@ -78,10 +78,10 @@ export function courtPost(share: CourtShare, movieTitle: string | null) {
   const target = movieTitle ? cleanCourtTitle(movieTitle) : anonymousFilm(locale);
   const characters = Array.from(target);
   const title = characters.length > 48 ? characters.slice(0, 47).join("") + "…" : target;
-  const intro = locale === "ja" ? `『${title}』の購入裁判で${stamp}。` : `The Disc Court ruled ${stamp.toLowerCase()} for “${title}”.`;
+  const intro = locale === "ja" ? `『${title}』の円盤購入裁判で${stamp}。` : `The Disc Court ruled ${stamp.toLowerCase()} for “${title}”.`;
   const reply = verdict.allowed
     ? courtText(locale, ["あなたなら買う？", "Would you buy it?"])
     : courtText(locale, ["どなたか弁護をお願いします。", "Anyone willing to defend me?"]);
-  const hashtags = locale === "ja" ? "#映画購入裁判 #DiscOrDie_Court" : "#DiscOrDie_Court";
+  const hashtags = locale === "ja" ? "#円盤購入裁判 #DiscOrDie_Court" : "#DiscOrDie_Court";
   return `${intro}\n${courtText(locale, verdict.order)}\n${reply}\n${hashtags}`;
 }

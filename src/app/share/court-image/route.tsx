@@ -55,7 +55,7 @@ async function renderVerdictImage(share: CourtShare, portrait: boolean) {
         flexDirection: "column", padding: portrait ? "67px 74px" : "36px 54px", fontFamily: "Zen" }}>
         <div style={{ display: "flex", justifyContent: "space-between", padding: "12px 0",
           borderTop: "3px solid #111211", borderBottom: "3px solid #111211", fontSize: portrait ? 34 : 26 }}>
-          <span>{courtText(locale, ["映画購入裁判所", "THE DISC COURT"])}</span>
+          <span>{courtText(locale, ["円盤購入裁判所", "THE DISC COURT"])}</span>
           <span>{courtText(locale, ["判決書", "VERDICT"])}</span>
         </div>
         <div style={{ display: "flex", flex: 1, alignItems: portrait ? "stretch" : "center",
