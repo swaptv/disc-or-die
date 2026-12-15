@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DISC OR DIE — 画面デザイン見本</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#111211;--paper:#fff2d9;--red:#ff492e;--line:#484843}
+body{margin:0 auto;background:var(--ink);color:var(--paper);max-width:1200px;padding:0 4% 64px;font:16px/1.6 "Yu Gothic UI","Hiragino Kaku Gothic ProN",sans-serif}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline}
+header,footer,.row,.action,.label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header,footer{padding:18px 0;border-bottom:1px solid var(--line)}
+small,.label,.num,footer{font:bold 12px/1.5 Consolas,monospace;letter-spacing:.08em}
+.logo{font:900 24px Arial;letter-spacing:-1.2px}
+em{color:var(--red);font-style:normal}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(27px,5vw,66px);line-height:1.2;letter-spacing:-.05em;margin:42px 0 30px}
+.shelves,.frames{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.cover,.paper{background:var(--paper);color:var(--ink);padding:5%;position:relative}
+.cover{display:flex;flex-direction:column;container-type:inline-size}
+.label{border-block:2px solid;padding:6px 0}
+.art{background:url(cats.png) 0 0/200% auto no-repeat;aspect-ratio:1;mix-blend-mode:multiply;flex:none;width:100px;mask-image:linear-gradient(transparent,#000 3%,#000 97%,transparent),linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent);mask-composite:intersect}
+.fan{background-position:right top}
+.shock,.love,.happy,.inspect{background-image:url(reactions.png)}
+.shock{background-position:right top}.love{background-position:right bottom}.inspect{background-position:left bottom}
+.cover .art{width:68%;margin:4% auto}
+.cover h2{font-size:8cqw;line-height:1.3;letter-spacing:-.05em;font-weight:1000}
+.cover p{font-weight:bold;margin:6px 0 18px;font-size:clamp(14px,4cqw,19px)}
+.action{background:var(--red);color:#111;padding:14px 18px;font-weight:900;min-height:52px;margin-top:auto}
+.cover:last-child .action{background:var(--ink);color:var(--paper)}
+.section{margin:64px 0 20px;border-top:1px solid var(--line);padding-top:20px;font-size:21px}
+.frames{max-width:890px;margin:auto;align-items:start}
+.frame{border:1px solid var(--line);padding:20px;min-width:0}
+.num{color:var(--red);margin-bottom:18px;display:block}
+.speech{background:var(--paper);color:var(--ink);padding:12px 16px;font-size:15px;font-weight:bold}
+.speech .art{width:30%}
+.frame h3{font-size:23px;line-height:1.5;margin:18px 0;text-wrap:balance}
+.option{padding:13px;border:1px solid #716e67;margin:9px 0;font-weight:700}
+.option b{font: bold 15px Consolas;color:var(--red);margin-right:14px}
+.option.selected{border-color:var(--red);background:#301915}
+.track{display:flex;gap:4px;margin:12px 0 22px}
+.track i{height:6px;background:var(--line);flex:1}
+.track .on{background:var(--red)}
+.paper{margin-bottom:18px}
+.paper .art{width:46%}
+.paper .row{margin:16px 0}
+.stamp{transform:rotate(-8deg);color:#b52414;border:4px double;padding:4px 10px;font-size:clamp(32px,6vw,54px);font-weight:1000;line-height:1.25}
+.paper h3{margin:12px 0 6px;font-weight:1000;letter-spacing:-.045em}
+.paper p{font-size:15px;font-weight:600;text-wrap:pretty}
+.foot{margin-top:15px;padding-top:10px;border-top:1px dashed;display:flex;justify-content:space-between;align-items:center}
+.barcode{width:68px;height:23px;background:repeating-linear-gradient(90deg,black 0 2px,transparent 2px 4px,black 4px 5px,transparent 5px 7px,black 7px 11px,transparent 11px 14px)}
+.score{font:64px/1 Impact,"Arial Black",sans-serif;letter-spacing:-.04em}
+.score span{font-size:.55em}
+.links{display:flex;justify-content:space-around;margin:16px 0;font-size:14px}
+.details{font-size:14px;color:#cbc5b8;margin-top:16px}
+footer{margin-top:40px;flex-wrap:wrap}
+@media(max-width:760px){
+.shelves,.frames{grid-template-columns:1fr;gap:16px}
+body{max-width:510px}
+.logo{font-size:19px}header small{font-size:10px}
+h1{margin:25px 0}
+.cover .art{width:42%}
+.frame{padding:14px}
+.section{margin-top:36px}
+}
+</style>
+<header id="top"><div class="logo">DISC <em>/</em> OR DIE®</div><small>DESIGN STUDY &nbsp; 01–02</small></header>
+<main>
+<h1>映画を愛しすぎた人たちへ<em>。</em></h1>
+<div class="shelves">
+<a class="cover" href="#court">
+<div class="label">DOD — 001 <span>THE DISC COURT</span></div>
+<div class="art" role="img" aria-label="木槌を振り上げる黒猫裁判長"></div>
+<h2>映画購入裁判</h2>
+<p>その一本、買う理由を述べよ。</p>
+<div class="action">出廷する <small>全6問　↘</small></div>
+</a>
+<a class="cover" href="#club">
+<div class="label">DOD — 002 <span>COLLECTORS CLUB</span></div>
+<div class="art fan" role="img" aria-label="ディスクを抱えすぎた同じ黒猫"></div>
+<h2>映画コレクター重症度診断</h2>
+<p>観るのが先か、棚が埋まるのが先か。</p>
+<div class="action">診断する <small>全10問　↘</small></div>
+</a>
+</div>
+<p class="details">デザイン見本です。上の表紙から各画面例に移動できます。以下の回答や共有ボタンは表示例です。</p>
+<h2 class="section" id="court"><em>01　/</em>　映画購入裁判</h2>
+<div class="frames">
+<section class="frame">
+<small class="num">COURT　/　03 OF 06</small>
+<div class="track"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+<div class="row speech"><div class="art shock"></div>本編は同じでも、<br>背表紙は違うと……。</div>
+<h3>被告人、未鑑賞のディスクは何枚ありますか？</h3>
+<div class="option"><b>A</b>ありません</div>
+<div class="option"><b>B</b>1〜10枚</div>
+<div class="option"><b>C</b>11枚以上</div>
+<div class="option selected"><b>D</b>黙秘します</div>
+<p class="details">← 前の質問へ　　『遊星からの物体X』</p>
+</section>
+<section class="frame">
+<small class="num">COURT　/　VERDICT</small>
+<div class="paper">
+<div class="label">映画購入裁判所 <span>判決書</span></div>
+<div class="row"><div class="art shock"></div><div class="stamp">有罪</div></div>
+<small>『遊星からの物体X』</small>
+<h3>まず、棚から一本観よ。</h3>
+<p>ジャケットの魅力は認めます。ところで、本編を観る予定はどこへ？</p>
+<div class="foot"><small>DISC / OR DIE®</small><div class="barcode"></div></div>
+</div>
+<div class="action">判決を共有する <span>↗</span></div>
+<div class="links"><span>控訴する</span><span>判決を無視して買う</span></div>
+<p class="details">← 回答を見直す</p>
+</section>
+</div>
+<h2 class="section" id="club"><em>02　/</em>　映画コレクター重症度診断</h2>
+<div class="frames">
+<section class="frame">
+<small class="num">CLUB　/　06 OF 10</small>
+<div class="track"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></div>
+<div class="row speech"><div class="art inspect"></div>お次は、新旧の盤を<br>見比べてみましょう。</div>
+<h3>同じ映画の新版が出たら、まず旧版との違いを調べる。</h3>
+<div class="option"><b>A</b>当てはまらない</div>
+<div class="option"><b>B</b>少しわかる</div>
+<div class="option selected"><b>C</b>まさに私</div>
+<p class="details">← 前の質問へ</p>
+</section>
+<section class="frame">
+<small class="num">CLUB　/　MEMBERSHIP</small>
+<div class="paper">
+<div class="label">映画収集家会員証 <span>No. 01 / 12</span></div>
+<div class="row"><div class="art love"></div><div><small>重症度</small><div class="score">80<span>%</span></div></div></div>
+<h3>私設映画保存協会会長</h3>
+<p>配信が終わっても、うちにあります。<wbr><span style="display:inline-block">開封はまだです。</span></p>
+<div class="foot"><small>DISC / OR DIE®</small><div class="barcode"></div></div>
+</div>
+<div class="action">会員証を共有する <span>↗</span></div>
+<div class="links"><span>画像を保存</span><span>別の診断で遊ぶ</span></div>
+<p class="details">偏愛の内訳　保存 4 ・ 積み 4 ・ 版違い 3 ・ 特典 3 ・ 確保 2</p>
+</section>
+</div>
+</main>
+<footer>DISC OR DIE　/　VISUAL REFERENCE <a href="#top">表紙へ戻る ↑</a></footer>
+</html>
