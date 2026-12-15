@@ -42,10 +42,11 @@ export async function GET(request: Request) {
 async function renderVerdictImage(share: CourtShare, portrait: boolean) {
   const { locale } = share;
   const verdict = courtVerdicts[share.id];
-  const [title, font, image] = await Promise.all([
+  const [title, font, image, paper] = await Promise.all([
     resolveCourtTitle(share),
     readFile(join(process.cwd(), "src/assets/court/ZenKurenaido-Regular.ttf")),
     readArt(artwork[verdict.pose]),
+    readArt("paper.png"),
   ]);
   const film = title || anonymousFilm(locale);
   const stamp = courtText(locale, verdict.stamp);
@@ -53,7 +54,9 @@ async function renderVerdictImage(share: CourtShare, portrait: boolean) {
   const width = portrait ? 1080 : 1200;
   const height = portrait ? 1350 : 630;
   const response = new ImageResponse(
-      <div style={{ display: "flex", width, height, color: "#111211", background: "#dfe3e8",
+      <div style={{ display: "flex", width, height, color: "#111211", backgroundColor: "#dfe3e8",
+        backgroundImage: `url(data:image/png;base64,${paper.toString("base64")})`,
+        backgroundSize: "384px 384px", backgroundRepeat: "repeat",
         flexDirection: "column", padding: portrait ? "67px 74px" : "36px 54px", fontFamily: "Zen" }}>
         <div style={{ display: "flex", justifyContent: "space-between", padding: "12px 0",
           borderTop: "3px solid #111211", borderBottom: "3px solid #111211", fontSize: portrait ? 34 : 26 }}>
