@@ -42,7 +42,8 @@ export function clubPost(share: ClubShare) {
   const heading = locale === "ja"
     ? `私の映画コレクター重症度は ${share.score}% です`
     : `My film collector severity is ${share.score}%.`;
+  const title = locale === "ja" ? `「${member.title[0]}」` : member.title[1];
   const question = clubText(locale, ["あなたの棚は何タイプ？", "What type is your shelf?"]);
   const hashtags = locale === "ja" ? "#映画コレクター重症度診断 #DiscOrDie" : "#DiscOrDie";
-  return `${heading}\n\n${clubText(locale, member.title)}\n${clubText(locale, member.line)}\n\n${question} ${hashtags}`;
+  return `${heading}\n\n${title}\n${clubText(locale, member.line)}\n\n${question} ${hashtags}`;
 }
