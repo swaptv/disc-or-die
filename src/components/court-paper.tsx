@@ -1,12 +1,21 @@
 import Image from "next/image";
 import { BASE_PATH } from "@/lib/base-path";
 import { anonymousFilm } from "@/lib/court-share";
-import { courtText, courtVerdicts, type JudgePose, type VerdictId } from "@/lib/court";
+import { courtText, courtVerdicts, type CourtDialogue, type JudgePose, type VerdictId } from "@/lib/court";
 import type { Locale } from "@/lib/i18n";
 
 export function CourtArt({ pose, priority = false }: { pose: JudgePose | "collector"; priority?: boolean }) {
   return <Image className="court-art" src={`${BASE_PATH}/court/${pose}.png`} width={384} height={384}
     alt="" loading={priority ? "eager" : "lazy"} unoptimized />;
+}
+
+export function CourtSpeech({ text, pose, locale, contempt = false }: {
+  text: CourtDialogue; pose: JudgePose; locale: Locale; contempt?: boolean;
+}) {
+  return <div className={contempt ? "court-speech court-contempt" : "court-speech"} role={contempt ? "status" : undefined}>
+    <CourtArt pose={pose} />
+    <p lang={locale}>{locale === "ja" ? text[0].map(phrase => <span className="court-phrase" key={phrase}>{phrase}</span>) : text[1]}</p>
+  </div>;
 }
 
 export function CourtPaper({

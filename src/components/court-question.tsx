@@ -5,7 +5,7 @@ import { courtChoices, courtQuestions, courtReaction, courtText, type CourtAnswe
 import { formatPrice } from "@/lib/links";
 import type { ShopConfig } from "@/lib/affiliate";
 import type { MovieInfo } from "@/lib/types";
-import { CourtArt } from "./court-paper";
+import { CourtSpeech } from "./court-paper";
 import { useLanguage } from "./language-provider";
 import { MoviePoster } from "./movie-poster";
 import { ShopLinks } from "./shop-links";
@@ -40,7 +40,7 @@ export function CourtQuestionView({
         </div>}
       </div>
     </div>
-    <div className="court-speech"><CourtArt pose={reaction.pose} /><p>{courtText(locale, reaction.text)}</p></div>
+    <CourtSpeech {...reaction} locale={locale} />
     <h1 className="court-question-title" data-court-focus tabIndex={-1}>{courtText(locale, question.title)}</h1>
     {question.id === "price" && movie.price !== null && <p className="price-callout">{t("購入予定価格：")}{formatPrice(movie.price, locale)}</p>}
     <div className="answers court-answers">

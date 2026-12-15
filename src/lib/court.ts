@@ -1,6 +1,7 @@
 import type { Locale } from "./i18n.ts";
 
 type Copy = readonly [ja: string, en: string];
+export type CourtDialogue = readonly [ja: readonly string[], en: string];
 export const courtText = (locale: Locale, copy: Copy) => copy[locale === "en" ? 1 : 0];
 
 export const courtChoices = ["A", "B", "C", "D"] as const;
@@ -103,29 +104,29 @@ export function evaluateCourt(answers: CourtAnswers, appeal?: Appeal): VerdictId
   return "clear";
 }
 
-export function courtReaction(id: CourtQuestion, a: CourtAnswers): { text: Copy; pose: JudgePose } {
-  const normal = (text: Copy) => ({ text, pose: "judge" as const });
-  const doubt = (text: Copy) => ({ text, pose: "doubt" as const });
+export function courtReaction(id: CourtQuestion, a: CourtAnswers): { text: CourtDialogue; pose: JudgePose } {
+  const normal = (text: CourtDialogue) => ({ text, pose: "judge" as const });
+  const doubt = (text: CourtDialogue) => ({ text, pose: "doubt" as const });
   switch (id) {
-    case "own": return normal(["被告人、棚に手を置いてください。", "Defendant, place one hand on your shelf."]);
+    case "own": return normal([["被告人、", "棚に手を", "置いてください。"], "Defendant, place one hand on your shelf."]);
     case "why":
-      if (a.own === "C") return doubt(["では、二枚目以降の審理ですね。", "So we're here for copy number two. At least."]);
-      if (a.own === "D") return doubt(["枚数は聞いていませんよ。", "We didn't ask how many."]);
-      return normal(["購入の動機を伺います。", "The court will now hear your motive."]);
+      if (a.own === "C") return doubt([["では、", "二枚目以降の", "審理ですね。"], "So we're here for copy number two. At least."]);
+      if (a.own === "D") return doubt([["枚数は", "聞いていませんよ。"], "We didn't ask how many."]);
+      return normal([["購入の動機を", "伺います。"], "The court will now hear your motive."]);
     case "pile":
       if (a.why === "C") return doubt(a.own === "C"
-        ? ["本編は同じでも、背表紙は違うと……。", "Same film, different spine. I see."]
-        : ["表紙も作品の一部ですね。", "The cover is part of the experience, I suppose."]);
-      return normal(["ここで、棚の現状を確認します。", "Let's examine the state of your shelf."]);
+        ? [["本編は同じでも、", "背表紙は違うと……。"], "Same film, different spine. I see."]
+        : [["表紙も", "作品の一部ですね。"], "The cover is part of the experience, I suppose."]);
+      return normal([["ここで、", "棚の現状を", "確認します。"], "Let's examine the state of your shelf."]);
     case "when":
-      if (a.pile === "D") return doubt(["速記官、空欄で。", "Court reporter, leave that blank."]);
-      if (a.pile === "C") return doubt(["棚にも証人席が必要ですね。", "We'll need a witness stand for the shelf."]);
-      return normal(["次に、上映予定を。", "Next, the screening schedule."]);
+      if (a.pile === "D") return doubt([["速記官、", "空欄で。"], "Court reporter, leave that blank."]);
+      if (a.pile === "C") return doubt([["棚にも", "証人席が", "必要ですね。"], "We'll need a witness stand for the shelf."]);
+      return normal([["次に、", "上映予定を。"], "Next, the screening schedule."]);
     case "stock":
-      return a.when === "D" ? doubt(["上映場所は壁ですね。", "A screening on the wall, then."])
-        : normal(["売り場の様子も伺いましょう。", "Let's hear what's happening at the shops."]);
+      return a.when === "D" ? doubt([["上映場所は", "壁ですね。"], "A screening on the wall, then."])
+        : normal([["売り場の様子も", "伺いましょう。"], "Let's hear what's happening at the shops."]);
     case "price":
-      if (a.stock === "B") return { text: ["焦る気持ちはよくわかります。", "I understand the urge to hurry."], pose: "pleased" };
-      return normal(["最後に、お財布のご意見を。", "Finally, let's hear from your wallet."]);
+      if (a.stock === "B") return { text: [["焦る気持ちは", "よくわかります。"], "I understand the urge to hurry."], pose: "pleased" };
+      return normal([["最後に、", "お財布のご意見を。"], "Finally, let's hear from your wallet."]);
   }
 }

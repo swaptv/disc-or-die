@@ -95,8 +95,10 @@
 }
 .court-speech .court-art { flex: none; width: clamp(72px, 24%, 116px); }
 .court-speech:not(.court-contempt) .court-art { width: clamp(92px, 32%, 148px); }
-.court-speech p { margin: 0; font-weight: 750; line-height: 1.55; }
-html[lang="ja"] :is(.court-speech p, .court-question-title) { word-break: auto-phrase; text-wrap: pretty; }
+.court-speech p { min-width: 0; margin: 0; font-weight: 750; line-height: 1.55; overflow-wrap: anywhere; }
+.court-speech p:lang(ja) { font-size: clamp(.9375rem, 4.45vw, 1rem); }
+.court-phrase { display: inline-block; max-width: 100%; }
+html[lang="ja"] .court-question-title { word-break: auto-phrase; text-wrap: pretty; }
 .court-question-title:focus, .court-stamp:focus { outline: none; }
 .court-answers { gap: 8px; }
 .court-answers .answer { min-height: 54px; padding: 12px 15px; font-size: 16px; }

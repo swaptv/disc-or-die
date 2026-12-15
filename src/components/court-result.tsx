@@ -7,7 +7,7 @@ import { BASE_PATH } from "@/lib/base-path";
 import type { ShopConfig } from "@/lib/affiliate";
 import type { MovieInfo } from "@/lib/types";
 import { useLanguage } from "./language-provider";
-import { CourtArt, CourtPaper } from "./court-paper";
+import { CourtPaper, CourtSpeech } from "./court-paper";
 import { ShopLinks } from "./shop-links";
 
 export type AfterVerdict = "closed" | "contempt" | null;
@@ -100,9 +100,8 @@ export function CourtResult({
       {!allowed && !appeal && <button type="button" className="secondary" ref={appealButton} onClick={() => appealDialog.current?.showModal()}>{courtText(locale, ["控訴する", "Appeal"])}</button>}
       {!allowed && <button type="button" className="secondary" onClick={() => onAfter("contempt")}>{courtText(locale, ["判決を無視して買う", "Buy it anyway"])}</button>}
     </div>
-    {after === "contempt" && <div className="court-speech court-contempt" role="status">
-      <CourtArt pose="doubt" /><p>{courtText(locale, ["法廷侮辱罪が追加されました。", "A contempt of court charge has been added."])}</p>
-    </div>}
+    {after === "contempt" && <CourtSpeech contempt pose="doubt" locale={locale}
+      text={[["法廷侮辱罪が", "追加されました。"], "A contempt of court charge has been added."]} />}
     {after === "closed" && <p className="court-notice" role="status">{courtText(locale, ["閉廷。次の一本でまたお会いしましょう。", "Court is adjourned. See you at the next hearing."])}</p>}
     {(after === "contempt" || (after === "closed" && allowed)) && <ShopLinks title={movie.title} shops={shops} amazonFallback
       hint="「{title}」のDVD・Blu-rayを別タブで検索します。" />}
