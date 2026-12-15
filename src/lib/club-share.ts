@@ -40,9 +40,9 @@ export function clubPost(share: ClubShare) {
   const { locale } = share;
   const member = clubMembers[share.id];
   const heading = locale === "ja"
-    ? `映画コレクター重症度 ${share.score}%｜${member.title[0]}`
-    : `Film collector severity ${share.score}% | ${member.title[1]}`;
+    ? `私の映画コレクター重症度は ${share.score}% です`
+    : `My film collector severity is ${share.score}%.`;
   const question = clubText(locale, ["あなたの棚は何タイプ？", "What type is your shelf?"]);
   const hashtags = locale === "ja" ? "#映画コレクター重症度診断 #DiscOrDie" : "#DiscOrDie";
-  return `${heading}\n\n${clubText(locale, member.line)}\n\n${question} ${hashtags}`;
+  return `${heading}\n\n${clubText(locale, member.title)}\n${clubText(locale, member.line)}\n\n${question} ${hashtags}`;
 }

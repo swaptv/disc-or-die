@@ -56,7 +56,7 @@ async function renderCardImage(share: ClubShare, portrait: boolean) {
   </div>;
   const response = new ImageResponse(
     <SharePaper portrait={portrait} paper={paper}
-      label={clubText(locale, ["映画収集家会員証", "FILM COLLECTORS CLUB"])} serial={`No. ${share.id} / 12`}>
+      label={clubText(locale, ["映画収集家会員証", "FILM COLLECTORS CLUB"])} serial={`No. ${share.id}`}>
       <div style={{ display: "flex", flex: 1, flexDirection: portrait ? "column" : "row",
         alignItems: portrait ? "stretch" : "center", justifyContent: "center", gap: portrait ? 0 : 28 }}>
         <div style={{ display: "flex", alignItems: "center", width: portrait ? "100%" : art, flexShrink: 0 }}>
