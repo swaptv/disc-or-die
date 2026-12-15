@@ -53,7 +53,7 @@ async function renderVerdictImage(share: CourtShare, portrait: boolean) {
   const width = portrait ? 1080 : 1200;
   const height = portrait ? 1350 : 630;
   const response = new ImageResponse(
-      <div style={{ display: "flex", width, height, color: "#111211", background: "#fff2d9",
+      <div style={{ display: "flex", width, height, color: "#111211", background: "#dfe3e8",
         flexDirection: "column", padding: portrait ? "67px 74px" : "36px 54px", fontFamily: "Zen" }}>
         <div style={{ display: "flex", justifyContent: "space-between", padding: "12px 0",
           borderTop: "3px solid #111211", borderBottom: "3px solid #111211", fontSize: portrait ? 34 : 26 }}>
