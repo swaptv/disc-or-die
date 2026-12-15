@@ -26,11 +26,10 @@ export function ManiacHabits({ ids, points, locale }: { ids: readonly ManiacId[]
         <span className="club-habit-value">{score}/8</span>
       </li>)}
     </ul>
-    <p className="fine-print">{ids.includes("12")
-      ? clubText(locale, ["映画棚そのものは、幅広い「まさに私」と棚の増設もいとわない回答で決まる特別枠です。棒は、それ以外の称号の点です。",
-        "The Shelf Itself is a special title for broad “That's so me” answers plus a willingness to add shelves. The bars show your other titles."])
-      : clubText(locale, ["各称号の点は、その称号の主な質問（2倍）と関連する2問の合計です（8点満点）。同点の称号は追加質問で決めています。",
-        "Each title scores its main question (counted twice) plus two related questions, out of 8. Titles level on points were settled by the tie-breakers."])}</p>
+    {ids.includes("12") && <p className="fine-print">{clubText(locale, [
+      "映画棚そのものは、幅広い「まさに私」と棚の増設もいとわない回答で決まる特別枠です。棒は、それ以外の称号の点です。",
+      "The Shelf Itself is a special title for broad “That's so me” answers plus a willingness to add shelves. The bars show your other titles.",
+    ])}</p>}
   </section>;
 }
 
