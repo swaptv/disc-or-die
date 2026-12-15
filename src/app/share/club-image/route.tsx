@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { clubMembers, clubText } from "@/lib/club";
 import { readClubShare, type ClubShare } from "@/lib/club-share";
+import { SharePaper, shareFonts, shareImageSize } from "../share-paper";
 
 export const runtime = "nodejs";
 
@@ -35,52 +36,48 @@ export async function GET(request: Request) {
 async function renderCardImage(share: ClubShare, portrait: boolean) {
   const { locale } = share;
   const member = clubMembers[share.id];
-  const [font, image, paper] = await Promise.all([
-    readFile(join(process.cwd(), "src/assets/court/ZenKurenaido-Regular.ttf")),
+  const [fonts, image, paper] = await Promise.all([
+    shareFonts(),
     readPublic(`club/${share.judge === "dog" ? "dog-" : ""}${member.pose}.png`),
     readPublic("court/paper.png"),
   ]);
   const title = clubText(locale, member.title);
-  const longTitle = Array.from(title).length > (locale === "ja" ? 9 : 28);
-  const width = portrait ? 1080 : 1200;
-  const height = portrait ? 1350 : 630;
-  const art = portrait ? 440 : 380;
-  const score = <div style={{ display: "flex", flexDirection: "column" }}>
-    <span style={{ fontSize: portrait ? 34 : 28 }}>{clubText(locale, ["重症度", "SEVERITY"])}</span>
-    <span style={{ display: "flex", alignItems: "baseline", fontSize: portrait ? 150 : 108, lineHeight: 1 }}>
-      {share.score}<span style={{ fontSize: portrait ? 80 : 58 }}>%</span>
+  const line = clubText(locale, member.line);
+  const archiveCard = portrait && locale === "ja" && share.id === "01";
+  const titleLines = archiveCard ? [title.slice(0, 6), title.slice(6)] : [title];
+  const remarkLines = archiveCard ? line.split(/(?<=。)/u) : [line];
+  const art = portrait ? 554 : 425;
+  const score = <div style={{ display: "flex", flexDirection: "column", paddingBottom: 18 }}>
+    <span style={{ fontSize: portrait ? 40 : 24, fontWeight: 900 }}>{clubText(locale, ["重症度", "SEVERITY"])}</span>
+    <span style={{ display: "flex", alignItems: "baseline", fontWeight: 900, letterSpacing: -8,
+      fontSize: portrait ? (share.score === 100 ? 166 : 212) : 120, lineHeight: 1 }}>
+      {share.score}<span style={{ fontSize: portrait ? 94 : 55, letterSpacing: -2 }}>%</span>
     </span>
   </div>;
   const response = new ImageResponse(
-      <div style={{ display: "flex", width, height, color: "#111211", backgroundColor: "#dfe3e8",
-        backgroundImage: `url(data:image/png;base64,${paper.toString("base64")})`,
-        backgroundSize: "384px 384px", backgroundRepeat: "repeat",
-        flexDirection: "column", padding: portrait ? "67px 74px" : "36px 54px", fontFamily: "Zen" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", padding: "12px 0",
-          borderTop: "3px solid #111211", borderBottom: "3px solid #111211", fontSize: portrait ? 34 : 26 }}>
-          <span>{clubText(locale, ["映画収集家会員証", "FILM COLLECTORS CLUB"])}</span>
-          <span>No. {share.id} / 12</span>
+    <SharePaper portrait={portrait} paper={paper}
+      label={clubText(locale, ["映画収集家会員証", "FILM COLLECTORS CLUB"])} serial={`No. ${share.id} / 12`}>
+      <div style={{ display: "flex", flex: 1, flexDirection: portrait ? "column" : "row",
+        alignItems: portrait ? "stretch" : "center", justifyContent: "center", gap: portrait ? 0 : 28 }}>
+        <div style={{ display: "flex", alignItems: "center", width: portrait ? "100%" : art, flexShrink: 0 }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`data:image/png;base64,${image.toString("base64")}`} alt="" width={art} height={art} />
+          {portrait && score}
         </div>
-        <div style={{ display: "flex", flex: 1, flexDirection: portrait ? "column" : "row", alignItems: portrait ? "stretch" : "center",
-          justifyContent: "center", gap: portrait ? 18 : 34 }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: portrait ? "space-around" : "center", width: portrait ? "100%" : 380 }}>
-            {/* The local illustration is embedded as data for ImageResponse. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`data:image/png;base64,${image.toString("base64")}`} alt="" width={art} height={art} />
-            {portrait && score}
+        <div style={{ display: "flex", flexDirection: "column", width: portrait ? "100%" : 650, gap: portrait ? 20 : 9 }}>
+          {!portrait && score}
+          <div style={{ display: "flex", flexDirection: "column", fontWeight: 900, lineHeight: 1.14,
+            fontSize: portrait ? (locale === "ja" ? 89 : 72) : (locale === "ja" ? 55 : 48),
+            letterSpacing: portrait ? -4 : -2 }}>
+            {titleLines.map(text => <div key={text}>{text}</div>)}
           </div>
-          <div style={{ display: "flex", flexDirection: "column", width: portrait ? "100%" : 680, gap: portrait ? 20 : 12 }}>
-            {!portrait && score}
-            <div style={{ display: "flex", fontSize: portrait ? (longTitle ? 62 : 76) : (longTitle ? 44 : 56), lineHeight: 1.15 }}>{title}</div>
-            <div style={{ display: "flex", fontSize: portrait ? 38 : 30, lineHeight: 1.35 }}>{clubText(locale, member.line)}</div>
+          <div style={{ display: "flex", flexDirection: "column", fontSize: portrait ? 43 : 29, lineHeight: 1.4 }}>
+            {remarkLines.map(text => <div key={text}>{text}</div>)}
           </div>
         </div>
-        <div style={{ display: "flex", justifyContent: "space-between", borderTop: "2px dashed #111211", paddingTop: 12, fontSize: portrait ? 28 : 23 }}>
-          <span>DISC / OR DIE</span>
-          <span>{clubText(locale, ["#映画コレクター重症度診断", "#DiscOrDie"])}</span>
-        </div>
-      </div>,
-    { width, height, fonts: [{ name: "Zen", data: new Uint8Array(font).buffer, weight: 400, style: "normal" }] },
+      </div>
+    </SharePaper>,
+    { ...shareImageSize(portrait), fonts },
   );
   return new Response(await response.arrayBuffer(), {
     headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=3600, s-maxage=3600" },

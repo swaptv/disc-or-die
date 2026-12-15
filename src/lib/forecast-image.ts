@@ -80,45 +80,41 @@ export async function drawForecastCard(share: ForecastPublic, judge: CourtJudge)
   ctx.fillRect(0, 0, W, H);
   const pattern = ctx.createPattern(paper, "repeat");
   if (pattern) {
-    pattern.setTransform(new DOMMatrix().scale(2));
+    pattern.setTransform(new DOMMatrix().scale(1.23));
     ctx.fillStyle = pattern;
     ctx.fillRect(0, 0, W, H);
   }
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 8;
-  ctx.strokeRect(4, 4, W - 8, H - 8);
-
-  const pad = 64;
+  const pad = 60;
   const inner = W - pad * 2;
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = INK;
 
   // Masthead
-  let y = pad;
+  let y = 48;
   rule(ctx, pad, y, inner, 5);
-  ctx.font = `900 40px Arial, sans-serif`;
+  ctx.font = `900 43px Arial, sans-serif`;
   ctx.fillStyle = INK;
-  ctx.fillText("DISC / OR DIE", pad, y + 58);
+  ctx.fillText("DISC FORECAST", pad, y + 66);
   ctx.save();
   ctx.beginPath();
-  ctx.rect(W - pad - 130, y + 24, 130, 32);
+  ctx.rect(W - pad - 150, y + 32, 150, 32);
   ctx.clip();
   ctx.fillStyle = RED;
-  for (let x = W - pad - 170; x < W - pad + 20; x += 19) {
+  for (let x = W - pad - 175; x < W - pad + 20; x += 19) {
     ctx.beginPath();
-    ctx.moveTo(x, y + 56);
-    ctx.lineTo(x + 11, y + 56);
-    ctx.lineTo(x + 26, y + 24);
-    ctx.lineTo(x + 15, y + 24);
+    ctx.moveTo(x, y + 64);
+    ctx.lineTo(x + 11, y + 64);
+    ctx.lineTo(x + 26, y + 32);
+    ctx.lineTo(x + 15, y + 32);
     ctx.fill();
   }
   ctx.restore();
-  y += 80;
+  y += 106;
   rule(ctx, pad, y, inner, 5);
-  y += 36;
+  y += 18;
 
   // Scenario
-  ctx.font = `bold 44px ${GOTHIC}`;
+  ctx.font = `bold 40px ${GOTHIC}`;
   ctx.fillStyle = INK;
   const kicker = share.count === null ? share.scenario : `${share.scenario} / ${forecastText(locale, ["10年後の未鑑賞", "Unwatched in 10 years"])}`;
   for (const line of wrap(ctx, kicker, inner)) {
@@ -133,8 +129,8 @@ export async function drawForecastCard(share: ForecastPublic, judge: CourtJudge)
     const unitFont = `bold 80px ${GOTHIC}`;
     ctx.font = unitFont;
     const unitWidth = ctx.measureText(unit).width;
-    const size = fitFont(ctx, [number], s => `${s}px ${IMPACT}`, 220, inner - unitWidth, 80);
-    y += Math.round(size * 0.98);
+    const size = fitFont(ctx, [number], s => `900 ${s}px ${IMPACT}`, 285, inner - unitWidth, 80);
+    y += 18 + Math.round(size * 0.82);
     ctx.fillText(number, pad, y);
     const numberWidth = ctx.measureText(number).width;
     ctx.font = unitFont;
@@ -142,49 +138,65 @@ export async function drawForecastCard(share: ForecastPublic, judge: CourtJudge)
   }
 
   // Title
-  y += 34;
-  ctx.font = `900 92px ${GOTHIC}`;
+  y += 8;
+  ctx.font = `900 102px ${GOTHIC}`;
   let titleLines = wrap(ctx, forecastText(locale, copy.title), inner);
-  if (titleLines.length > 2) {
+  if (titleLines.length > 1) {
     ctx.font = `900 72px ${GOTHIC}`;
     titleLines = wrap(ctx, forecastText(locale, copy.title), inner);
   }
   const titleSize = parseInt(ctx.font.match(/(\d+)px/)?.[1] ?? "92", 10);
   for (const line of titleLines) {
-    y += Math.round(titleSize * 1.12);
+    y += Math.round(titleSize * 1.1);
     ctx.fillText(line, pad, y);
   }
 
   // Footer tags, anchored to the bottom
-  const tagsTop = H - pad - 70;
-  rule(ctx, pad, tagsTop, inner, 5);
-  ctx.font = `bold 44px ${GOTHIC}`;
-  ctx.fillText(forecastTags(locale), pad, tagsTop + 58);
+  const tagsTop = H - 122;
+  ctx.save();
+  ctx.setLineDash([5, 5]);
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(pad, tagsTop);
+  ctx.lineTo(W - pad, tagsTop);
+  ctx.stroke();
+  ctx.restore();
+  ctx.font = "900 29px Arial, sans-serif";
+  ctx.fillText("DISC / OR DIE®", pad, tagsTop + 54);
+  ctx.font = `bold 30px ${GOTHIC}`;
+  ctx.textAlign = "right";
+  ctx.fillText(forecastTags(locale), W - pad, tagsTop + 54);
+  ctx.textAlign = "left";
 
   // Cost above the tags
   let bottom = tagsTop - 24;
   if (share.cost !== null) {
     const costText = `${forecastText(locale, ["10年間の購入費 ", "10 years of purchases "])}${formatYen(locale, share.cost)}`;
-    fitFont(ctx, [costText], s => `bold ${s}px ${GOTHIC}`, 54, inner, 30);
+    fitFont(ctx, [costText], s => `bold ${s}px ${GOTHIC}`, 44, inner, 30);
     ctx.fillText(costText, pad, bottom);
-    bottom -= 80;
+    bottom -= 60;
   }
 
   // Judge and line, centered in the remaining space
-  const artSize = Math.min(400, Math.max(260, bottom - y - 30));
-  const textWidth = inner - artSize - 30;
-  const penSize = fitFont(ctx, [...quote], penFont, 58, textWidth, 30);
-  const artTop = Math.round(y + Math.max(20, (bottom - y - artSize) / 2));
+  const artSize = Math.min(share.count === null ? 560 : 512, bottom - y - 18);
+  const textWidth = inner - artSize - 18;
+  const penSize = fitFont(ctx, [...quote], penFont, 52, textWidth, 30);
+  const artTop = Math.round(y + Math.max(18, (bottom - y - artSize) / 2));
   ctx.save();
   ctx.globalCompositeOperation = "multiply";
-  ctx.drawImage(art, pad - 10, artTop, artSize, artSize);
+  ctx.drawImage(art, pad - 6, artTop, artSize, artSize);
   ctx.restore();
   ctx.font = penFont(penSize);
   ctx.fillStyle = INK;
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.2;
+  const quoteX = pad + artSize + 18;
   const lineHeight = Math.round(penSize * 1.4);
   let quoteY = artTop + artSize / 2 - (lineHeight * quote.length) / 2 + penSize;
   for (const line of quote) {
-    ctx.fillText(line, pad + artSize + 20, quoteY);
+    if (locale === "ja") ctx.strokeText(line, quoteX, quoteY);
+    ctx.fillText(line, quoteX, quoteY);
     quoteY += lineHeight;
   }
 
