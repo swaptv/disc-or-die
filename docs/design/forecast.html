@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DISC OR DIE • 積みディスク予報 / Design preview</title>
+<style>
+@font-face{font-family:pen;src:url(../../src/assets/court/ZenKurenaido-Regular.ttf)}
+*{box-sizing:border-box}
+body{--red:#ff492e;--ink:#111211;--paper:#dfe3e8;background:var(--ink);color:var(--paper);font:700 15px/1.45 Arial,"Yu Gothic",Meiryo,sans-serif;margin:0 auto;padding:0 12px;max-width:480px}
+header,nav,.line,label,.voice,.mast{display:flex;align-items:center;justify-content:space-between;gap:6px}
+header{height:60px;font:1000 21px Arial;letter-spacing:-1px}
+b i{color:var(--red);font-style:normal}
+button,input{font:inherit;color:inherit;border:0;border-radius:0}
+button{cursor:pointer;background:none;padding:0;min-height:44px}
+header button,nav button{font-size:13px;min-width:44px}
+nav button{flex:1;border:1px solid #777}
+[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+nav{margin:0 0 10px}
+main,.print{background:var(--paper) url(../../public/court/paper.png) repeat;background-size:384px;color:var(--ink);padding:clamp(14px,5vw,24px)}
+.mast{border-block:2px solid;padding:6px 0;font:900 12px Arial;letter-spacing:1.4px}
+.mast:after{content:"";width:49px;height:12px;background:repeating-linear-gradient(115deg,var(--red) 0 4px,transparent 4px 7px)}
+h1{font-size:clamp(25px,7.9vw,37px);line-height:1.2;letter-spacing:-.055em;margin:16px 0 8px}
+.voice{justify-content:center;gap:3%;margin:10px 0;font:600 clamp(16px,4.9vw,23px)/1.35 pen,sans-serif}
+:lang(en) .voice{font:700 clamp(15px,4.2vw,20px)/1.3 Arial}
+.art{width:35%;aspect-ratio:1;flex:none;background:url(cats-v4.png) center top/300% auto no-repeat;mix-blend-mode:multiply}
+.dog .art{background-image:url(dogs-v2.png)}
+.shock{background-position:left bottom}.love{background-position:right bottom}.inspect{background-position:center bottom}
+label,.line{border-top:1px solid #777;padding:10px 0;min-height:49px;font-size:clamp(13px,3.7vw,16px)}
+label span{flex:1}
+input[type=text]{background:#ffffff70;border-bottom:2px solid;width:40%;font:700 21px Arial;padding:9px 5px;text-align:right}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--ink)}
+small,p,footer{font-size:13px;font-weight:500}
+p{margin:8px 0}
+.action{width:100%;border:2px solid;min-height:52px;padding:8px;margin-top:8px;font-size:16px}
+.primary{background:var(--red);border-color:var(--red);color:#090909}
+.link{display:block;text-decoration:underline;margin:auto;font-size:14px}
+footer{text-align:center;padding:14px 0}
+.hero{font:1000 clamp(42px,15vw,74px)/1.1 Arial;letter-spacing:-.065em}
+.hero small{font:bold .42em Arial;letter-spacing:0}
+.kicker{margin-top:15px;font-size:14px}
+.line{flex-wrap:wrap;gap:2px}
+.line strong{font-size:17px}
+.chart{border-top:2px solid;padding:8px 0}
+.bar{display:grid;grid-template-columns:18% 1fr 27%;align-items:center;gap:4px;margin:6px 0;font-size:13px}
+.bar span:last-child{text-align:right}
+.bar i{display:block;height:12px;background:var(--ink)}
+.bar:last-child i{background:var(--red)}
+aside{margin:8px 0;border-left:5px solid var(--red);padding-left:10px;font-size:14px}
+.print{container-type:inline-size;border:2px solid;padding:4%;aspect-ratio:4/5;display:flex;flex-direction:column;justify-content:space-between;margin:14px 0}
+.print .voice{font-size:5.2cqw;margin:0}
+.print .art{width:37%}
+.print .hero{font-size:18cqw}
+.print .mast{font-size:4cqw}
+.print .kicker,.print .tags{font-size:4.4cqw;margin:0}
+.print h2{font-size:8.5cqw;letter-spacing:-.05em;margin:0;line-height:1.2}
+.print .cost{font-size:5cqw}
+.print .tags{border-top:2px solid;padding-top:2%}
+.post{white-space:pre-line;overflow-wrap:anywhere;font-weight:600}
+#error{color:#982216}
+</style>
+<header><b>DISC <i>/</i> OR DIE</b><button id="language"></button></header>
+<nav></nav>
+<main tabindex="-1"></main>
+<footer></footer>
+<script>
+const $=s=>document.querySelector(s)
+let en=false,dog=false,screen='input',mode='base',extra=0,count=true,money=false
+let values=['','','','']
+const t=(ja,english)=>en?english:ja
+const n=x=>x.toLocaleString('en-US')
+const discs=x=>n(x)+t('枚',Math.abs(x)===1?' disc':' discs')
+const yen=x=>'¥'+n(x)
+const art=(pose,quote)=>'<div class="voice"><div class="art '+pose+'"></div><div>'+quote+'</div></div>'
+const btn=(id,text,style='action')=>'<button id="'+id+'" class="'+style+'">'+text+'</button>'
+const row=(a,b)=>'<div class="line"><span>'+a+'</span><strong>'+b+'</strong></div>'
+const mast=s=>'<div class="mast">'+s+'</div>'
+function inputs(){
+ const names=[t('いま未鑑賞','Unwatched'),t('毎月買う','Buy / month'),t('毎月初めて観る','Watch¹ / month'),t('平均単価（任意）','Price each (opt.)')]
+ return mast('DISC FORECAST')+'<h1>'+t('積みディスク予報','Disc Forecast')+'</h1>'+
+ art('fan',t('この山、いつか<br>見晴らしよくなる？','Will I ever see<br>the floor again?'))+
+ names.map((name,i)=>'<label><span>'+name+'</span><input type="text" inputmode="numeric" data-i="'+i+'" placeholder="'+(i===3?'—':'')+'">'+(i===3?t('円','JPY'):t('枚','discs'))+'</label>').join('')+
+ '<p>'+t('再鑑賞は除きます。BOXは作品ごとに1枚。','¹ First watches only. Count each film in a box set separately.')+'</p><p role="alert" id="error"></p>'+
+ btn('go',t('10年後の棚を見る','See my shelf in 10 years'),'action primary')+
+ btn('sample',t('入力例を入れる','Fill in an example'),'link')
+}
+function duration(m){
+ if(m===0)return t('いま0枚','Empty now')
+ if(!isFinite(m))return t('このままでは尽きない','No end in sight')
+ const y=Math.floor(m/12),r=m%12
+ return en?[y?n(y)+'y':'',r?r+'mo':''].filter(Boolean).join(' '):(y?n(y)+'年':'')+(r?r+'か月':'')+'後'
+}
+function forecast(){
+ const [s,b,w,p]=values.map(Number)
+ const buy=mode==='stop'?0:b,watch=w+extra,d=buy-watch
+ const at=m=>Math.max(0,s+d*m)
+ const kind=d>0?'grow':s===0?'empty':d<0?'down':w+extra?'flat':'still'
+ const [title,pose,quote]=mode==='keep'?[t('購入、継続。','Still buying.'),'love',t('買うのと観るのは、<br>別の趣味です。','Buying and watching<br>are two hobbies.')]:{
+ grow:[t('続編、制作決定。','Sequel confirmed.'),'fan',t('この山、全部<br>初回限定なんです。','Every last one<br>is a limited edition.')],
+ empty:[t('本編、完走。','All caught up.'),'love',t('棚に空きが。<br>……何を買う？','Room on the shelf.<br>What should we get?')],
+ down:[t('終映予定あり。','The credits will roll.'),'love',t('最後の一本、<br>もう決めてる？','Picked your<br>closing film yet?')],
+ flat:[t('永久上映中。','Now playing. Forever.'),'inspect',t('観たぶんだけ、<br>届くんですよ。','I watch one.<br>Another arrives.')],
+ still:[t('一時停止中。','On pause.'),'shock',t('リモコン、<br>山の下かな。','Is the remote<br>under that pile?')]
+ }[kind]
+ return {s,b,w,p,buy,watch,at,title,pose,quote,cost:120*buy*p,end:duration(!s?0:d<0?Math.ceil(s/-d):Infinity),
+ scenario:mode==='keep'?t('それでも買い続ける','Buying anyway'):mode==='stop'?t('今日から買わない','No more buying'):extra?t('毎月あと'+extra+'枚観る','Watch '+extra+' more per month'):t('今のペース','Current pace')}
+}
+function result(f){
+ const {s,b,w,buy,watch,at,title,pose,quote,cost,end,scenario}=f
+ const diff=at(12)-s,max=Math.max(1,s,at(120))
+ return mast('DISC FORECAST')+'<div class="kicker">'+scenario+' / '+t('10年後の未鑑賞','Unwatched in 10 years')+'</div>'+
+ '<div class="hero">'+n(at(120))+'<small>'+t(' 枚',at(120)===1?' disc':' discs')+'</small></div><h1>'+title+'</h1>'+art(pose,quote)+
+ '<div class="chart">'+[0,12,60,120].map((m,i)=>'<div class="bar"><span>'+[t('いま','Now'),t('1年後','1 yr'),t('5年後','5 yrs'),t('10年後','10 yrs')][i]+'</span><div><i style="width:'+100*at(m)/max+'%"></i></div><span>'+n(at(m))+'</span></div>').join('')+'</div>'+
+ row(t('最初の1年','First year'),(diff>0?'+':'')+discs(diff))+
+ row(s?t('積みが尽きるのは','First clear'):t('未鑑賞のスタート','Starting backlog'),end)+
+ (values[3]!==''||buy===0?row(t('10年間の購入費','10 years of purchases'),yen(cost)):'')+
+ '<p>'+t('毎月 '+buy+'枚購入 ／ 最大'+watch+'枚を初鑑賞','Buy '+buy+' / watch up to '+watch+' per month')+'</p>'+
+ (mode==='more'||mode==='stop'?'<aside>'+t('元のペースなら10年後 ','At your original pace in 10 years, ')+discs(Math.max(0,s+120*(b-w)))+(values[3]!==''?' · '+yen(120*b*Number(values[3])):'')+'</aside>':'')+
+ btn('share',t('予報をシェア','Share forecast'),'action primary')+
+ (mode==='more'||mode==='stop'?btn(mode==='stop'?'keep':'base',mode==='stop'?t('それでも買い続ける','Keep buying anyway'):t('元のペースに戻す','Back to my pace')):'')+
+ (b&&mode!=='stop'?btn('stop',t('今日から買わない未来を見る','What if I stop buying?')):'')+
+ (mode!=='stop'&&watch<999&&at(120)>0?btn('more',t('毎月あと1枚観る','Watch one more per month')):'')+
+ btn('edit',t('数字を入れ直す','Edit numbers'),'link')
+}
+function sharing(f){
+ const {title,scenario,at,pose,quote,cost,buy}=f
+ const tags=t('#積みディスク予報 ','')+'#DiscOrDie_Forecast'
+ const year=t('10年後の未鑑賞','Unwatched in 10 years')
+ const price=t('10年間の購入費 ','10 years of purchases ')+yen(cost)
+ const publicScenario=mode==='more'&&!count?t('もう少し観る','Watch more'):scenario
+ const post=[title,quote.replace('<br>',t('',' ')),publicScenario,count?year+' '+discs(at(120)):'',money?price:'',tags,'https://discordie.swaptv.tokyo/forecast?lang='+t('ja','en')+(dog?'&judge=dog':'')].filter(Boolean).join('\n')
+ const check=(id,text,on)=>'<label>'+text+'<input type="checkbox" id="'+id+'" '+(on?'checked':'')+'></label>'
+ return mast('SHARE PREVIEW')+'<div class="print">'+mast('DISC / OR DIE')+'<div class="kicker">'+publicScenario+(count?' / '+year:'')+'</div>'+
+ (count?'<div class="hero">'+n(at(120))+'<small>'+t(' 枚',at(120)===1?' disc':' discs')+'</small></div>':'')+
+ '<h2>'+title+'</h2>'+art(pose,quote)+(money?'<div class="cost">'+price+'</div>':'')+'<div class="tags">'+tags+'</div></div>'+
+ check('count',t('10年後の枚数を載せる','Show projected count'),count)+
+ (values[3]!==''||buy===0?check('money',t('10年分の購入費を載せる','Show projected spending'),money):'')+
+ '<p class="post">'+post+'</p><p>'+t('見本のため、保存・投稿はできません。','Preview only. Saving and posting are disabled.')+'</p>'+
+ [t('画像と投稿文を共有','Share image and text'),t('画像を保存','Save image'),t('Xで投稿','Post on X')].map(x=>'<button disabled class="action">'+x+'</button>').join('')+
+ btn('back',t('予報に戻る','Back to forecast'),'link')
+}
+function render(focus=true){
+ document.documentElement.lang=t('ja','en')
+ document.body.className=dog?'dog':''
+ $('#language').textContent=t('EN','日本語')
+ $('nav').innerHTML=screen==='input'?btn('dog',t('わたしは犬です','I’m a dog'),'')+btn('cat',t('わたしは猫です','I’m a cat'),''):''
+ if($('#dog')){
+  $('#dog').setAttribute('aria-pressed',dog)
+  $('#cat').setAttribute('aria-pressed',!dog)
+ }
+ $('main').innerHTML=screen==='input'?inputs():screen==='result'?result(forecast()):sharing(forecast())
+ document.querySelectorAll('[data-i]').forEach((el,i)=>el.value=values[i])
+ $('footer').textContent=t('画面見本  /  入力は保存されません','DESIGN PREVIEW  /  No data saved')
+ if(focus){$('main').focus({preventScroll:true});window.scrollTo(0,0)}
+}
+document.oninput=e=>{
+ if(e.target.dataset.i!==undefined)values[e.target.dataset.i]=e.target.value
+}
+document.onclick=e=>{
+ const id=e.target.id
+ switch(id){
+ case 'language':en=!en;break
+ case 'cat':case 'dog':dog=id==='dog';break
+ case 'sample':values=['300','10','5','3000'];break
+ case 'go':{
+  const normalized=values.map(x=>x.trim().replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)))
+  const limits=[99999,999,999,999999]
+  const i=normalized.findIndex((x,i)=>!(i===3&&x==='')&&(!/^\d+$/.test(x)||Number(x)>limits[i]))
+  if(i>=0){
+   $('#error').textContent=t('0〜'+limits[i]+'の整数を入力してください。','Enter a whole number from 0 to '+limits[i]+'.')
+   document.querySelectorAll('[data-i]')[i].focus()
+   return
+  }
+  values=normalized.map(x=>x===''?'':String(Number(x)))
+  screen='result';mode='base';extra=0;break
+ }
+ case 'more':mode='more';extra++;break
+ case 'keep':case 'base':case 'stop':mode=id;extra=0;break
+ case 'edit':screen='input';break
+ case 'share':screen='share';count=true;money=false;break
+ case 'back':screen='result';break
+ case 'money':case 'count':
+  if(id==='count')count=e.target.checked
+  else money=e.target.checked
+  render(false);$('#'+id).focus({preventScroll:true});return
+ default:return
+ }
+ render()
+}
+render(false)
+</script>
+</html>
