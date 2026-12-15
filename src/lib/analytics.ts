@@ -10,7 +10,7 @@ export function analyticsConfig(env: Record<string, string | undefined> = proces
   return env.VERCEL_ENV === "production" && /^phc_[A-Za-z0-9]+$/.test(token) && ANALYTICS_HOSTS.includes(host) ? { token, host } : null;
 }
 
-export type AnalyticsGame = "court" | "club" | "forecast";
+export type AnalyticsGame = "court" | "club" | "club-maniac" | "forecast";
 
 type AnalyticsEvent = { event: string; props?: Record<string, string> };
 declare global { interface Window { swaptvEvents?: { push: (...events: AnalyticsEvent[]) => unknown } } }

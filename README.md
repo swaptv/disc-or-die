@@ -1,6 +1,6 @@
 # DISC OR DIE
 
-Blu-ray、4K UHD、DVDの購入を6問で審理する「円盤購入裁判」。回答から判決を出し、控訴や判決書の共有ができます。トップの2本目「映画コレクター重症度診断」（`/club`）は全10問で棚のクセを5軸に集計し、全12種の会員証を発行します。作品入力・ログインは不要です。Next.js App Router / TypeScript / Tailwind CSS。TMDBによる映画検索・日本の配信情報に対応します。回答はブラウザ内だけに保持し、リロードすると審理の入口に戻ります。TMDB未設定でも手入力で遊べます。
+Blu-ray、4K UHD、DVDの購入を6問で審理する「円盤購入裁判」。回答から判決を出し、控訴や判決書の共有ができます。トップの2本目「映画コレクター重症度診断」（`/club`）は全10問で棚のクセを5軸に集計し、全12種の会員証を発行します。マニアック版（`/club/maniac`）は全12問と同点時の追加質問（最大3問）で、専用イラスト付きの全12称号から判定します。作品入力・ログインは不要です。Next.js App Router / TypeScript / Tailwind CSS。TMDBによる映画検索・日本の配信情報に対応します。回答はブラウザ内だけに保持し、リロードすると審理の入口に戻ります。TMDB未設定でも手入力で遊べます。
 
 ## 表示言語
 
@@ -59,7 +59,7 @@ Vercel Productionの環境変数 `POSTHOG_TOKEN` にPostHogの公開Project toke
 2026-12-15から、次の2つも送ります（条件と送る項目は上と同じ）。
 
 - `link clicked`：トップの表紙（`.court-cover`）を押したとき。`from_path`（`/`）と `to_path`（`/court`・`/club`・`/forecast`）だけで、言語や案内役のクエリは含みません。
-- `result reached`：円盤購入裁判・映画コレクター重症度診断・積盤予報の結果画面に着いたとき。`game`（`court`・`club`・`forecast`）だけで、回答・判決・称号・作品名・入力した数字は送りません。回答を見直して結果に戻ると、もう一度送ります。積盤予報は「10年後の棚を見る」を押すたびに送り、分岐の切り替えや共有画面からの戻りでは送りません。- `handoff arrived`：30 FILM CHALLENGEのバナーから `/?tmdb=…&from=30film` で開き、作品を取得できたとき。`from`（`30film`）と `tmdb`（TMDBの作品ID）だけで、作品名は送りません（作品名はPostHog側でIDから照合します）。`from=30film` がない場合や作品を取得できなかった場合は送りません。バナーのクリックそのものではなく着地なので、読み込み前に閉じた場合は数えません。
+- `result reached`：円盤購入裁判・映画コレクター重症度診断・積盤予報の結果画面に着いたとき。`game`（`court`・`club`・`club-maniac`・`forecast`）だけで、回答・判決・称号・作品名・入力した数字は送りません。回答を見直して結果に戻ると、もう一度送ります。積盤予報は「10年後の棚を見る」を押すたびに送り、分岐の切り替えや共有画面からの戻りでは送りません。- `handoff arrived`：30 FILM CHALLENGEのバナーから `/?tmdb=…&from=30film` で開き、作品を取得できたとき。`from`（`30film`）と `tmdb`（TMDBの作品ID）だけで、作品名は送りません（作品名はPostHog側でIDから照合します）。`from=30film` がない場合や作品を取得できなかった場合は送りません。バナーのクリックそのものではなく着地なので、読み込み前に閉じた場合は数えません。
 
 アプリ側は `src/lib/analytics.ts` の `trackResult()`・`trackHandoff()` で `window.swaptvEvents` にイベントを積み、`public/pageview.js` が読み込み後に名前と値の形式（英小文字の名前、短い英数字の値のみ）を確かめてから送ります。スクリプトより先に積んだイベントも、ページ表示の後に送ります。
 
@@ -73,8 +73,9 @@ Vercel Productionの環境変数 `POSTHOG_TOKEN` にPostHogの公開Project toke
 - `src/lib/club.ts` は重症度診断の日英の質問、採点・同点処理、会員証12種、猫のセリフ。設計は [映画コレクター重症度診断](docs/design/club.md)。UIは `src/components/club-*.tsx`、絵は `public/club/`（原画 `docs/design/cats-v4.png`・`dogs-v2.png` のセルから書き出し）。
 - `src/lib/club-share.ts` は会員証の共有URLと投稿文。画像は `src/app/share/club-image/route.tsx` が生成する。
 - `tests/club.test.ts` は全59,049通りの回答と共有URLの検証を行う。
+- `src/lib/club-maniac.ts` はマニアック版の質問・配点・追加質問・称号12種。設計は [マニアック版](docs/design/club-maniac.md)。UIは `src/components/club-maniac-*.tsx`、絵は `public/club/maniac/`（原画 `docs/design/maniac/` を512pxに縮小）。共有URLと投稿文は `src/lib/club-maniac-share.ts`、画像は `src/app/share/maniac-image/route.tsx`。`tests/club-maniac.test.ts` は全531,441通りの基本回答と全追加質問の分岐を検証する。
 
-新しい判決書の共有リンクは `/share?v=2&game=court&id=…` 、会員証は `/share?v=2&game=club&id=01&score=80` を使います。会員証の共有に含めるのは番号・重症度・言語（犬版は `judge=dog`）だけで、番号と重症度の組み合わせが診断で出ない値なら無効として扱います。含める作品情報はTMDB IDまたは手入力の題名のいずれかで、作品名をオフにすると両方とも省略します。価格・個別の回答・控訴履歴は含めません。旧購入診断の共有リンクは同じ `/share` で引き続き表示します。
+新しい判決書の共有リンクは `/share?v=2&game=court&id=…` 、会員証は `/share?v=2&game=club&id=01&score=80`、マニアック版は `/share?v=2&game=maniac&ids=02-08` を使います。会員証の共有に含めるのは番号・重症度・言語（犬版は `judge=dog`）だけで、番号と重症度の組み合わせが診断で出ない値なら無効として扱います。含める作品情報はTMDB IDまたは手入力の題名のいずれかで、作品名をオフにすると両方とも省略します。価格・個別の回答・控訴履歴は含めません。旧購入診断の共有リンクは同じ `/share` で引き続き表示します。
 
 ## TMDBの設定
 
