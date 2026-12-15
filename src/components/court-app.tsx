@@ -1,5 +1,6 @@
 "use client";
 
+import { trackResult } from "@/lib/analytics";
 import { useRouter } from "next/navigation";
 import { useLayoutEffect, useRef, useState } from "react";
 import { courtQuestions, courtText, evaluateCourt, type Appeal, type CourtAnswers, type CourtChoice } from "@/lib/court";
@@ -75,7 +76,10 @@ export function CourtApp({
       setAnswers({ ...answers, [question]: choice });
       resetResult();
     }
-    if (step === courtQuestions.length - 1) setScreen("result");
+    if (step === courtQuestions.length - 1) {
+      setScreen("result");
+      trackResult("court");
+    }
     else setStep(step + 1);
   }
 

@@ -6,8 +6,8 @@ import vm from "node:vm";
 import { analyticsConfig } from "../src/lib/analytics.ts";
 
 type Sent = { url: string; options: RequestInit; data: { event: string; properties: Record<string, unknown> } };
-type Started = { page: () => void; pathOf: (path: string) => string } | null;
-type Start = (config: { token?: string; host?: string; ids?: string; site?: string } | null, env: unknown) => Started;
+type Started = { page: () => void; pathOf: (path: string) => string; click: (e: unknown) => void } | null;
+type Start = (config: { token?: string; host?: string; ids?: string; site?: string; clicks?: string } | null, env: unknown) => Started;
 
 const source = readFileSync(new URL("../public/pageview.js", import.meta.url), "utf8");
 const config = { token: "phc_test123", host: "https://us.i.posthog.com", ids: "", site: "disc-or-die" };
@@ -16,7 +16,7 @@ function fixture(pathname = "/", nav: Record<string, unknown> = {}) {
   const sandbox = { module: { exports: {} as { start?: Start } }, URL };
   vm.runInNewContext(source, sandbox);
   const storage = new Map<string, string>(), calls: Sent[] = [], timers: (() => void)[] = [];
-  const listeners: Record<string, () => void> = {};
+  const listeners: Record<string, (event?: unknown) => void> = {};
   const env = {
     crypto: { randomUUID }, navigator: { userAgent: "Chrome/120", ...nav },
     location: { origin: "https://discordie.swaptv.tokyo", host: "discordie.swaptv.tokyo", pathname },
@@ -26,12 +26,12 @@ function fixture(pathname = "/", nav: Record<string, unknown> = {}) {
       pushState(_s: unknown, _t: string, url: string) { env.location.pathname = url; },
       replaceState(_s: unknown, _t: string, url: string) { env.location.pathname = url; },
     },
-    addEventListener: (type: string, fn: () => void) => { listeners[type] = fn; },
+    addEventListener: (type: string, fn: (event?: unknown) => void) => { listeners[type] = fn; },
     setTimeout: (fn: () => void) => { timers.push(fn); },
     fetch: (url: string, options: RequestInit) => { calls.push({ url, options, data: JSON.parse(String(options.body)) }); return Promise.resolve({ ok: true }); },
   };
   const flush = () => { while (timers.length) timers.shift()!(); };
-  const start = (c: typeof config | null) => sandbox.module.exports.start!(c, env);
+  const start = (c: (typeof config & { clicks?: string }) | null) => sandbox.module.exports.start!(c, env);
   return { start, env, calls, storage, listeners, flush };
 }
 
@@ -80,4 +80,34 @@ test("the script is only for Vercel Production with a valid public token", () =>
   for (const env of [{}, { ...ok, VERCEL_ENV: "preview" }, { ...ok, POSTHOG_TOKEN: "phx_personal" }, { ...ok, POSTHOG_HOST: "https://evil.example" }]) {
     assert.equal(analyticsConfig(env), null);
   }
+});
+
+test("result events carry only the event name and a game slug", () => {
+  const { start, env, calls, listeners, flush } = fixture("/");
+  start(config);
+  env.history.pushState(null, "", "/forecast"); flush();
+  listeners["swaptv:event"]({ detail: { event: "result reached", props: { game: "forecast" } } });
+  assert.equal(calls.length, 2);
+  const { data } = calls[1];
+  assert.equal(data.event, "result reached");
+  assert.equal(data.properties.$pathname, "/forecast");
+  assert.equal(data.properties.game, "forecast");
+  for (const detail of [
+    null, { event: "$pageview" }, { event: "Result Reached" }, { event: "result reached", props: { game: "300 discs, ¥3,600,000" } },
+    { event: "result reached", props: { title: "x".repeat(33) } }, { event: "result reached", props: { game: 3 } },
+  ]) listeners["swaptv:event"]({ detail });
+  assert.equal(calls.length, 2);
+});
+
+test("cover clicks send the destination path only", () => {
+  const { start, calls } = fixture("/");
+  const started = start({ ...config, clicks: ".court-cover" });
+  const link = (href: string, match: boolean) => ({ target: { closest: () => ({ getAttribute: () => href, matches: () => match }) } });
+  started!.click(link("/forecast?lang=ja&judge=dog", true));
+  started!.click(link("/court?lang=ja", false));
+  started!.click(link("https://swaptv.tokyo/", true));
+  assert.equal(calls.length, 2);
+  assert.equal(calls[1].data.event, "link clicked");
+  assert.deepEqual([calls[1].data.properties.from_path, calls[1].data.properties.to_path], ["/", "/forecast"]);
+  assert.doesNotMatch(JSON.stringify(calls[1].data), /judge|lang/);
 });

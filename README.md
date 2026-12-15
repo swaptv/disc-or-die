@@ -56,6 +56,11 @@ Vercelプロジェクトに `discordie.swaptv.tokyo` を追加し、お名前.co
 
 Vercel Productionの環境変数 `POSTHOG_TOKEN` にPostHogの公開Project token（`phc_…`）、任意で `POSTHOG_HOST`（既定 `https://us.i.posthog.com`、または `https://eu.i.posthog.com`）を設定すると、ルートレイアウト（`src/app/layout.tsx`）が `public/pageview.js` を読み込み、ページ表示（`$pageview`）だけを送ります。2026-12-14からはトップページ（`/`）の表示だけで、`/share` など他のページの表示は送りません（質問画面の遷移は記録しません）。全イベントに `site: "disc-or-die"` を付けます。サーバーがリクエストごとに読むので `NEXT_PUBLIC_` は付けません。Preview・ローカル・未設定・不正値では送りません。送るのはパス（クエリ・ハッシュなし）、端末・ブラウザの種類、流入元の分類、localStorageのランダムな識別子だけで、Cookie・画面録画・入力内容は使いません。Do Not Track・Global Privacy Controlが有効なブラウザでは送りません。
 
+2026-12-15から、次の2つも送ります（条件と送る項目は上と同じ）。
+
+- `link clicked`：トップの表紙（`.court-cover`）を押したとき。`from_path`（`/`）と `to_path`（`/court`・`/club`・`/forecast`）だけで、言語や案内役のクエリは含みません。
+- `result reached`：円盤購入裁判・映画コレクター重症度診断・積盤予報の結果画面に着いたとき。`game`（`court`・`club`・`forecast`）だけで、回答・判決・称号・作品名・入力した数字は送りません。回答を見直して結果に戻ると、もう一度送ります。積盤予報は「10年後の棚を見る」を押すたびに送り、分岐の切り替えや共有画面からの戻りでは送りません。アプリ側は `trackResult()`（`src/lib/analytics.ts`）で `swaptv:event` を発火し、`public/pageview.js` が名前と値の形式を確かめてから送ります。
+
 ## 構成と編集ポイント
 
 - `src/app/`：App Router、メタデータ、レスポンシブCSS

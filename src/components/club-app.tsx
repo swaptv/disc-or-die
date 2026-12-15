@@ -1,5 +1,6 @@
 "use client";
 
+import { trackResult } from "@/lib/analytics";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLayoutEffect, useRef, useState } from "react";
@@ -171,7 +172,10 @@ export function ClubApp({ judge }: { judge: CourtJudge }) {
     const next = [...answers];
     next[step] = value;
     setAnswers(next);
-    if (step === total - 1) setFinished(true);
+    if (step === total - 1) {
+      setFinished(true);
+      trackResult("club");
+    }
     else setStep(step + 1);
   }
 

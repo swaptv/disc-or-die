@@ -1,5 +1,6 @@
 "use client";
 
+import { trackResult } from "@/lib/analytics";
 import Image from "next/image";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { siteOrigin } from "@/lib/court-share";
@@ -277,6 +278,7 @@ export function ForecastApp({ initialJudge }: { initialJudge: CourtJudge }) {
     setValues(parsed.values);
     setMode({ kind: "base" });
     go("result");
+    trackResult("forecast");
   }
 
   function changeMode(action: "stop" | "keep" | "more" | "base") {
