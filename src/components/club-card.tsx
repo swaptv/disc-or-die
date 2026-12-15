@@ -1,8 +1,9 @@
 "use client";
 
 import Image from "next/image";
+import type { ReactNode } from "react";
 import { BASE_PATH } from "@/lib/base-path";
-import { clubMembers, clubText, type ClubMemberId, type ClubPose } from "@/lib/club";
+import { clubAxes, clubAxisNames, clubMembers, clubText, type ClubAxis, type ClubMemberId, type ClubPose, type ClubResult } from "@/lib/club";
 import type { CourtJudge } from "@/lib/court-judge";
 import type { Locale } from "@/lib/i18n";
 import { useCourtJudge } from "./court-shell";
@@ -42,4 +43,28 @@ export function ClubCard({
     <p className="court-remark">{clubText(locale, member.line)}</p>
     <footer className="court-paper-footer"><strong>DISC / OR DIE®</strong><span className="court-barcode" aria-hidden="true" /></footer>
   </article>;
+}
+
+export function ClubHabits({ axes, deciding, locale, children }: {
+  axes: ClubResult["axes"];
+  deciding: readonly ClubAxis[];
+  locale: Locale;
+  children?: ReactNode;
+}) {
+  return <section className="club-habits" aria-labelledby="club-habits-title">
+    <h2 id="club-habits-title">{clubText(locale, ["棚のクセ", "Shelf habits"])}</h2>
+    <ul>
+      {clubAxes.map(axis => {
+        const value = axes[axis];
+        const isDeciding = deciding.includes(axis);
+        return <li key={axis} data-deciding={isDeciding}>
+          <span className="club-habit-name">{clubText(locale, clubAxisNames[axis])}
+            {isDeciding && <em>{clubText(locale, ["決め手", "Key trait"])}</em>}</span>
+          <span className="club-bar" aria-hidden="true"><span style={{ width: `${value * 25}%` }} /></span>
+          <span className="club-habit-value">{value}/4</span>
+        </li>;
+      })}
+    </ul>
+    {children}
+  </section>;
 }

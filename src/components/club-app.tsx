@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLayoutEffect, useRef, useState } from "react";
 import {
-  clubAxes, clubAxisNames, clubChoices, clubNote, clubQuestions, clubReaction, clubText, evaluateClub,
+  clubChoices, clubNote, clubQuestions, clubReaction, clubText, evaluateClub,
   type ClubAnswer, type ClubAnswers, type ClubResult,
 } from "@/lib/club";
 import { clubImagePath, clubPost, clubShareParams, type ClubShare } from "@/lib/club-share";
@@ -13,7 +13,7 @@ import { courtLocation, type CourtJudge } from "@/lib/court-judge";
 import { siteOrigin } from "@/lib/court-share";
 import { BASE_PATH } from "@/lib/base-path";
 import type { Locale } from "@/lib/i18n";
-import { ClubArt, ClubCard } from "./club-card";
+import { ClubArt, ClubCard, ClubHabits } from "./club-card";
 import { ImageShareButton } from "./court-result";
 import { CourtShell, useCourtJudge } from "./court-shell";
 import { useLanguage } from "./language-provider";
@@ -91,7 +91,7 @@ function ClubShareDialog({ share }: { share: ClubShare }) {
         <button type="submit" className="court-dialog-close">{clubText(locale, ["閉じる", "Close"])}</button>
       </form>
       <h2 id="club-share-title">{clubText(locale, ["共有する会員証", "Your card to share"])}</h2>
-      <p className="fine-print">{clubText(locale, ["共有されるのは番号・称号・重症度・一言だけです。棚のクセの内訳は含みません。", "Only the number, title, severity and one-liner are shared. Your shelf breakdown stays here."])}</p>
+      <p className="fine-print">{clubText(locale, ["共有リンクを開くと、会員証と「棚のクセ」のグラフが表示されます。", "The share link shows your membership card and shelf habits chart."])}</p>
       <ClubCard id={share.id} score={share.score} locale={locale} />
       <p className="court-post">{post}</p>
       <div className="court-share-actions">
@@ -110,30 +110,17 @@ function ClubShareDialog({ share }: { share: ClubShare }) {
 function ClubResultView({ result, onReview, onRestart }: { result: ClubResult; onReview: () => void; onRestart: () => void }) {
   const { locale } = useLanguage();
   const judge = useCourtJudge();
-  const share: ClubShare = { id: result.id, score: result.score, locale, ...(judge === "dog" ? { judge } : {}) };
+  const share: ClubShare = { id: result.id, score: result.score, axes: result.axes, locale, ...(judge === "dog" ? { judge } : {}) };
   return <section className="court-flow court-result">
     <ClubCard id={result.id} score={result.score} locale={locale} heading animate />
     <ClubShareDialog key={`${result.id}-${result.score}`} share={share} />
-    <section className="club-habits" aria-labelledby="club-habits-title">
-      <h2 id="club-habits-title">{clubText(locale, ["棚のクセ", "Your shelf habits"])}</h2>
-      <ul>
-        {clubAxes.map(axis => {
-          const value = result.axes[axis];
-          const deciding = result.deciding.includes(axis);
-          return <li key={axis} data-deciding={deciding}>
-            <span className="club-habit-name">{clubText(locale, clubAxisNames[axis])}
-              {deciding && <em>{clubText(locale, ["決め手", "Key trait"])}</em>}</span>
-            <span className="club-bar" aria-hidden="true"><span style={{ width: `${value * 25}%` }} /></span>
-            <span className="club-habit-value">{value}/4</span>
-          </li>;
-        })}
-      </ul>
+    <ClubHabits axes={result.axes} deciding={result.deciding} locale={locale}>
       <p>{clubNote(result, locale)}</p>
       <p className="fine-print">{clubText(locale, [
         "重症度は映画収集あるあるへの共感度です。医学的な評価でも、映画愛の優劣でもありません。",
         "Severity measures how much you relate to collector habits. It is not a medical assessment or a ranking of how much you love film.",
       ])}</p>
-    </section>
+    </ClubHabits>
     <Link className="club-next" href={courtLocation("/court", locale, judge)}>
       <ClubArt pose="pile" />
       <span>

@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { clubText } from "@/lib/club";
+import { clubMembers, clubText } from "@/lib/club";
 import type { ClubShare } from "@/lib/club-share";
 import { courtLocation, type CourtJudge } from "@/lib/court-judge";
 import { useLanguage } from "./language-provider";
-import { ClubArt, ClubCard } from "./club-card";
+import { ClubArt, ClubCard, ClubHabits } from "./club-card";
 import { CourtShell } from "./court-shell";
 
 export function ClubShareView({ share }: { share: ClubShare | null }) {
@@ -18,6 +18,7 @@ export function ClubShareView({ share }: { share: ClubShare | null }) {
         <h1>{clubText(locale, ["会員証が見つかりません", "Membership card unavailable"])}</h1>
         <p>{clubText(locale, ["映画コレクター重症度診断で、自分の会員証を作れます。", "You can make your own card with the Film Collector Severity Check."])}</p>
       </article>}
+      {share?.axes && <ClubHabits axes={share.axes} deciding={clubMembers[share.id].pair ?? []} locale={locale} />}
       <Link href={courtLocation("/club", locale, judge)} className="primary court-wide">
         {clubText(locale, ["自分の会員証を作る", "Get your own card"])} <span aria-hidden="true">↗</span>
       </Link>

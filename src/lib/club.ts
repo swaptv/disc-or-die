@@ -127,20 +127,41 @@ export function clubReaction(step: number, answers: ClubAnswers): { text: Copy; 
   return { text: ["最後に、その一本を思い浮かべて。", "Finally, picture that one special film."], pose: "hug" };
 }
 
-let reachable: Map<ClubMemberId, Set<number>> | undefined;
-/** Every score each card can appear with. Built once from all 3^10 answer sheets. */
-export function clubReachableScores() {
+export function clubAxesCode(axes: ClubResult["axes"]) {
+  return clubAxes.map(axis => axes[axis]).join("");
+}
+
+type ClubReachability = {
+  scores: Map<ClubMemberId, Set<number>>;
+  axes: Map<ClubMemberId, Set<string>>;
+};
+
+let reachable: ClubReachability | undefined;
+/** Every score and graph each card can appear with. Built once from all 3^10 answer sheets. */
+function clubReachability() {
   if (reachable) return reachable;
-  const map = new Map<ClubMemberId, Set<number>>(clubMemberIds.map(id => [id, new Set<number>()]));
+  const scores = new Map(clubMemberIds.map(id => [id, new Set<number>()]));
+  const axes = new Map(clubMemberIds.map(id => [id, new Set<string>()]));
   const sheet: ClubAnswer[] = new Array(clubQuestions.length).fill(0);
   for (let n = 0; n < 3 ** clubQuestions.length; n++) {
     let rest = n;
     for (let index = 0; index < sheet.length; index++) { sheet[index] = (rest % 3) as ClubAnswer; rest = Math.floor(rest / 3); }
     const result = evaluateClub(sheet);
-    if (result) map.get(result.id)!.add(result.score);
+    if (result) {
+      scores.get(result.id)!.add(result.score);
+      axes.get(result.id)!.add(clubAxesCode(result.axes));
+    }
   }
-  reachable = map;
-  return map;
+  reachable = { scores, axes };
+  return reachable;
+}
+
+export function clubReachableScores() {
+  return clubReachability().scores;
+}
+
+export function isClubAxesCode(id: ClubMemberId, code: string) {
+  return clubReachability().axes.get(id)!.has(code);
 }
 
 export function isClubScore(id: ClubMemberId, score: number) {

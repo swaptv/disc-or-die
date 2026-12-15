@@ -79,13 +79,20 @@ test("the cat reacts to the earlier answers", () => {
   assert.equal(clubReaction(9, sheet("222222222")).pose, "hug");
 });
 
-test("club shares carry only the card number, score and language", () => {
+test("club shares accept card-only links and links with a valid shelf graph", () => {
   const share = { id: "01" as const, score: 80, locale: "ja" as const };
   assert.equal(clubShareParams(share).toString(), "v=2&game=club&id=01&score=80&lang=ja");
   assert.deepEqual(readClubShare(clubShareParams(share), "en"), share);
   assert.deepEqual(readClubShare(new URLSearchParams("v=2&game=club&id=12&score=100"), "en"), { id: "12", score: 100, locale: "en" });
-  assert.match(clubImagePath({ ...share, judge: "dog" }, true), /judge=dog&format=portrait$/);
+  const withGraph = { ...share, axes: { S: 4, P: 4, E: 3, B: 3, R: 2 }, judge: "dog" as const };
+  const params = clubShareParams(withGraph);
+  assert.equal(params.toString(), "v=2&game=club&id=01&score=80&lang=ja&judge=dog&axes=44332");
+  assert.deepEqual(readClubShare(params, "en"), withGraph);
+  assert.equal(clubImagePath(withGraph, true), "/share/club-image?v=2&game=club&id=01&score=80&lang=ja&judge=dog&format=portrait");
   const parse = (query: string) => readClubShare(new URLSearchParams(query), "ja");
+  for (const axes of ["", "4433", "443322", "4433x", "54322", "44331", "34432", "44332&axes=44332"]) {
+    assert.equal(parse(`v=2&game=club&id=01&score=80&axes=${axes}`), null, axes);
+  }
   for (const query of [
     "v=2&game=club&id=01&score=82", "v=2&game=club&id=01&score=105", "v=2&game=club&id=01&score=-5",
     "v=2&game=club&id=01&score=080", "v=2&game=club&id=01&score=8e1", "v=2&game=club&id=01",
@@ -98,6 +105,6 @@ test("club shares carry only the card number, score and language", () => {
 
 test("posts follow the sample in the design document", () => {
   assert.equal(clubPost({ id: "05", score: 90, locale: "ja" }),
-    "「積みディスク建築家」\n私の映画コレクター重症度は 90% です\n\n同じ映画を重ねると、妙に階高がそろいます。\n\nあなたは何タイプ？\n\n#映画コレクター重症度診断 #DiscOrDie");
+    "「積みディスク建築家」\n私の映画コレクター重症度は 90% です\n\n同じ映画を重ねると、妙に階高がそろいます。\n\nあなたは何タイプ？\n#映画コレクター重症度診断 #DiscOrDie");
   assert.match(clubPost({ id: "01", score: 80, locale: "en" }), /^My film collector severity is 80%\.\n\nPresident of the One-Person Film Archive\n/);
 });
