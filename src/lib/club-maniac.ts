@@ -56,7 +56,7 @@ export function maniacArtFile(id: ManiacId, judge: "cat" | "dog") {
 export const maniacQuestions: readonly { id: ManiacId; title: Copy }[] = [
   { id: "07", title: ["セールでは、一本あたりが安くなるほど買う本数が増える。", "In a sale, the cheaper each disc gets, the more discs I buy."] },
   { id: "01", title: ["配信で観られる作品でも、「来年もここにあるとは限らない」と考えることがある。", "Even when a film is streaming, I sometimes think, “It might not be here next year.”"] },
-  { id: "09", title: ["金属製の重そうなケースを見るとゾクゾクする。", "Seeing a heavy metal case gives me a thrill."] },
+  { id: "09", title: ["棚に並べた姿を想像して、値段が高くてもより見栄えが良い盤を選ぶ。", "Picturing it on my shelf, I choose the better-looking edition even if it costs more."] },
   { id: "03", title: ["同じ映画の盤を選ぶとき、字幕や音声、収録内容の違いを調べているうちに時間が過ぎる。", "Choosing between editions of the same film, I lose track of time comparing subtitles, audio and contents."] },
   { id: "05", title: ["「次の休みに観よう」と思って置いた場所に、次の荷物が届く。", "The spot where I put a disc “to watch on my next day off” gets buried by the next delivery."] },
   { id: "11", title: ["まとめて何本か買うより、これだと思う一本に予算を使いたい。", "I'd rather spend my budget on the one film that feels right than on several at once."] },
