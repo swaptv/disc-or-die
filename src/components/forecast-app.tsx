@@ -53,7 +53,7 @@ function ForecastInput({ raw, error, judge, onJudge, onChange, onExample, onSubm
   const { locale } = useLanguage();
   return <section className="forecast-flow">
     <fieldset className="court-judge-choice">
-      <legend>{forecastText(locale, ["案内役を選ぶ", "Choose your guide"])}</legend>
+      <legend className="sr-only">{forecastText(locale, ["案内役を選ぶ", "Choose your guide"])}</legend>
       <label><input type="radio" name="forecast-judge" checked={judge === "dog"} onChange={() => onJudge("dog")} />
         {forecastText(locale, ["わたしは犬です", "I’m a dog"])}</label>
       <label><input type="radio" name="forecast-judge" checked={judge === "cat"} onChange={() => onJudge("cat")} />
