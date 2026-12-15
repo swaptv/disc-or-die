@@ -1,5 +1,5 @@
 import { BASE_PATH } from "./base-path.ts";
-import { clubMembers, clubText, isClubMemberId, isClubScore, type ClubMemberId } from "./club.ts";
+import { clubMembers, isClubMemberId, isClubScore, type ClubMemberId } from "./club.ts";
 import type { CourtJudge } from "./court-judge.ts";
 import { isLocale, type Locale } from "./i18n.ts";
 
@@ -37,13 +37,10 @@ export function clubImagePath(share: ClubShare, portrait = false) {
 export const clubGameName: readonly [string, string] = ["映画コレクター重症度診断", "Film Collector Severity Check"];
 
 export function clubPost(share: ClubShare) {
-  const { locale } = share;
-  const member = clubMembers[share.id];
-  const heading = locale === "ja"
-    ? `私の映画コレクター重症度は ${share.score}% です`
-    : `My film collector severity is ${share.score}%.`;
-  const title = locale === "ja" ? `「${member.title[0]}」` : member.title[1];
-  const question = clubText(locale, ["あなたの棚は何タイプ？", "What type is your shelf?"]);
-  const hashtags = locale === "ja" ? "#映画コレクター重症度診断 #DiscOrDie" : "#DiscOrDie";
-  return `${heading}\n\n${title}\n${clubText(locale, member.line)}\n\n${question} ${hashtags}`;
+  const { id, locale, score } = share;
+  const member = clubMembers[id];
+  if (locale === "ja") {
+    return `「${member.title[0]}」\n私の映画コレクター重症度は ${score}% です\n\n${member.line[0]}\n\nあなたは何タイプ？`;
+  }
+  return `My film collector severity is ${score}%.\n\n${member.title[1]}\n${member.line[1]}\n\nWhat type is your shelf? #DiscOrDie`;
 }
