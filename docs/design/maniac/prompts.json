@@ -1,0 +1,176 @@
+{
+  "generator": "built-in image_gen",
+  "transparentBackground": true,
+  "referenceCat": "../cats-v4.png",
+  "referenceDog": "../dogs-v2.png",
+  "assets": [
+    {
+      "id": "01",
+      "title": "私設映画保存協会会長",
+      "species": "cat",
+      "file": "01-archive-cat.png",
+      "prompt": "Use case: illustration-story. Create ONE standalone square transparent-background illustration for a film-disc collector personality result, matching the black-and-white cat character and hand-drawn editorial cartoon style in the reference. Reference is for character identity and visual style only. Subject: 私設映画保存協会会長, President of the One-Person Film Archive. Same rounded cat, black triangular ears and black cap of fur, white face, horizontal half-lidded deadpan eyes, small whiskers, simple light shirt, no judge wig. The cat earnestly shields a small collection of physical movie disc cases with both forelegs as if guarding precious cultural heritage, modest little shelf behind it. One orange-red #FF492E case provides the only color accent. Thick slightly wobbly near-black ink outlines and subtle hand-ink texture, simple shapes, minimal detail, readable at thumbnail size, dry humor. One cat only, fully contained silhouette, generous transparent margins, no background scene, no letters, labels, captions, numbers or watermark. Match the exact established character proportions and restrained expression, not glossy, not 3D. New pose distinct from reference. Output one complete asset, not a sheet."
+    },
+    {
+      "id": "01",
+      "title": "私設映画保存協会会長",
+      "species": "dog",
+      "file": "01-archive-dog.png",
+      "prompt": "Use case: illustration-story. Create ONE square standalone transparent-background editorial cartoon illustration for a movie-disc collector result card. Match reference character identity and style: thick slightly wobbly black hand-ink outlines, subtle ink texture, black and white with one small orange-red #FF492E accent on a prop, simple rounded proportions, small facial features, horizontal half-lidded deadpan eyes, light plain shirt, no wig or judge costume. Minimal props, clear humorous silhouette, generous transparent margins, all ears and props fully contained, readable small. No text, lettering, labels, numbers, logos, watermark, gradients, 3D, glossy rendering. Reference image supplies identity and style only, make a new pose. One character only, one complete asset not a sheet. Character: white floppy-eared dog with black floppy ears and one black eye patch, exactly the reference dog. Personality: 私設映画保存協会会長. Scene: earnestly shielding several movie disc cases with both forelegs as precious cultural heritage, small archival shelf behind, orange-red front case."
+    },
+    {
+      "id": "02",
+      "title": "永遠の買い直し職人",
+      "species": "cat",
+      "file": "02-rebuyer-cat.png",
+      "prompt": "Use case: illustration-story. Create ONE square standalone transparent-background editorial cartoon illustration for a movie-disc collector result card. Match reference character identity and style: thick slightly wobbly black hand-ink outlines, subtle ink texture, black and white with one small orange-red #FF492E accent on a prop, simple rounded proportions, small facial features, horizontal half-lidded deadpan eyes, light plain shirt, no wig or judge costume. Minimal props, clear humorous silhouette, generous transparent margins, all ears and props fully contained, readable small. No text, lettering, labels, numbers, logos, watermark, gradients, 3D, glossy rendering. Reference image supplies identity and style only, make a new pose. One character only, one complete asset not a sheet. Character: white round cat with black triangular ears, black cap of fur and small whiskers, exactly reference cat. Personality: 永遠の買い直し職人. Scene: hugging a stack of three old editions of the same movie in one foreleg and irresistibly reaching for a shiny newer orange-red movie case with the other, older plain cases slightly differing in size, guilty sideways deadpan glance."
+    },
+    {
+      "id": "02",
+      "title": "永遠の買い直し職人",
+      "species": "dog",
+      "file": "02-rebuyer-dog.png",
+      "prompt": "Use case: illustration-story. Create ONE square standalone transparent-background editorial cartoon illustration for a movie-disc collector result card. Match reference character identity and style: thick slightly wobbly black hand-ink outlines, subtle ink texture, black and white with one small orange-red #FF492E accent on a prop, simple rounded proportions, small facial features, horizontal half-lidded deadpan eyes, light plain shirt, no wig or judge costume. Minimal props, clear humorous silhouette, generous transparent margins, all ears and props fully contained, readable small. No text, lettering, labels, numbers, logos, watermark, gradients, 3D, glossy rendering. Reference image supplies identity and style only, make a new pose. One character only, one complete asset not a sheet. Character: white floppy-eared dog with black floppy ears and one black eye patch, exactly reference dog. Personality: 永遠の買い直し職人. Scene: hugging a stack of three old editions of the same movie in one foreleg and irresistibly reaching for a shiny newer orange-red movie case with the other, older plain cases slightly differing in size, guilty sideways deadpan glance."
+    },
+    {
+      "id": "03",
+      "title": "仕様比較の鬼",
+      "species": "cat",
+      "file": "03-specs-cat.png",
+      "prompt": "Use case: illustration-story. Create ONE square standalone transparent-background editorial cartoon illustration for a movie-disc collector result card. Match reference character identity and style: thick slightly wobbly black hand-ink outlines, subtle ink texture, black and white with one small orange-red #FF492E accent on a prop, simple rounded proportions, small facial features, horizontal half-lidded deadpan eyes, light plain shirt, no wig or judge costume. Minimal props, clear humorous silhouette, generous transparent margins, all ears and props fully contained, readable small. No text, lettering, labels, numbers, logos, watermark, gradients, 3D, glossy rendering. Reference image supplies identity and style only, make a new pose. One character only, one complete asset not a sheet. Character: white round cat with black triangular ears, black cap of fur and small whiskers, exactly reference cat. Personality: 仕様比較の鬼. Scene: sitting at a small desk comparing two open movie disc packages side by side, examining fine blank specification lines with a magnifying glass, one orange-red case, intensely focused half-lidded expression."
+    },
+    {
+      "id": "03",
+      "title": "仕様比較の鬼",
+      "species": "dog",
+      "file": "03-specs-dog.png",
+      "prompt": "Use case: illustration-story. Create ONE square standalone transparent-background editorial cartoon illustration for a movie-disc collector result card. Match reference character identity and style: thick slightly wobbly black hand-ink outlines, subtle ink texture, black and white with one small orange-red #FF492E accent on a prop, simple rounded proportions, small facial features, horizontal half-lidded deadpan eyes, light plain shirt, no wig or judge costume. Minimal props, clear humorous silhouette, generous transparent margins, all ears and props fully contained, readable small. No text, lettering, labels, numbers, logos, watermark, gradients, 3D, glossy rendering. Reference image supplies identity and style only, make a new pose. One character only, one complete asset not a sheet. Character: white floppy-eared dog with black floppy ears and one black eye patch, exactly reference dog. Personality: 仕様比較の鬼. Scene: sitting at a small desk comparing two open movie disc packages side by side, examining fine blank specification lines with a magnifying glass, one orange-red case, intensely focused half-lidded expression."
+    },
+    {
+      "id": "04",
+      "title": "絶版救助隊長",
+      "species": "cat",
+      "file": "04-rescue-cat.png",
+      "prompt": "Use case: illustration-story. Create ONE square standalone transparent-background editorial cartoon illustration for a movie-disc collector result card. Match reference character identity and style: thick slightly wobbly black hand-ink outlines, subtle ink texture, black and white with one small orange-red #FF492E accent on a prop, simple rounded proportions, small facial features, horizontal half-lidded deadpan eyes, light plain shirt, no wig or judge costume. Minimal props, clear humorous silhouette, generous transparent margins, all ears and props fully contained, readable small. No text, lettering, labels, numbers, logos, watermark, gradients, 3D, glossy rendering. Reference image supplies identity and style only, make a new pose. One character only, one complete asset not a sheet. Character: white round cat with black triangular ears, black cap of fur and small whiskers, exactly reference cat. Personality: 絶版救助隊長. Scene: kneeling and carefully lifting a lonely dusty movie disc case out of a shabby small bargain crate with both forepaws as if rescuing it, orange-red case, tender concern expressed subtly, no archive shelf."
+    },
+    {
+      "id": "04",
+      "title": "絶版救助隊長",
+      "species": "dog",
+      "file": "04-rescue-dog.png",
+      "prompt": "Use case: illustration-story. Create ONE square standalone transparent-background editorial cartoon illustration for a movie-disc collector result card. Match reference character identity and style: thick slightly wobbly black hand-ink outlines, subtle ink texture, black and white with one small orange-red #FF492E accent on a prop, simple rounded proportions, small facial features, horizontal half-lidded deadpan eyes, light plain shirt, no wig or judge costume. Minimal props, clear humorous silhouette, generous transparent margins, all ears and props fully contained, readable small. No text, lettering, labels, numbers, logos, watermark, gradients, 3D, glossy rendering. Reference image supplies identity and style only, make a new pose. One character only, one complete asset not a sheet. Character: white floppy-eared dog with black floppy ears and one black eye patch, exactly reference dog. Personality: 絶版救助隊長. Scene: kneeling and carefully lifting a lonely dusty movie disc case out of a shabby small bargain crate with both forepaws as if rescuing it, orange-red case, tender concern expressed subtly, no archive shelf."
+    },
+    {
+      "id": "05",
+      "title": "積みディスク建築家",
+      "species": "cat",
+      "file": "05-stack-cat.png",
+      "prompt": "Use case: illustration-story. Create ONE square standalone transparent-background editorial cartoon illustration for a movie-disc collector result card. Match reference character identity and style: thick slightly wobbly black hand-ink outlines, subtle ink texture, black and white with one small orange-red #FF492E accent on a prop, simple rounded proportions, small facial features, horizontal half-lidded deadpan eyes, light plain shirt, no wig or judge costume. Minimal props, clear humorous silhouette, generous transparent margins, all ears and props fully contained, readable small. No text, lettering, labels, numbers, logos, watermark, gradients, 3D, glossy rendering. Reference image supplies identity and style only, make a new pose. One character only, one complete asset not a sheet. Character: white round cat with black triangular ears, black cap of fur and small whiskers, exactly reference cat. Personality: 積みディスク建築家. Scene: carefully adding a new sealed disc case to the top of a tall slightly precarious architectural tower of unwatched movie cases, several stacked tiers, orange-red case near top, deadpan concentration."
+    },
+    {
+      "id": "05",
+      "title": "積みディスク建築家",
+      "species": "dog",
+      "file": "05-stack-dog.png",
+      "prompt": "Use case: illustration-story. Create ONE square standalone transparent-background editorial cartoon illustration for a movie-disc collector result card. Match reference character identity and style: thick slightly wobbly black hand-ink outlines, subtle ink texture, black and white with one small orange-red #FF492E accent on a prop, simple rounded proportions, small facial features, horizontal half-lidded deadpan eyes, light plain shirt, no wig or judge costume. Minimal props, clear humorous silhouette, generous transparent margins, all ears and props fully contained, readable small. No text, lettering, labels, numbers, logos, watermark, gradients, 3D, glossy rendering. Reference image supplies identity and style only, make a new pose. One character only, one complete asset not a sheet. Character: white floppy-eared dog with black floppy ears and one black eye patch, exactly reference dog. Personality: 積みディスク建築家. Scene: carefully adding a new sealed disc case to the top of a tall slightly precarious architectural tower of unwatched movie cases, several stacked tiers, orange-red case near top, deadpan concentration."
+    },
+    {
+      "id": "06",
+      "title": "特典映像原理主義者",
+      "species": "cat",
+      "file": "06-extras-cat.png",
+      "prompt": "Use case: illustration-story. Create ONE square standalone transparent-background editorial cartoon illustration for a movie-disc collector result card. Match reference character identity and style: thick slightly wobbly black hand-ink outlines, subtle ink texture, black and white with one small orange-red #FF492E accent on a prop, simple rounded proportions, small facial features, horizontal half-lidded deadpan eyes, light plain shirt, no wig or judge costume. Minimal props, clear humorous silhouette, generous transparent margins, all ears and props fully contained, readable small. No text, lettering, labels, numbers, logos, watermark, gradients, 3D, glossy rendering. Reference image supplies identity and style only, make a new pose. One character only, one complete asset not a sheet. Character: white round cat with black triangular ears, black cap of fur and small whiskers, exactly reference cat. Personality: 特典映像原理主義者. Scene: happily sitting in front of a tiny TV with a remote in one forepaw and an unfolded multi-disc bonus edition in the other, three bonus discs visible, delighted closed eyes, orange-red bonus case, simplified TV screen containing a small movie camera pictogram, no lettering."
+    },
+    {
+      "id": "06",
+      "title": "特典映像原理主義者",
+      "species": "dog",
+      "file": "06-extras-dog.png",
+      "prompt": "Use case: illustration-story. Create ONE square standalone transparent-background editorial cartoon illustration for a movie-disc collector result card. Match reference character identity and style: thick slightly wobbly black hand-ink outlines, subtle ink texture, black and white with one small orange-red #FF492E accent on a prop, simple rounded proportions, small facial features, horizontal half-lidded deadpan eyes, light plain shirt, no wig or judge costume. Minimal props, clear humorous silhouette, generous transparent margins, all ears and props fully contained, readable small. No text, lettering, labels, numbers, logos, watermark, gradients, 3D, glossy rendering. Reference image supplies identity and style only, make a new pose. One character only, one complete asset not a sheet. Character: white floppy-eared dog with black floppy ears and one black eye patch, exactly reference dog. Personality: 特典映像原理主義者. Scene: happily sitting in front of a tiny TV with a remote in one forepaw and an unfolded multi-disc bonus edition in the other, three bonus discs visible, delighted closed eyes, orange-red bonus case, simplified TV screen containing a small movie camera pictogram, no lettering."
+    },
+    {
+      "id": "07",
+      "title": "セールの申し子",
+      "species": "cat",
+      "file": "07-sale-cat.png",
+      "prompt": "Use case: illustration-story. Create ONE square standalone transparent-background editorial cartoon illustration for a movie-disc collector result card. Match reference character identity and style: thick slightly wobbly black hand-ink outlines, subtle ink texture, black and white with one small orange-red #FF492E accent on a prop, simple rounded proportions, small facial features, horizontal half-lidded deadpan eyes, light plain shirt, no wig or judge costume. Minimal props, clear humorous silhouette, generous transparent margins, all ears and props fully contained, readable small. No text, lettering, labels, numbers, logos, watermark, gradients, 3D, glossy rendering. Reference image supplies identity and style only, make a new pose. One character only, one complete asset not a sheet. Character: white round cat with black triangular ears, black cap of fur and small whiskers, exactly reference cat. Personality: セールの申し子. Scene: carrying a shopping basket overflowing with many movie disc cases, clutching an extra disc despite no more space in basket, long receipt curling down with only small abstract strokes no readable text, one orange-red case, satisfied closed eyes."
+    },
+    {
+      "id": "07",
+      "title": "セールの申し子",
+      "species": "dog",
+      "file": "07-sale-dog.png",
+      "prompt": "Use case: illustration-story. Create ONE square standalone transparent-background editorial cartoon illustration for a movie-disc collector result card. Match reference character identity and style: thick slightly wobbly black hand-ink outlines, subtle ink texture, black and white with one small orange-red #FF492E accent on a prop, simple rounded proportions, small facial features, horizontal half-lidded deadpan eyes, light plain shirt, no wig or judge costume. Minimal props, clear humorous silhouette, generous transparent margins, all ears and props fully contained, readable small. No text, lettering, labels, numbers, logos, watermark, gradients, 3D, glossy rendering. Reference image supplies identity and style only, make a new pose. One character only, one complete asset not a sheet. Character: white floppy-eared dog with black floppy ears and one black eye patch, exactly reference dog. Personality: セールの申し子. Scene: carrying a shopping basket overflowing with many movie disc cases, clutching an extra disc despite no more space in basket, long receipt curling down with only small abstract strokes no readable text, one orange-red case, satisfied closed eyes."
+    },
+    {
+      "id": "08",
+      "title": "海外盤密輸王",
+      "species": "cat",
+      "file": "08-imports-cat.png",
+      "prompt": "Use case: illustration-story. Create ONE square standalone transparent-background editorial cartoon illustration for a movie-disc collector result card. Match reference character identity and style: thick slightly wobbly black hand-ink outlines, subtle ink texture, black and white with one small orange-red #FF492E accent on a prop, simple rounded proportions, small facial features, horizontal half-lidded deadpan eyes, light plain shirt, no wig or judge costume. Minimal props, clear humorous silhouette, generous transparent margins, all ears and props fully contained, readable small. No text, lettering, labels, numbers, logos, watermark, gradients, 3D, glossy rendering. Reference image supplies identity and style only, make a new pose. One character only, one complete asset not a sheet. Character: white round cat with black triangular ears, black cap of fur and small whiskers, exactly reference cat. Personality: 海外盤密輸王. Scene: at a laptop surrounded by two small opened international delivery parcels, holding a newly imported orange-red movie disc case, small desk globe as visual cue, horizontal half-lidded focused eyes, no flags, text or currency symbols."
+    },
+    {
+      "id": "08",
+      "title": "海外盤密輸王",
+      "species": "dog",
+      "file": "08-imports-dog.png",
+      "prompt": "Use case: illustration-story. Create ONE square standalone transparent-background editorial cartoon illustration for a movie-disc collector result card. Match reference character identity and style: thick slightly wobbly black hand-ink outlines, subtle ink texture, black and white with one small orange-red #FF492E accent on a prop, simple rounded proportions, small facial features, horizontal half-lidded deadpan eyes, light plain shirt, no wig or judge costume. Minimal props, clear humorous silhouette, generous transparent margins, all ears and props fully contained, readable small. No text, lettering, labels, numbers, logos, watermark, gradients, 3D, glossy rendering. Reference image supplies identity and style only, make a new pose. One character only, one complete asset not a sheet. Character: white floppy-eared dog with black floppy ears and one black eye patch, exactly reference dog. Personality: 海外盤密輸王. Scene: at a laptop surrounded by two small opened international delivery parcels, holding a newly imported orange-red movie disc case, small desk globe as visual cue, horizontal half-lidded focused eyes, no flags, text or currency symbols."
+    },
+    {
+      "id": "09",
+      "title": "スチールブック貴族",
+      "species": "cat",
+      "file": "09-steelbook-cat.png",
+      "prompt": "Use case: illustration-story. Create ONE square standalone transparent-background editorial cartoon illustration for a movie-disc collector result card. Match reference character identity and style: thick slightly wobbly black hand-ink outlines, subtle ink texture, black and white with one small orange-red #FF492E accent on a prop, simple rounded proportions, small facial features, horizontal half-lidded deadpan eyes, light plain shirt, no wig or judge costume. Minimal props, clear humorous silhouette, generous transparent margins, all ears and props fully contained, readable small. No text, lettering, labels, numbers, logos, watermark, gradients, 3D, glossy rendering. Reference image supplies identity and style only, make a new pose. One character only, one complete asset not a sheet. Character: white round cat with black triangular ears, black cap of fur and small whiskers, exactly reference cat. Personality: スチールブック貴族. Scene: reverently displaying a beautiful orange-red metal movie disc case on a small velvet presentation cushion, two matching white cases neatly beside it, dignified smug half-lidded expression, simple glint lines indicating metal, no crown necessary."
+    },
+    {
+      "id": "09",
+      "title": "スチールブック貴族",
+      "species": "dog",
+      "file": "09-steelbook-dog.png",
+      "prompt": "Use case: illustration-story. Create ONE square standalone transparent-background editorial cartoon illustration for a movie-disc collector result card. Match reference character identity and style: thick slightly wobbly black hand-ink outlines, subtle ink texture, black and white with one small orange-red #FF492E accent on a prop, simple rounded proportions, small facial features, horizontal half-lidded deadpan eyes, light plain shirt, no wig or judge costume. Minimal props, clear humorous silhouette, generous transparent margins, all ears and props fully contained, readable small. No text, lettering, labels, numbers, logos, watermark, gradients, 3D, glossy rendering. Reference image supplies identity and style only, make a new pose. One character only, one complete asset not a sheet. Character: white floppy-eared dog with black floppy ears and one black eye patch, exactly reference dog. Personality: スチールブック貴族. Scene: reverently displaying a beautiful orange-red metal movie disc case on a small velvet presentation cushion, two matching white cases neatly beside it, dignified smug half-lidded expression, simple glint lines indicating metal, no crown necessary."
+    },
+    {
+      "id": "10",
+      "title": "封入特典捜査官",
+      "species": "cat",
+      "file": "10-inserts-cat.png",
+      "prompt": "Use case: illustration-story. Create ONE square standalone transparent-background editorial cartoon illustration for a movie-disc collector result card. Match reference character identity and style: thick slightly wobbly black hand-ink outlines, subtle ink texture, black and white with one small orange-red #FF492E accent on a prop, simple rounded proportions, small facial features, horizontal half-lidded deadpan eyes, light plain shirt, no wig or judge costume. Minimal props, clear humorous silhouette, generous transparent margins, all ears and props fully contained, readable small. No text, lettering, labels, numbers, logos, watermark, gradients, 3D, glossy rendering. Reference image supplies identity and style only, make a new pose. One character only, one complete asset not a sheet. Character: white round cat with black triangular ears, black cap of fur and small whiskers, exactly reference cat. Personality: 封入特典捜査官. Scene: carefully inspecting the contents of an open movie case with a magnifying glass, separately laid out narrow obi paper strip, small folded booklet and a postcard, orange-red case, focused half-lidded expression."
+    },
+    {
+      "id": "10",
+      "title": "封入特典捜査官",
+      "species": "dog",
+      "file": "10-inserts-dog.png",
+      "prompt": "Use case: illustration-story. Create ONE square standalone transparent-background editorial cartoon illustration for a movie-disc collector result card. Match reference character identity and style: thick slightly wobbly black hand-ink outlines, subtle ink texture, black and white with one small orange-red #FF492E accent on a prop, simple rounded proportions, small facial features, horizontal half-lidded deadpan eyes, light plain shirt, no wig or judge costume. Minimal props, clear humorous silhouette, generous transparent margins, all ears and props fully contained, readable small. No text, lettering, labels, numbers, logos, watermark, gradients, 3D, glossy rendering. Reference image supplies identity and style only, make a new pose. One character only, one complete asset not a sheet. Character: white floppy-eared dog with black floppy ears and one black eye patch, exactly reference dog. Personality: 封入特典捜査官. Scene: carefully inspecting the contents of an open movie case with a magnifying glass, separately laid out narrow obi paper strip, small folded booklet and a postcard, orange-red case, focused half-lidded expression."
+    },
+    {
+      "id": "11",
+      "title": "選び抜かれし一本主義者",
+      "species": "cat",
+      "file": "11-selective-cat.png",
+      "prompt": "Use case: illustration-story. Create ONE square standalone transparent-background editorial cartoon illustration for a movie-disc collector result card. Match reference character identity and style: thick slightly wobbly black hand-ink outlines, subtle ink texture, black and white with one small orange-red #FF492E accent on a prop, simple rounded proportions, small facial features, horizontal half-lidded deadpan eyes, light plain shirt, no wig or judge costume. Minimal props, clear humorous silhouette, generous transparent margins, all ears and props fully contained, readable small. No text, lettering, labels, numbers, logos, watermark, gradients, 3D, glossy rendering. Reference image supplies identity and style only, make a new pose. One character only, one complete asset not a sheet. Character: white round cat with black triangular ears, black cap of fur and small whiskers, exactly reference cat. Personality: 選び抜かれし一本主義者. Scene: standing by an almost empty small shelf with only three carefully spaced movie cases, gently choosing one orange-red favorite with both forepaws, peaceful closed eyes, uncluttered generous negative space."
+    },
+    {
+      "id": "11",
+      "title": "選び抜かれし一本主義者",
+      "species": "dog",
+      "file": "11-selective-dog.png",
+      "prompt": "Use case: illustration-story. Create ONE square standalone transparent-background editorial cartoon illustration for a movie-disc collector result card. Match reference character identity and style: thick slightly wobbly black hand-ink outlines, subtle ink texture, black and white with one small orange-red #FF492E accent on a prop, simple rounded proportions, small facial features, horizontal half-lidded deadpan eyes, light plain shirt, no wig or judge costume. Minimal props, clear humorous silhouette, generous transparent margins, all ears and props fully contained, readable small. No text, lettering, labels, numbers, logos, watermark, gradients, 3D, glossy rendering. Reference image supplies identity and style only, make a new pose. One character only, one complete asset not a sheet. Character: white floppy-eared dog with black floppy ears and one black eye patch, exactly reference dog. Personality: 選び抜かれし一本主義者. Scene: standing by an almost empty small shelf with only three carefully spaced movie cases, gently choosing one orange-red favorite with both forepaws, peaceful closed eyes, uncluttered generous negative space."
+    },
+    {
+      "id": "12",
+      "title": "映画棚そのもの",
+      "species": "cat",
+      "file": "12-shelf-cat.png",
+      "prompt": "Use case: illustration-story. Create ONE square standalone transparent-background editorial cartoon illustration for a movie-disc collector result card. Match reference character identity and style: thick slightly wobbly black hand-ink outlines, subtle ink texture, black and white with one small orange-red #FF492E accent on a prop, simple rounded proportions, small facial features, horizontal half-lidded deadpan eyes, light plain shirt, no wig or judge costume. Minimal props, clear humorous silhouette, generous transparent margins, all ears and props fully contained, readable small. No text, lettering, labels, numbers, logos, watermark, gradients, 3D, glossy rendering. Reference image supplies identity and style only, make a new pose. One character only, one complete asset not a sheet. Character: white round cat with black triangular ears, black cap of fur and small whiskers, exactly reference cat. Personality: 映画棚そのもの. Scene: comically wedged into an overfull movie shelf, round face and both forepaws peeking out from between countless movie cases, shelves on both sides, orange-red case near face, resigned half-lidded deadpan expression, compact simplified composition."
+    },
+    {
+      "id": "12",
+      "title": "映画棚そのもの",
+      "species": "dog",
+      "file": "12-shelf-dog.png",
+      "prompt": "Use case: illustration-story. Create ONE square standalone transparent-background editorial cartoon illustration for a movie-disc collector result card. Match reference character identity and style: thick slightly wobbly black hand-ink outlines, subtle ink texture, black and white with one small orange-red #FF492E accent on a prop, simple rounded proportions, small facial features, horizontal half-lidded deadpan eyes, light plain shirt, no wig or judge costume. Minimal props, clear humorous silhouette, generous transparent margins, all ears and props fully contained, readable small. No text, lettering, labels, numbers, logos, watermark, gradients, 3D, glossy rendering. Reference image supplies identity and style only, make a new pose. One character only, one complete asset not a sheet. Character: white floppy-eared dog with black floppy ears and one black eye patch, exactly reference dog. Personality: 映画棚そのもの. Scene: comically wedged into an overfull movie shelf, round face and both forepaws peeking out from between countless movie cases, shelves on both sides, orange-red case near face, resigned half-lidded deadpan expression, compact simplified composition."
+    }
+  ]
+}
