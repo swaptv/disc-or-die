@@ -77,5 +77,6 @@ export function courtPost(share: CourtShare, movieTitle: string | null) {
   const reply = verdict.allowed
     ? courtText(locale, ["あなたなら買う？", "Would you buy it?"])
     : courtText(locale, ["どなたか弁護をお願いします。", "Anyone willing to defend me?"]);
-  return `${intro}\n${courtText(locale, verdict.order)}\n${reply}\n${locale === "ja" ? "#映画購入裁判 " : ""}#DiscOrDie`;
+  const hashtags = locale === "ja" ? "#映画購入裁判 #DiscOrDie_Court" : "#DiscOrDie_Court";
+  return `${intro}\n${courtText(locale, verdict.order)}\n${reply}\n${hashtags}`;
 }
