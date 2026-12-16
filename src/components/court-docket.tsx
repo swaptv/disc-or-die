@@ -12,7 +12,7 @@ function DocketPoster({ path }: { path: string | null }) {
   const [failed, setFailed] = useState(false);
   if (!path || failed) return <span className="docket-poster" aria-hidden="true" />;
   // eslint-disable-next-line @next/next/no-img-element -- a fixed TMDB thumbnail size needs no Next.js image processing.
-  return <img className="docket-poster" src={`https://image.tmdb.org/t/p/w154${path}`} alt="" width={56} height={84} loading="lazy"
+  return <img className="docket-poster" src={`https://image.tmdb.org/t/p/w342${path}`} alt="" width={116} height={174} loading="lazy"
     onError={() => setFailed(true)} />;
 }
 

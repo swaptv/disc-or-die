@@ -248,9 +248,9 @@ html[lang="en"] .court-stamp { font-size: clamp(15px, 3.5vw, 29px); overflow-wra
 .court-docket-lead { margin: 0 0 6px; line-height: 1.7; }
 .court-docket-summary { margin: 0 0 14px; color: #d1cec6; font-size: 14px; font-weight: 750; }
 .docket-list { padding: 0; margin: 0; list-style: none; border-top: 1px solid #5c5e56; }
-.docket-entry { display: grid; grid-template-columns: 2.6em 56px minmax(0, 1fr); gap: 12px; align-items: start; padding: 14px 0; border-bottom: 1px solid #5c5e56; }
+.docket-entry { --poster-width: clamp(84px, 24vw, 116px); display: grid; grid-template-columns: 2.2em var(--poster-width) minmax(0, 1fr); gap: 12px; align-items: start; padding: 14px 0; border-bottom: 1px solid #5c5e56; }
 .docket-rank { padding-top: 2px; color: var(--court-red); font-size: 13px; font-weight: 900; }
-.docket-poster { display: block; width: 56px; height: 84px; object-fit: cover; background: #2b2920; }
+.docket-poster { display: block; width: var(--poster-width); height: auto; aspect-ratio: 2 / 3; object-fit: cover; background: #2b2920; }
 .docket-body { min-width: 0; }
 .docket-body h2 { margin: 0; font-size: 17px; line-height: 1.4; font-weight: 900; overflow-wrap: anywhere; }
 .docket-meta { margin: 2px 0 0; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
