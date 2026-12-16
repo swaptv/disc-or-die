@@ -150,6 +150,12 @@ export function CourtResult({
   const replies = useRef<HTMLDivElement>(null);
   const shownAppeal = useRef(appeal);
   const allowed = courtVerdicts[id].allowed;
+  // The judge answers in one place: only the reply to the button pressed last is shown.
+  const [answered, setAnswered] = useState({ appeal, after, last: (after ? "after" : "appeal") as "appeal" | "after" });
+  if (answered.appeal !== appeal || answered.after !== after) {
+    setAnswered({ appeal, after, last: answered.after !== after && after ? "after" : appeal ? "appeal" : "after" });
+  }
+  const reply = answered.last === "after" && after ? after : appeal ? "appeal" : after;
 
   // The page returns to the new verdict after an appeal; bring the judge's reply into view as well.
   // A reply restored after a reload stays where it is.
@@ -180,12 +186,12 @@ export function CourtResult({
       {!allowed && !appeal && <button type="button" className="secondary" ref={appealButton} onClick={() => appealDialog.current?.showModal()}>{courtText(locale, ["控訴する", "Appeal"])}</button>}
       {!allowed && <button type="button" className="secondary" onClick={() => onAfter("contempt")}>{courtText(locale, ["判決を無視して買う", "Buy it anyway"])}</button>}
     </div>
-    {/* Every reply from the judge to the buttons above appears here, in the order it was given. */}
+    {/* The judge's latest reply to the buttons above replaces the previous one in this spot. */}
     <div className="court-replies" ref={replies}>
-      {appeal && <CourtSpeech {...appealReply} locale={locale} live />}
-      {after === "contempt" && <CourtSpeech contempt pose="doubt" locale={locale}
+      {reply === "appeal" && <CourtSpeech key="appeal" {...appealReply} locale={locale} live />}
+      {reply === "contempt" && <CourtSpeech key="contempt" contempt pose="doubt" locale={locale}
         text={[["法廷侮辱罪が", "追加されました。"], "A contempt of court charge has been added."]} />}
-      {after === "closed" && <CourtSpeech pose="pleased" locale={locale} live
+      {reply === "closed" && <CourtSpeech key="closed" pose="pleased" locale={locale} live
         text={[["閉廷。", "次の一本で", "またお会いしましょう。"], "Court is adjourned. See you at the next hearing."]} />}
     </div>
     {(after === "contempt" || (after === "closed" && allowed)) && <ShopLinks title={movie.title} shops={shops} amazonFallback
