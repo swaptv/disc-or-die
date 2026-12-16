@@ -147,7 +147,17 @@ export function CourtResult({
   const judge = useCourtJudge();
   const appealDialog = useRef<HTMLDialogElement>(null);
   const appealButton = useRef<HTMLButtonElement>(null);
+  const replies = useRef<HTMLDivElement>(null);
+  const shownAppeal = useRef(appeal);
   const allowed = courtVerdicts[id].allowed;
+
+  // The page returns to the new verdict after an appeal; bring the judge's reply into view as well.
+  // A reply restored after a reload stays where it is.
+  useEffect(() => {
+    if (!appeal || shownAppeal.current === appeal) return;
+    shownAppeal.current = appeal;
+    replies.current?.lastElementChild?.scrollIntoView({ block: "nearest" });
+  }, [appeal]);
 
   function lodgeAppeal(choice: Appeal) {
     appealDialog.current?.close();
@@ -164,17 +174,20 @@ export function CourtResult({
 
   return <section className="court-flow court-result">
     <CourtPaper key={`paper-${id}`} id={id} title={movie.title} locale={locale} heading animate />
-    {appeal && <CourtSpeech {...appealReply} locale={locale} live />}
     <CourtShareDialog key={`share-${id}`} id={id} movie={movie} />
     <div className="court-result-actions">
       <button type="button" className="secondary" onClick={() => onAfter("closed")}>{courtText(locale, ["判決に従う", "Accept the verdict"])}</button>
       {!allowed && !appeal && <button type="button" className="secondary" ref={appealButton} onClick={() => appealDialog.current?.showModal()}>{courtText(locale, ["控訴する", "Appeal"])}</button>}
       {!allowed && <button type="button" className="secondary" onClick={() => onAfter("contempt")}>{courtText(locale, ["判決を無視して買う", "Buy it anyway"])}</button>}
     </div>
-    {after === "contempt" && <CourtSpeech contempt pose="doubt" locale={locale}
-      text={[["法廷侮辱罪が", "追加されました。"], "A contempt of court charge has been added."]} />}
-    {after === "closed" && <CourtSpeech pose="pleased" locale={locale} live
-      text={[["閉廷。", "次の一本で", "またお会いしましょう。"], "Court is adjourned. See you at the next hearing."]} />}
+    {/* Every reply from the judge to the buttons above appears here, in the order it was given. */}
+    <div className="court-replies" ref={replies}>
+      {appeal && <CourtSpeech {...appealReply} locale={locale} live />}
+      {after === "contempt" && <CourtSpeech contempt pose="doubt" locale={locale}
+        text={[["法廷侮辱罪が", "追加されました。"], "A contempt of court charge has been added."]} />}
+      {after === "closed" && <CourtSpeech pose="pleased" locale={locale} live
+        text={[["閉廷。", "次の一本で", "またお会いしましょう。"], "Court is adjourned. See you at the next hearing."]} />}
+    </div>
     {(after === "contempt" || (after === "closed" && allowed)) && <ShopLinks title={movie.title} shops={shops} amazonFallback
       hint="「{title}」のDVD・Blu-rayを別タブで検索します。" />}
     <div className="court-result-actions">
