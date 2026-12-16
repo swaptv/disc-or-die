@@ -11,7 +11,7 @@ export function courtJudgeFile(judge: CourtJudge, pose: JudgePose) {
   return judge === "dog" ? `dog-${pose}.png` : `${pose}.png`;
 }
 
-export function courtLocation(path: "/" | "/court" | "/court/results" | "/club" | "/club/maniac" | "/club/results" | "/forecast", locale: Locale, judge: CourtJudge) {
+export function courtLocation(path: "/" | "/court" | "/court/results" | "/club" | "/club/maniac" | "/club/results" | "/forecast" | "/forecast/results", locale: Locale, judge: CourtJudge) {
   const query = new URLSearchParams({ lang: locale });
   if (path === "/" || judge === "dog") query.set("judge", judge);
   return `${path}?${query}`;

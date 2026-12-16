@@ -66,15 +66,22 @@ export function CourtHome({ initialJudge }: { initialJudge: CourtJudge }) {
             </div>
           </div>
         </div>
-        <Link className="court-cover forecast-cover" href={courtLocation("/forecast", locale, judge)}>
+        <div className="court-cover forecast-cover">
           <div className="court-cover-label">DOD — 003 <span>DISC FORECAST</span></div>
           <ClubArt pose="hug" />
           <div className="court-cover-copy">
             <h2>{courtText(locale, ["積盤予報", "Disc Forecast"])}</h2>
             <p>{courtText(locale, ["その山、10年後は何枚？", "How big will your pile be in 10 years?"])}</p>
-            <span className="court-cover-cta">{courtText(locale, ["予報を見る", "Get my forecast"])}<small>{courtText(locale, ["必須3項目", "3 NUMBERS"])} ↗</small></span>
+            <div className="club-cover-ctas">
+              <Link className="court-cover-cta" href={courtLocation("/forecast", locale, judge)}>
+                {courtText(locale, ["予報を見る", "Get my forecast"])}<small>{courtText(locale, ["必須3項目", "3 NUMBERS"])} ↗</small>
+              </Link>
+              <Link className="court-cover-cta club-cover-results" href={courtLocation("/forecast/results", locale, judge)}>
+                {courtText(locale, ["みんなの積盤予報を見る", "See everyone’s forecasts"])}<span aria-hidden="true">↗</span>
+              </Link>
+            </div>
           </div>
-        </Link>
+        </div>
       </div>
     </section>
   </CourtShell>;

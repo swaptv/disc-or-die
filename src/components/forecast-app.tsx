@@ -4,7 +4,11 @@ import { trackResult } from "@/lib/analytics";
 import Image from "next/image";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { siteOrigin } from "@/lib/court-share";
-import type { CourtJudge } from "@/lib/court-judge";
+import Link from "next/link";
+import { BASE_PATH } from "@/lib/base-path";
+import { nextClubAttempt } from "@/lib/club-session";
+import { courtLocation, type CourtJudge } from "@/lib/court-judge";
+import type { ForecastSubmission } from "@/lib/forecast-results";
 import {
   forecast, forecastActions, forecastCopies, forecastEntryUrl, forecastExample, forecastFields,
   forecastImageName, forecastImageSize, forecastIntro, forecastLine, forecastNextMode, forecastPost, forecastPublic,
@@ -75,11 +79,12 @@ function ForecastInput({ raw, error, onChange, onExample, onSubmit }: {
 
 const checkpointNames: [string, string][] = [["いま", "Now"], ["1年後", "1 yr"], ["5年後", "5 yrs"], ["10年後", "10 yrs"]];
 
-function ForecastResult({ values, mode, onMode, onShare, onEdit }: {
-  values: ForecastValues; mode: ForecastMode; onMode: (action: "stop" | "keep" | "more" | "base") => void;
+function ForecastResult({ values, mode, recorded, onMode, onShare, onEdit }: {
+  values: ForecastValues; mode: ForecastMode; recorded: boolean; onMode: (action: "stop" | "keep" | "more" | "base") => void;
   onShare: () => void; onEdit: () => void;
 }) {
   const { locale } = useLanguage();
+  const judge = useCourtJudge();
   const result = forecast(values, mode);
   const original = forecast(values);
   const actions = forecastActions(values, mode);
@@ -127,6 +132,12 @@ function ForecastResult({ values, mode, onMode, onShare, onEdit }: {
       {actions.stop && <button type="button" className="forecast-action" onClick={() => onMode("stop")}>{forecastText(locale, ["今日から買わない未来を見る", "What if I stop buying?"])}</button>}
       {actions.more && <button type="button" className="forecast-action" onClick={() => onMode("more")}>{forecastText(locale, ["毎月あと1枚観る", "Watch one more per month"])}</button>}
       <button type="button" className="forecast-link" onClick={onEdit}>{forecastText(locale, ["数字を入れ直す", "Edit numbers"])}</button>
+      <Link className="forecast-link" href={courtLocation("/forecast/results", locale, judge)}>
+        {forecastText(locale, ["みんなの積盤予報を見る", "See everyone’s forecasts"])} ↗</Link>
+      {recorded && <p className="forecast-note">{forecastText(locale, [
+        "予報の枚数（単価を除く）は、匿名で「みんなの積盤予報」に集計されます。",
+        "Your disc counts (not the price) are added anonymously to everyone’s forecasts.",
+      ])}</p>}
     </div>
   </section>;
 }
@@ -229,7 +240,7 @@ function ForecastShare({ values, mode, onBack }: { values: ForecastValues; mode:
   </section>;
 }
 
-export function ForecastApp({ judge }: { judge: CourtJudge }) {
+export function ForecastApp({ judge, recordEnabled = false }: { judge: CourtJudge; recordEnabled?: boolean }) {
   const [screen, setScreen] = useState<Screen>("input");
   const [raw, setRaw] = useState<ForecastRaw>(emptyRaw);
   const [values, setValues] = useState<ForecastValues | null>(null);
@@ -237,6 +248,21 @@ export function ForecastApp({ judge }: { judge: CourtJudge }) {
   const [error, setError] = useState<{ field: ForecastField; limit: number } | null>(null);
   const [focus, setFocus] = useState(0);
   const root = useRef<HTMLDivElement>(null);
+  const recorded = useRef<ForecastSubmission | null>(null);
+
+  // One forecast per visit goes to the public tally; entering new numbers replaces it.
+  function record({ stock, buy, watch }: ForecastValues) {
+    if (!recordEnabled) return;
+    const last = recorded.current;
+    if (last && last.stock === stock && last.buy === buy && last.watch === watch) return;
+    const attempt = last ? { attemptId: last.attemptId, revision: last.revision + 1 } : nextClubAttempt(null);
+    if (!attempt) return;
+    const submission: ForecastSubmission = { ...attempt, stock, buy, watch };
+    recorded.current = submission;
+    void fetch(`${BASE_PATH}/api/forecast/results`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(submission), keepalive: true,
+    }).catch(() => undefined);
+  }
 
   useLayoutEffect(() => {
     if (!focus) return;
@@ -262,6 +288,7 @@ export function ForecastApp({ judge }: { judge: CourtJudge }) {
     setMode({ kind: "base" });
     go("result");
     trackResult("forecast");
+    record(parsed.values);
   }
 
   function changeMode(action: "stop" | "keep" | "more" | "base") {
@@ -275,7 +302,7 @@ export function ForecastApp({ judge }: { judge: CourtJudge }) {
           onChange={(field, value) => setRaw(current => ({ ...current, [field]: value }))}
           onExample={() => { setRaw({ ...forecastExample }); setError(null); }} onSubmit={submit} />
         : screen === "result"
-          ? <ForecastResult values={values} mode={mode} onMode={changeMode} onShare={() => go("share")} onEdit={() => go("input")} />
+          ? <ForecastResult values={values} mode={mode} recorded={recordEnabled} onMode={changeMode} onShare={() => go("share")} onEdit={() => go("input")} />
           : <ForecastShare values={values} mode={mode} onBack={() => go("result")} />}
     </div>
   </CourtShell>;

@@ -131,6 +131,7 @@ html[lang="ja"] .forecast-field > span:first-child { word-break: auto-phrase; }
   text-decoration: underline;
   text-underline-offset: .2em;
 }
+a.forecast-link { width: fit-content; line-height: 28px; }
 .forecast-actions { margin-top: 8px; }
 .forecast-actions .forecast-note { color: var(--muted); }
 .forecast-actions .forecast-note:empty { display: none; }
@@ -203,3 +204,6 @@ html[lang="ja"] .forecast-field > span:first-child { word-break: auto-phrase; }
   font-weight: 600;
 }
 
+
+.forecast-tally-chart li { grid-template-columns: minmax(7.5em, 40%) minmax(0, 1fr) minmax(4.5em, auto); }
+.forecast-tally-chart small { display: block; font-size: 12px; font-weight: 600; line-height: 1.2; }
