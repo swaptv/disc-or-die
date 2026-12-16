@@ -8,12 +8,12 @@ import { film30HomeUrl, film30MovieUrl } from "@/lib/links";
 import type { Locale } from "@/lib/i18n";
 import type { MovieInfo } from "@/lib/types";
 
-const tiles = 6;
+const tiles = 3;
 
 function SheetTile({ path, index }: { path: string | undefined; index: number }) {
   const [failed, setFailed] = useState(false);
   // eslint-disable-next-line @next/next/no-img-element -- a fixed TMDB thumbnail size needs no Next.js image processing.
-  if (path && !failed) return <img src={`https://image.tmdb.org/t/p/w92${path}`} alt="" width={30} height={45} loading="lazy" onError={() => setFailed(true)} />;
+  if (path && !failed) return <img src={`https://image.tmdb.org/t/p/w92${path}`} alt="" width={44} height={66} loading="lazy" onError={() => setFailed(true)} />;
   return <i>{index + 1}</i>;
 }
 
@@ -44,8 +44,10 @@ export function Film30Banner({ movie, locale }: { movie?: MovieInfo; locale: Loc
       <span className="film30-banner-copy">
         <small>{courtText(locale, ["姉妹サイト", "Sister site"])}</small>
         <strong id="film30-banner-title">30 FILM CHALLENGE</strong>
-        <span>{courtText(locale, ["30のお題に1本ずつ。あなたの30本を1枚の画像に。", "30 prompts, one film each, shared as a single image."])}</span>
       </span>
+      <span className="film30-banner-lead">{locale === "ja"
+        ? ["30のお題に1本ずつ。", "あなたの30本を1枚の画像に。"].map(phrase => <span key={phrase}>{phrase}</span>)
+        : "30 prompts, one film each, shared as a single image."}</span>
       <span className="film30-banner-cta">{courtText(locale, ["つくる", "Start"])}<span aria-hidden="true">↗</span>
         <span className="sr-only">{courtText(locale, ["（新しいタブ）", " (opens in a new tab)"])}</span></span>
     </a>

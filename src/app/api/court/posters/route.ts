@@ -24,7 +24,7 @@ export async function GET() {
     });
     if (!response.ok) throw new Error(`Supabase HTTP ${response.status}`);
     const docket: CourtDocket = await response.json();
-    cached = { posters: docketPosterPaths(docket, 6), at: Date.now() };
+    cached = { posters: docketPosterPaths(docket, 3), at: Date.now() };
     return reply(cached.posters);
   } catch {
     // An old list is better than none; with nothing at all the banner shows its numbered tiles.
