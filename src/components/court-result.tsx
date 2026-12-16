@@ -11,6 +11,7 @@ import type { MovieInfo } from "@/lib/types";
 import { copyText } from "@/lib/copy-text";
 import { useLanguage } from "./language-provider";
 import { CourtPaper, CourtSpeech } from "./court-paper";
+import { Film30Banner } from "./film30-banner";
 import { useCourtJudge } from "./court-shell";
 import { ShopLinks } from "./shop-links";
 
@@ -200,6 +201,7 @@ export function CourtResult({
       "検索して選んだ作品の判決は、匿名で「みんなの判決」に記録されます。",
       "Verdicts for films picked from search are recorded anonymously in the public docket.",
     ])}</p>}
+    <Film30Banner movie={movie} locale={locale} />
     <dialog className="court-dialog" ref={appealDialog} aria-labelledby="court-appeal-title" onClose={() => appealButton.current?.focus()}>
       <h2 id="court-appeal-title">{courtText(locale, ["最後に一つだけ、追加の証拠は？", "One last piece of evidence?"])}</h2>
       <div className="answers court-answers">

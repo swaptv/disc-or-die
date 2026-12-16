@@ -21,3 +21,5 @@ export const formatPrice = (price: number, locale: Locale = "ja") => locale === 
 
 /** A film's page on 30 FILM CHALLENGE, addressed by its TMDB id. */
 export const film30MovieUrl = (tmdbId: number) => `https://30film.swaptv.tokyo/movies/${tmdbId}`;
+/** The 30 FILM CHALLENGE top page, where a new list of 30 films begins. */
+export const film30HomeUrl = "https://30film.swaptv.tokyo/";
