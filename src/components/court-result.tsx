@@ -204,7 +204,7 @@ export function CourtResult({
       <h2 id="court-appeal-title">{courtText(locale, ["最後に一つだけ、追加の証拠は？", "One last piece of evidence?"])}</h2>
       <div className="answers court-answers">
         <button type="button" className="answer" onClick={() => lodgeAppeal("screening")}>{courtText(locale, ["今週の上映日を決めました", "I've picked a screening date this week"])}</button>
-        <button type="button" className="answer" onClick={() => lodgeAppeal("cat")}>{courtText(locale, ["猫も欲しがっています", "The cat wants it, too"])}</button>
+        <button type="button" className="answer" onClick={() => lodgeAppeal("cat")}>{courtText(locale, judge === "dog" ? ["犬も欲しがっています", "The dog wants it, too"] : ["猫も欲しがっています", "The cat wants it, too"])}</button>
       </div>
       <form method="dialog"><button type="submit" className="back">{courtText(locale, ["キャンセル", "Cancel"])}</button></form>
     </dialog>
