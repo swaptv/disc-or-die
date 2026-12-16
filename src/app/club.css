@@ -118,7 +118,7 @@ html[lang="ja"] .club-title, html[lang="ja"] .club-card .court-remark { word-bre
   border-left: 4px solid var(--court-red);
 }
 .club-stat-figure {
-  --art-size: clamp(50px, 11vw, 78px);
+  --art-size: clamp(84px, 24vw, 128px);
   display: grid;
   place-items: center;
   padding: 6px;
