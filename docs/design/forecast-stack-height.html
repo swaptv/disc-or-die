@@ -35,53 +35,72 @@
     }
 
     .count { margin: 0 0 20px; font-weight: 700; }
-    dl { margin: 0; border-top: 2px solid var(--ink); }
+    .totals { border-top: 2px solid var(--ink); }
 
     .total, .median {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
-      gap: 12px;
-      align-items: center;
+      column-gap: 8px;
+      align-items: baseline;
       border-bottom: 1px solid #808480;
     }
 
     .total { padding: 14px 0; }
     .median { padding: 12px 0; }
-    dt { font-size: clamp(14px, 4vw, 17px); font-weight: 800; }
-    dd { margin: 0; text-align: right; font-weight: 800; }
+    h2, dt { margin: 0; font-size: clamp(14px, 4vw, 17px); font-weight: 800; }
+    .amount, dd { margin: 0; text-align: right; font-weight: 800; }
 
-    .stacked-height {
-      display: block;
-      margin-top: 3px;
-      font-size: 12px;
-      color: #4e514e;
+    .comparison {
+      grid-column: 1 / -1;
+      margin: 13px 0 0;
     }
 
-    .stacked-height strong { color: var(--ink); font-size: 16px; }
+    .scene, .comparison figcaption {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: end;
+      justify-items: center;
+    }
+
+    .scene {
+      /* Both drawings use 4.5 px per meter. */
+      --pile-height: calc(var(--pile-m) * 4.5px);
+      --reference-height: calc(var(--reference-m) * 4.5px);
+      position: relative;
+      isolation: isolate;
+      padding-top: 5px;
+      border-bottom: 1px solid var(--ink);
+    }
+
+    .scene::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: auto 24% var(--pile-height) 25%;
+      border-top: 1px dashed #9b4e41;
+    }
+
+    .comparison figcaption { padding-top: 4px; text-align: center; font-size: 12px; }
+    .comparison figcaption strong { display: block; font-size: 16px; }
+    .comparison figcaption span:first-child strong { color: #9b2e21; }
 
     .pile {
-      --layer: 7px;
-      --layers: 3;
       position: relative;
-      display: block;
-      width: 49px;
-      height: calc(var(--layers) * var(--layer));
-      margin: 14px 0 1px 1px;
+      width: 56px;
+      height: calc(var(--pile-height) - 8px);
+      margin-right: 8px;
       border-inline: 1px solid var(--ink);
-      background: repeating-linear-gradient(to bottom,
-        #f2f3ef 0 5px, var(--ink) 5px var(--layer));
+      background: repeating-linear-gradient(to bottom, #f2f3ef 0 4px, var(--ink) 4px 5px);
     }
 
-    .pile[data-tall] { --layers: 8; }
-
-    .pile::before, .pile::after {
+    .pile::before, .pile::after, .building::before, .building::after, .monster::after {
       content: "";
       position: absolute;
     }
 
     .pile::before {
-      inset: -10px -1px auto;
-      height: 11px;
+      inset: -8px -1px auto;
+      height: 9px;
       border: 1px solid var(--ink);
       background: #ff775f;
       transform: skewX(-47deg);
@@ -91,17 +110,60 @@
     .pile::after {
       top: 0;
       left: calc(100% + 1px);
-      width: 11px;
+      width: 9px;
       height: 100%;
       border-right: 1px solid var(--ink);
-      background: repeating-linear-gradient(to bottom,
-        #bfc3c2 0 5px, var(--ink) 5px var(--layer));
+      background: repeating-linear-gradient(to bottom, #bfc3c2 0 4px, var(--ink) 4px 5px);
       transform: skewY(-42deg);
       transform-origin: left top;
     }
 
+    .building {
+      position: relative;
+      width: 68px;
+      height: var(--reference-height);
+      border: 2px solid var(--ink);
+      border-bottom: 0;
+      border-inline-end-width: 8px;
+      background: repeating-linear-gradient(to bottom, #eaebe7 0 10px, #969a96 10px 13px);
+    }
+
+    .building::before {
+      inset: 3px 3px 2px;
+      background: repeating-linear-gradient(to right, #434744 0 12px, transparent 12px 18px);
+      mask-image: repeating-linear-gradient(to bottom, #000 0 6px, transparent 6px 13px);
+    }
+
+    .building::after { inset: auto 22px 0; height: 10px; background: var(--ink); }
+
+    .monster {
+      position: relative;
+      width: min(100%, 136px);
+      height: var(--reference-height);
+      background: var(--ink);
+      clip-path: polygon(
+        12% 8%, 24% 6%, 30% 0, 40% 2%, 47% 7%, 50% 15%,
+        58% 8%, 59% 22%, 67% 17%, 67% 34%, 75% 27%, 74% 44%,
+        82% 41%, 79% 55%, 85% 69%, 94% 70%, 100% 60%, 99% 75%,
+        91% 86%, 76% 88%, 66% 84%, 62% 91%, 67% 100%, 46% 100%,
+        46% 94%, 50% 80%, 43% 75%, 38% 88%, 29% 96%, 30% 100%,
+        12% 100%, 14% 94%, 22% 87%, 21% 74%, 24% 59%, 17% 57%,
+        9% 63%, 4% 58%, 11% 50%, 23% 46%, 29% 49%, 33% 36%,
+        31% 24%, 14% 25%, 11% 21%, 28% 18%, 11% 16%
+      );
+    }
+
+    .monster::after {
+      top: 10%;
+      left: 30%;
+      width: 7%;
+      height: 4%;
+      background: var(--red);
+      clip-path: polygon(0 0, 100% 40%, 25% 100%);
+    }
+
     .note { margin: 12px 0 14px; font-size: 12px; color: #474b47; }
-    .medians { border-top: 1px solid #808480; }
+    .medians { margin: 0; border-top: 1px solid #808480; }
     .median:last-child { border-bottom: none; }
   </style>
 </head>
@@ -110,17 +172,37 @@
     <h1>みんなの積盤予報</h1>
     <p class="count">全3件の予報</p>
 
-    <dl aria-describedby="height-note">
-      <div class="total">
-        <dt>みんなの未鑑賞 合計 <span class="pile" aria-hidden="true"></span></dt>
-        <dd>820枚 <span class="stacked-height">積むと <strong>約11.5 m</strong></span></dd>
-      </div>
-      <div class="total">
-        <dt>10年後の未鑑賞 合計 <span class="pile" data-tall aria-hidden="true"></span></dt>
-        <dd>2,260枚 <span class="stacked-height">積むと <strong>約31.6 m</strong></span></dd>
-      </div>
-    </dl>
-    <p class="note" id="height-note">DVD・ブルーレイを1枚につき厚さ14 mmのケース1個と仮定し、平置きで積んだ場合の目安です。</p>
+    <div class="totals">
+      <section class="total">
+        <h2>みんなの未鑑賞 合計</h2>
+        <p class="amount">820枚</p>
+        <figure class="comparison" aria-describedby="height-note">
+          <div class="scene" style="--pile-m: 11.5; --reference-m: 12" aria-hidden="true">
+            <div class="pile"></div>
+            <div class="building"></div>
+          </div>
+          <figcaption>
+            <span>積み上げた高さ<strong>約11.5 m</strong></span>
+            <span>4階建てマンション<strong>約12 m</strong></span>
+          </figcaption>
+        </figure>
+      </section>
+      <section class="total">
+        <h2>10年後の未鑑賞 合計</h2>
+        <p class="amount">2,260枚</p>
+        <figure class="comparison" aria-describedby="height-note">
+          <div class="scene" style="--pile-m: 31.6; --reference-m: 30" aria-hidden="true">
+            <div class="pile"></div>
+            <div class="monster"></div>
+          </div>
+          <figcaption>
+            <span>積み上げた高さ<strong>約31.6 m</strong></span>
+            <span>架空の怪獣<strong>30 m</strong></span>
+          </figcaption>
+        </figure>
+      </section>
+    </div>
+    <p class="note" id="height-note">DVD・ブルーレイ1枚につき厚さ14 mmのケース1個と仮定し、平置きで積んだ場合の目安です。マンションの高さは比較用の一例です。</p>
 
     <dl class="medians">
       <div class="median"><dt>いま未鑑賞（中央値）</dt><dd>300枚</dd></div>
