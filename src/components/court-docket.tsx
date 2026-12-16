@@ -17,17 +17,23 @@ function DocketPoster({ path }: { path: string | null }) {
     onError={() => setFailed(true)} />;
 }
 
-function DocketEntry({ entry, rank }: { entry: CourtDocketEntry; rank: number }) {
+function DocketEntry({ entry, rank, judge }: { entry: CourtDocketEntry; rank: number; judge: CourtJudge }) {
   const { locale } = useLanguage();
   const formatPercent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 });
   const { allowed, stamps } = summarizeVerdicts(entry.verdicts);
   const title = courtText(locale, entry.title);
   return <li className="docket-entry">
     <span className="docket-rank">{locale === "ja" ? `${rank}位` : `#${rank}`}</span>
-    <a className="docket-poster-link" href={film30MovieUrl(entry.tmdbId)} target="_blank" rel="noopener"
-      aria-label={courtText(locale, [`『${title}』を30 FILM CHALLENGEで見る（新しいタブ）`, `${title} on 30 FILM CHALLENGE (opens in a new tab)`])}>
-      <DocketPoster path={entry.posterPath} />
-    </a>
+    <div className="docket-side">
+      <a className="docket-poster-link" href={film30MovieUrl(entry.tmdbId)} target="_blank" rel="noopener"
+        aria-label={courtText(locale, [`『${title}』を30 FILM CHALLENGEで見る（新しいタブ）`, `${title} on 30 FILM CHALLENGE (opens in a new tab)`])}>
+        <DocketPoster path={entry.posterPath} />
+      </a>
+      <Link className="docket-hear" href={`${courtLocation("/court", locale, judge)}&tmdb=${entry.tmdbId}`}
+        aria-label={courtText(locale, [`『${title}』で出廷する`, `Take ${title} to court`])}>
+        {courtText(locale, ["この作品で出廷", "Take it to court"])}<span aria-hidden="true">↗</span>
+      </Link>
+    </div>
     <div className="docket-body">
       <h2>{title}</h2>
       <p className="docket-meta">
@@ -77,7 +83,7 @@ export function CourtDocketView({ judge }: { judge: CourtJudge }) {
         ? `全${docket.films}作品・${docket.total}件の審理`
         : `${docket.total} hearings of ${docket.films} films`}</p>}
       {docket.entries.length
-        ? <ol className="docket-list">{docket.entries.map((entry, index) => <DocketEntry key={entry.tmdbId} entry={entry} rank={index + 1} />)}</ol>
+        ? <ol className="docket-list">{docket.entries.map((entry, index) => <DocketEntry key={entry.tmdbId} entry={entry} rank={index + 1} judge={judge} />)}</ol>
         : <p>{courtText(locale, ["まだ記録された審理がありません。", "No hearings recorded yet."])}</p>}
     </> : <>
       <p role="status">{failed
