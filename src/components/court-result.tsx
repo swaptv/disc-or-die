@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { courtLocation } from "@/lib/court-judge";
-import { courtText, courtVerdicts, type Appeal, type VerdictId } from "@/lib/court";
+import { courtText, courtVerdicts, type Appeal, type CourtDialogue, type JudgePose, type VerdictId } from "@/lib/court";
 import { courtImagePath, courtPost, courtShareFromMovie, courtShareParams, siteOrigin } from "@/lib/court-share";
 import { BASE_PATH } from "@/lib/base-path";
 import type { ShopConfig } from "@/lib/affiliate";
@@ -154,19 +154,17 @@ export function CourtResult({
     onAppeal(choice);
   }
 
-  const appealMessage = appeal === "cat"
-    ? courtText(locale, ["当裁判長を巻き込まないでください。", "Please leave this judge out of it."])
-    : courtText(locale, ["原判決を支持します。", "The original verdict stands."]);
+  // The judge answers an appeal in person, like the remarks during the hearing.
+  const [before, now] = [courtVerdicts[original].stamp, courtVerdicts[id].stamp];
+  const appealReply: { text: CourtDialogue; pose: JudgePose } = original !== id
+    ? { text: [[`原判決「${before[0]}」を`, "破棄し、", `「${now[0]}」とします。`], `The original verdict, ${before[1]}, is overturned. The court now finds: ${now[1]}.`], pose: "pleased" }
+    : appeal === "cat"
+      ? { text: [["当裁判長を", "巻き込まないでください。"], "Please leave this judge out of it."], pose: "doubt" }
+      : { text: [["原判決を", "支持します。"], "The original verdict stands."], pose: "judge" };
 
   return <section className="court-flow court-result">
     <CourtPaper key={`paper-${id}`} id={id} title={movie.title} locale={locale} heading animate />
-    {appeal && <div className="court-notice" role="status">
-      {original === id ? appealMessage : <>
-        {courtText(locale, ["原判決", "Original verdict"])} {courtText(locale, courtVerdicts[original].stamp)}
-        {" → "}
-        {courtText(locale, ["再審", "On appeal"])} {courtText(locale, courtVerdicts[id].stamp)}
-      </>}
-    </div>}
+    {appeal && <CourtSpeech {...appealReply} locale={locale} live />}
     <CourtShareDialog key={`share-${id}`} id={id} movie={movie} />
     <div className="court-result-actions">
       <button type="button" className="secondary" onClick={() => onAfter("closed")}>{courtText(locale, ["判決に従う", "Accept the verdict"])}</button>
@@ -175,7 +173,8 @@ export function CourtResult({
     </div>
     {after === "contempt" && <CourtSpeech contempt pose="doubt" locale={locale}
       text={[["法廷侮辱罪が", "追加されました。"], "A contempt of court charge has been added."]} />}
-    {after === "closed" && <p className="court-notice" role="status">{courtText(locale, ["閉廷。次の一本でまたお会いしましょう。", "Court is adjourned. See you at the next hearing."])}</p>}
+    {after === "closed" && <CourtSpeech pose="pleased" locale={locale} live
+      text={[["閉廷。", "次の一本で", "またお会いしましょう。"], "Court is adjourned. See you at the next hearing."]} />}
     {(after === "contempt" || (after === "closed" && allowed)) && <ShopLinks title={movie.title} shops={shops} amazonFallback
       hint="「{title}」のDVD・Blu-rayを別タブで検索します。" />}
     <div className="court-result-actions">
