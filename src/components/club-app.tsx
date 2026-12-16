@@ -97,7 +97,7 @@ export function ClubShareDialog({ query, post, portrait, note, children }: {
       <p className="court-post">{post}</p>
       <div className="court-share-actions">
         <a href={xUrl} className="primary" target="_blank" rel="noopener noreferrer">{clubText(locale, ["Xで投稿", "Post on X"])} ↗</a>
-        <a href={portrait} className="secondary" download="disc-or-die-club.png">{clubText(locale, ["画像を保存", "Save image"])}</a>
+        <a href={portrait} className="secondary" download="disc-or-die-club.png" target="_blank" rel="noopener">{clubText(locale, ["画像を保存", "Save image"])}</a>
         <button type="button" className="secondary" onClick={() => void copy()}>{clubText(locale, ["リンクをコピー", "Copy link"])}</button>
         {open && <ImageShareButton key={portrait} imagePath={portrait} filename="disc-or-die-club.png" text={`${post}\n${publicUrl}`} />}
       </div>

@@ -48,7 +48,7 @@ async function renderCardImage(share: ManiacShare, portrait: boolean) {
   // Sits in the header next to the card's name, as on the result page.
   const label = <span style={{ display: "flex", alignItems: "center", gap: portrait ? 16 : 12 }}>
     {clubText(locale, ["映画収集家会員証", "FILM COLLECTORS CLUB"])}
-    <span style={{ display: "flex", padding: portrait ? "2px 12px" : "1px 8px", border: `${portrait ? 3 : 2}px solid #b52414`,
+    <span style={{ display: "flex", marginTop: portrait ? 4 : 0, padding: portrait ? "2px 12px" : "1px 8px", border: `${portrait ? 3 : 2}px solid #b52414`,
       color: "#b52414", fontSize: portrait ? 26 : 18, lineHeight: 1.3, fontWeight: 900 }}>
       {clubText(locale, ["マニアック版", "MANIAC EDITION"])}
     </span>

@@ -10,16 +10,17 @@ export function shareImageSize(portrait: boolean) {
 
 export async function shareFonts(includeFilmTitle = false) {
   const directory = join(process.cwd(), "src/assets/court");
-  // The Noto Sans JP subsets cover the fixed card copy. Film titles can contain any character.
+  // The Noto Sans JP subsets cover the fixed card copy. Film titles can contain any character, so they use the full
+  // Noto Sans JP Bold (FilmTitle-700.ttf, cut from the same 2.004 variable font), the same sans as the result page.
   const [bold, black, film] = await Promise.all([
     readFile(join(directory, "ShareSans-700.ttf")),
     readFile(join(directory, "ShareSans-900.ttf")),
-    includeFilmTitle ? readFile(join(directory, "ZenKurenaido-Regular.ttf")) : null,
+    includeFilmTitle ? readFile(join(directory, "FilmTitle-700.ttf")) : null,
   ]);
   return [
     { name: "Share Sans", data: bold, weight: 700 as const },
     { name: "Share Sans", data: black, weight: 900 as const },
-    ...(film ? [{ name: "Film Title", data: film, weight: 400 as const }] : []),
+    ...(film ? [{ name: "Film Title", data: film, weight: 700 as const }] : []),
   ];
 }
 
@@ -35,7 +36,8 @@ export function SharePaper({ portrait, paper, label, serial, children }: {
     backgroundImage: `url(data:image/png;base64,${paper.toString("base64")})`,
     backgroundSize: "472px 472px", fontFamily: "Share Sans", fontWeight: 700 }}>
     <div style={{ display: "flex", flexShrink: 0, height: portrait ? 106 : 60,
-      alignItems: "center", justifyContent: "space-between",
+      // Japanese glyphs sit a little low in their line box; the bottom padding centers the ink between the rules.
+      alignItems: "center", justifyContent: "space-between", paddingBottom: portrait ? 5 : 2,
       borderTop: `4px solid ${ink}`, borderBottom: `4px solid ${ink}` }}>
       <span style={{ display: "flex", fontSize: portrait ? 39 : 26, fontWeight: 900 }}>{label}</span>
       <span style={{ fontSize: portrait ? 29 : 21, letterSpacing: 2 }}>{serial}</span>

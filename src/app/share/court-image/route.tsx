@@ -44,7 +44,8 @@ async function renderVerdictImage(share: CourtShare, portrait: boolean) {
     readArt(courtJudgeFile(share.judge ?? "cat", verdict.pose)),
     readArt("paper.png"),
   ]);
-  const film = title || anonymousFilm(locale);
+  // Named films are quoted as in the post: 『…』 in Japanese, “…” in English.
+  const film = title ? (locale === "ja" ? `『${title}』` : `“${title}”`) : anonymousFilm(locale);
   const stamp = courtText(locale, verdict.stamp);
   const art = portrait ? 535 : 414;
   const seal = <div style={{ display: "flex", alignSelf: portrait ? "center" : "flex-start",
@@ -67,7 +68,7 @@ async function renderVerdictImage(share: CourtShare, portrait: boolean) {
         </div>
         <div style={{ display: "flex", flexDirection: "column", width: portrait ? "100%" : 650, gap: portrait ? 17 : 11 }}>
           {!portrait && seal}
-          <div style={{ display: "block", fontFamily: "Share Sans, Film Title", fontSize: portrait ? 47 : 31,
+          <div style={{ display: "block", fontFamily: "Share Sans, Film Title", fontWeight: 700, fontSize: portrait ? 47 : 31,
             lineHeight: 1.25, lineClamp: 2, overflow: "hidden", wordBreak: "break-all" }}>{film}</div>
           <div style={{ display: "block", fontWeight: 900, letterSpacing: -2, fontSize: portrait ? 73 : 47,
             lineHeight: 1.15 }}>{courtText(locale, verdict.order)}</div>

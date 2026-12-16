@@ -124,7 +124,7 @@ function CourtShareDialog({ id, movie }: { id: VerdictId; movie: MovieInfo }) {
       <p className="court-post">{post}</p>
       <div className="court-share-actions">
         <a href={xUrl} className="primary" target="_blank" rel="noopener noreferrer">{courtText(locale, ["Xで投稿", "Post on X"])} ↗</a>
-        <a href={courtImagePath(share, true)} className="secondary" download="disc-or-die-verdict.png">{courtText(locale, ["画像を保存", "Save image"])}</a>
+        <a href={courtImagePath(share, true)} className="secondary" download="disc-or-die-verdict.png" target="_blank" rel="noopener">{courtText(locale, ["画像を保存", "Save image"])}</a>
         <button type="button" className="secondary" onClick={() => void copy()}>{courtText(locale, ["リンクをコピー", "Copy link"])}</button>
         {open && <ImageShareButton key={courtImagePath(share, true)} imagePath={courtImagePath(share, true)} text={`${post}\n${publicUrl}`} />}
       </div>
