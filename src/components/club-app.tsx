@@ -15,6 +15,7 @@ import { courtLocation, type CourtJudge } from "@/lib/court-judge";
 import { siteOrigin } from "@/lib/court-share";
 import { BASE_PATH } from "@/lib/base-path";
 import type { Locale } from "@/lib/i18n";
+import { copyText } from "@/lib/copy-text";
 import { ClubArt, ClubCard, ClubHabits, ClubModes } from "./club-card";
 import { ImageShareButton } from "./court-result";
 import { useCourtJudge } from "./court-shell";
@@ -69,19 +70,13 @@ export function ClubShareDialog({ query, post, portrait, note, children }: {
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const [origin, setOrigin] = useState(siteOrigin);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<"done" | "failed" | false>(false);
   const [open, setOpen] = useState(false);
   const publicUrl = `${origin}${BASE_PATH}/share?${query}`;
   const xUrl = `https://twitter.com/intent/tweet?${new URLSearchParams({ text: post, url: publicUrl })}`;
 
   async function copy() {
-    try {
-      await navigator.clipboard.writeText(publicUrl);
-      setCopied(true);
-    } catch {
-      const input = dialog.current?.querySelector("input[readonly]");
-      if (input instanceof HTMLInputElement) { input.focus(); input.select(); }
-    }
+    setCopied(await copyText(publicUrl) ? "done" : "failed");
   }
 
   return <>
@@ -105,9 +100,7 @@ export function ClubShareDialog({ query, post, portrait, note, children }: {
         <button type="button" className="secondary" onClick={() => void copy()}>{clubText(locale, ["リンクをコピー", "Copy link"])}</button>
         {open && <ImageShareButton key={portrait} imagePath={portrait} filename="disc-or-die-club.png" text={`${post}\n${publicUrl}`} />}
       </div>
-      <label htmlFor="club-share-url">{clubText(locale, ["共有リンク", "Share link"])}</label>
-      <input id="club-share-url" value={publicUrl} readOnly onFocus={event => event.currentTarget.select()} />
-      <p role="status" className="fine-print">{copied && clubText(locale, ["リンクをコピーしました。", "Link copied."])}</p>
+      <p role="status" className="fine-print">{copied && clubText(locale, copied === "done" ? ["リンクをコピーしました。", "Link copied."] : ["コピーできませんでした。「Xで投稿」をお使いください。", "The link could not be copied. Use “Post on X” instead."])}</p>
     </dialog>
   </>;
 }

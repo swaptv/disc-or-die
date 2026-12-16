@@ -226,8 +226,6 @@ html[lang="en"] .court-stamp { font-size: clamp(15px, 3.5vw, 29px); overflow-wra
 .court-image-share button:disabled { opacity: .5; cursor: default; }
 .court-image-share .fine-print { grid-column: 1 / -1; margin: 0; }
 .court-image-share .fine-print:empty { display: none; }
-.court-dialog input[readonly] { width: 100%; padding: 8px 10px; border: 1px solid #64665b; }
-.court-dialog > label[for="court-share-url"] { margin: 12px 0 5px; font-size: 14px; }
 @media (max-width: 760px) {
   .court-covers { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .court-cover .court-art { width: min(60%, 255px); margin: -4px auto 0; }

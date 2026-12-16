@@ -8,6 +8,7 @@ import { courtImagePath, courtPost, courtShareFromMovie, courtShareParams, siteO
 import { BASE_PATH } from "@/lib/base-path";
 import type { ShopConfig } from "@/lib/affiliate";
 import type { MovieInfo } from "@/lib/types";
+import { copyText } from "@/lib/copy-text";
 import { useLanguage } from "./language-provider";
 import { CourtPaper, CourtSpeech } from "./court-paper";
 import { useCourtJudge } from "./court-shell";
@@ -88,7 +89,7 @@ function CourtShareDialog({ id, movie }: { id: VerdictId; movie: MovieInfo }) {
   const trigger = useRef<HTMLButtonElement>(null);
   const [named, setNamed] = useState(true);
   const [origin, setOrigin] = useState(siteOrigin);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<"done" | "failed" | false>(false);
   const [open, setOpen] = useState(false);
   const share = courtShareFromMovie(id, movie, named, locale, judge);
   const publicUrl = `${origin}${BASE_PATH}/share?${courtShareParams(share)}`;
@@ -96,13 +97,7 @@ function CourtShareDialog({ id, movie }: { id: VerdictId; movie: MovieInfo }) {
   const xUrl = `https://twitter.com/intent/tweet?${new URLSearchParams({ text: post, url: publicUrl })}`;
 
   async function copy() {
-    try {
-      await navigator.clipboard.writeText(publicUrl);
-      setCopied(true);
-    } catch {
-      const input = dialog.current?.querySelector("input[readonly]");
-      if (input instanceof HTMLInputElement) { input.focus(); input.select(); }
-    }
+    setCopied(await copyText(publicUrl) ? "done" : "failed");
   }
 
   return <>
@@ -130,9 +125,7 @@ function CourtShareDialog({ id, movie }: { id: VerdictId; movie: MovieInfo }) {
         <button type="button" className="secondary" onClick={() => void copy()}>{courtText(locale, ["リンクをコピー", "Copy link"])}</button>
         {open && <ImageShareButton key={courtImagePath(share, true)} imagePath={courtImagePath(share, true)} text={`${post}\n${publicUrl}`} />}
       </div>
-      <label htmlFor="court-share-url">{courtText(locale, ["共有リンク", "Share link"])}</label>
-      <input id="court-share-url" value={publicUrl} readOnly onFocus={event => event.currentTarget.select()} />
-      <p role="status" className="fine-print">{copied && courtText(locale, ["リンクをコピーしました。", "Link copied."])}</p>
+      <p role="status" className="fine-print">{copied && courtText(locale, copied === "done" ? ["リンクをコピーしました。", "Link copied."] : ["コピーできませんでした。「Xで投稿」をお使いください。", "The link could not be copied. Use “Post on X” instead."])}</p>
     </dialog>
   </>;
 }
