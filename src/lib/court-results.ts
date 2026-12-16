@@ -40,3 +40,14 @@ export function summarizeVerdicts(verdicts: CourtDocketEntry["verdicts"]) {
   }
   return { allowed, stamps: [...stamps.values()].sort((a, b) => b.count - a.count) };
 }
+
+/** A TMDB poster path such as "/abc123.jpg"; anything else is not put into an image URL. */
+export const isPosterPath = (value: unknown): value is string =>
+  typeof value === "string" && /^\/[a-zA-Z0-9_-]+\.(?:jpg|jpeg|png|webp)$/.test(value);
+
+/** The first posters of the docket, most-heard first, without repeats. */
+export function docketPosterPaths(docket: unknown, count: number): string[] {
+  const entries = docket && typeof docket === "object" && Array.isArray((docket as CourtDocket).entries) ? (docket as CourtDocket).entries : [];
+  const paths = entries.map(entry => entry?.posterPath).filter(isPosterPath);
+  return [...new Set(paths)].slice(0, count);
+}

@@ -273,8 +273,8 @@ html[lang="en"] .court-stamp { font-size: clamp(15px, 3.5vw, 29px); overflow-wra
 .film30-banner { margin-top: 24px; border-radius: 14px; background: #fff; color: #15171c; overflow: hidden; }
 .film30-banner a { color: inherit; }
 .film30-banner-main { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px 14px; padding: 16px; }
-.film30-sheet { display: grid; grid-template-columns: repeat(3, 18px); gap: 4px; padding: 7px; border-radius: 6px; background: #eef0f5; transform: rotate(-4deg); box-shadow: 0 2px 6px rgb(0 0 0 / .12); }
-.film30-sheet i { display: grid; place-items: center; height: 26px; border-radius: 2px; background: #c9cfdc; color: #fff; font: 800 9px/1 Arial, sans-serif; font-style: normal; }
+.film30-sheet { display: grid; grid-template-columns: repeat(3, 30px); gap: 4px; padding: 7px; border-radius: 6px; background: #eef0f5; transform: rotate(-4deg); box-shadow: 0 2px 6px rgb(0 0 0 / .14); }
+.film30-sheet > * { display: grid; place-items: center; width: 30px; height: 45px; border-radius: 2px; background: #c9cfdc; color: #fff; font: 800 11px/1 Arial, sans-serif; font-style: normal; object-fit: cover; }
 .film30-sheet i:nth-child(2), .film30-sheet i:nth-child(6) { background: #2b45b8; }
 .film30-banner-copy { display: grid; gap: 3px; min-width: 0; }
 .film30-banner-copy small { color: #2b45b8; font-size: 11px; font-weight: 800; letter-spacing: .04em; }
