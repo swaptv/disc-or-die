@@ -251,7 +251,8 @@ html[lang="en"] .court-stamp { font-size: clamp(15px, 3.5vw, 29px); overflow-wra
 .docket-film-link:focus-visible { outline: none; }
 .docket-film-link:focus-visible::after { outline: 2px solid var(--court-red); outline-offset: -2px; }
 .docket-entry:has(.docket-film-link:hover) { background: #1c1d18; }
-.docket-entry:has(.docket-film-link:hover) h2 { text-decoration: underline; text-underline-offset: .13em; }
+.docket-film-link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+.docket-entry:has(.docket-film-link:hover) .docket-film-link { text-decoration-thickness: 2px; }
 .docket-hear { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; margin-top: 12px; padding: 6px 16px; background: var(--court-red); color: var(--court-ink); font-size: 13px; font-weight: 850; line-height: 1.3; text-align: center; }
 .docket-hear:hover { background: #ff654c; }
 .docket-poster { display: block; width: var(--poster-width); height: auto; aspect-ratio: 2 / 3; object-fit: cover; background: #2b2920; }
