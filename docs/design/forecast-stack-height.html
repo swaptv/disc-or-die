@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>みんなの積盤予報 — 積み上げ高さの見本</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      --ink: #111211;
+      --paper: #dfe3e8;
+      --red: #ff492e;
+      margin: 0;
+      padding: 16px 12px;
+      background: var(--ink);
+      color: var(--ink);
+      font: 16px/1.5 Arial, "Yu Gothic", Meiryo, sans-serif;
+    }
+
+    main {
+      max-width: 480px;
+      margin: auto;
+      padding: clamp(16px, 5vw, 26px);
+      background: var(--paper) url(../../public/court/paper.png) repeat;
+      background-size: 384px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(24px, 7.2vw, 36px);
+      line-height: 1.25;
+      letter-spacing: -.055em;
+      font-weight: 900;
+    }
+
+    .count { margin: 0 0 20px; font-weight: 700; }
+    dl { margin: 0; border-top: 2px solid var(--ink); }
+
+    .total, .median {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      border-bottom: 1px solid #808480;
+    }
+
+    .total { padding: 14px 0; }
+    .median { padding: 12px 0; }
+    dt { font-size: clamp(14px, 4vw, 17px); font-weight: 800; }
+    dd { margin: 0; text-align: right; font-weight: 800; }
+
+    .stacked-height {
+      display: block;
+      margin-top: 3px;
+      font-size: 12px;
+      color: #4e514e;
+    }
+
+    .stacked-height strong { color: var(--ink); font-size: 16px; }
+
+    .pile {
+      --layer: 7px;
+      --layers: 3;
+      position: relative;
+      display: block;
+      width: 49px;
+      height: calc(var(--layers) * var(--layer));
+      margin: 14px 0 1px 1px;
+      border-inline: 1px solid var(--ink);
+      background: repeating-linear-gradient(to bottom,
+        #f2f3ef 0 5px, var(--ink) 5px var(--layer));
+    }
+
+    .pile[data-tall] { --layers: 8; }
+
+    .pile::before, .pile::after {
+      content: "";
+      position: absolute;
+    }
+
+    .pile::before {
+      inset: -10px -1px auto;
+      height: 11px;
+      border: 1px solid var(--ink);
+      background: #ff775f;
+      transform: skewX(-47deg);
+      transform-origin: bottom left;
+    }
+
+    .pile::after {
+      top: 0;
+      left: calc(100% + 1px);
+      width: 11px;
+      height: 100%;
+      border-right: 1px solid var(--ink);
+      background: repeating-linear-gradient(to bottom,
+        #bfc3c2 0 5px, var(--ink) 5px var(--layer));
+      transform: skewY(-42deg);
+      transform-origin: left top;
+    }
+
+    .note { margin: 12px 0 14px; font-size: 12px; color: #474b47; }
+    .medians { border-top: 1px solid #808480; }
+    .median:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>みんなの積盤予報</h1>
+    <p class="count">全3件の予報</p>
+
+    <dl aria-describedby="height-note">
+      <div class="total">
+        <dt>みんなの未鑑賞 合計 <span class="pile" aria-hidden="true"></span></dt>
+        <dd>820枚 <span class="stacked-height">積むと <strong>約11.5 m</strong></span></dd>
+      </div>
+      <div class="total">
+        <dt>10年後の未鑑賞 合計 <span class="pile" data-tall aria-hidden="true"></span></dt>
+        <dd>2,260枚 <span class="stacked-height">積むと <strong>約31.6 m</strong></span></dd>
+      </div>
+    </dl>
+    <p class="note" id="height-note">DVD・ブルーレイを1枚につき厚さ14 mmのケース1個と仮定し、平置きで積んだ場合の目安です。</p>
+
+    <dl class="medians">
+      <div class="median"><dt>いま未鑑賞（中央値）</dt><dd>300枚</dd></div>
+      <div class="median"><dt>毎月買う（中央値）</dt><dd>10枚</dd></div>
+      <div class="median"><dt>毎月初めて観る（中央値）</dt><dd>5枚</dd></div>
+    </dl>
+  </main>
+</body>
+</html>
