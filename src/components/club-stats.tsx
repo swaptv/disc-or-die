@@ -60,7 +60,6 @@ function ClubEditionStats({ edition, results, selectedIds, embedded }: {
     </ul>;
   }
 
-  const more = entries.slice(6);
   return <section id="club-stats-distribution" aria-labelledby={headingId}>
     <div className="club-stats-edition-header">
       <Heading id={headingId}>{clubText(locale, title)}</Heading>
@@ -80,11 +79,7 @@ function ClubEditionStats({ edition, results, selectedIds, embedded }: {
           </div>
         </article>)}
       </div>
-      {list(entries.slice(top.length, 6))}
-      <details className="club-stat-more" open={more.some(({ id }) => selectedIds.includes(id)) || undefined}>
-        <summary>{clubText(locale, ["残りの結果を見る", "See the remaining results"])}</summary>
-        {list(more)}
-      </details>
+      {list(entries.slice(top.length))}
       {edition === "maniac" && <p className="fine-print">{clubText(locale, [
         "同点の場合は両方の称号に1件ずつ加算するため、割合の合計が100%を超えることがあります。",
         "Ties count once for each title, so the percentages can add up to more than 100%.",
