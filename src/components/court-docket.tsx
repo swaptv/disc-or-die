@@ -25,17 +25,17 @@ function DocketEntry({ entry, rank, judge }: { entry: CourtDocketEntry; rank: nu
   return <li className="docket-entry">
     <span className="docket-rank">{locale === "ja" ? `${rank}位` : `#${rank}`}</span>
     <div className="docket-side">
-      <a className="docket-poster-link" href={film30MovieUrl(entry.tmdbId)} target="_blank" rel="noopener"
-        aria-label={courtText(locale, [`『${title}』を30 FILM CHALLENGEで見る（新しいタブ）`, `${title} on 30 FILM CHALLENGE (opens in a new tab)`])}>
-        <DocketPoster path={entry.posterPath} />
-      </a>
+      <DocketPoster path={entry.posterPath} />
       <Link className="docket-hear" href={`${courtLocation("/court", locale, judge)}&tmdb=${entry.tmdbId}`}
         aria-label={courtText(locale, [`『${title}』で出廷する`, `Take ${title} to court`])}>
         {courtText(locale, ["この作品で出廷", "Take it to court"])}<span aria-hidden="true">↗</span>
       </Link>
     </div>
     <div className="docket-body">
-      <h2>{title}</h2>
+      {/* The title link covers the whole entry (see .docket-film-link::after); the hearing button sits above it. */}
+      <h2><a className="docket-film-link" href={film30MovieUrl(entry.tmdbId)} target="_blank" rel="noopener"
+        aria-label={courtText(locale, [`『${title}』を30 FILM CHALLENGEで見る（新しいタブ）`, `${title} on 30 FILM CHALLENGE (opens in a new tab)`])}>
+        {title}</a></h2>
       <p className="docket-meta">
         {[entry.originalTitle !== title && entry.originalTitle, entry.releaseYear].filter(Boolean).join(" · ")}
       </p>

@@ -247,13 +247,16 @@ html[lang="en"] .court-stamp { font-size: clamp(15px, 3.5vw, 29px); overflow-wra
 .court-docket-lead { margin: 0 0 6px; line-height: 1.7; }
 .court-docket-summary { margin: 0 0 14px; color: #d1cec6; font-size: 14px; font-weight: 750; }
 .docket-list { padding: 0; margin: 0; list-style: none; border-top: 1px solid #5c5e56; }
-.docket-entry { --poster-width: clamp(84px, 24vw, 116px); display: grid; grid-template-columns: 2.2em var(--poster-width) minmax(0, 1fr); gap: 12px; align-items: start; padding: 14px 0; border-bottom: 1px solid #5c5e56; }
+.docket-entry { position: relative; --poster-width: clamp(84px, 24vw, 116px); display: grid; grid-template-columns: 2.2em var(--poster-width) minmax(0, 1fr); gap: 12px; align-items: start; padding: 14px 0; border-bottom: 1px solid #5c5e56; }
 .docket-rank { padding-top: 2px; color: var(--court-red); font-size: 13px; font-weight: 900; }
 .docket-side { display: grid; gap: 6px; align-self: start; }
-.docket-poster-link { display: block; }
-.docket-hear { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 36px; padding: 4px 6px; background: var(--court-red); color: var(--court-ink); font-size: 12px; font-weight: 850; line-height: 1.3; text-align: center; }
+.docket-film-link::after { content: ""; position: absolute; inset: 0; }
+.docket-film-link:focus-visible { outline: none; }
+.docket-film-link:focus-visible::after { outline: 2px solid var(--court-red); outline-offset: -2px; }
+.docket-entry:has(.docket-film-link:hover) { background: #1c1d18; }
+.docket-entry:has(.docket-film-link:hover) h2 { text-decoration: underline; text-underline-offset: .13em; }
+.docket-hear { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 36px; padding: 4px 6px; background: var(--court-red); color: var(--court-ink); font-size: 12px; font-weight: 850; line-height: 1.3; text-align: center; }
 .docket-hear:hover { background: #ff654c; }
-.docket-poster-link:hover .docket-poster { outline: 2px solid var(--court-red); outline-offset: 2px; }
 .docket-poster { display: block; width: var(--poster-width); height: auto; aspect-ratio: 2 / 3; object-fit: cover; background: #2b2920; }
 .docket-body { min-width: 0; }
 .docket-body h2 { margin: 0; font-size: 17px; line-height: 1.4; font-weight: 900; overflow-wrap: anywhere; }
