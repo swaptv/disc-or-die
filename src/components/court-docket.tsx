@@ -28,7 +28,7 @@ function DocketEntry({ entry, rank, judge }: { entry: CourtDocketEntry; rank: nu
       <DocketPoster path={entry.posterPath} />
       <Link className="docket-hear" href={`${courtLocation("/court", locale, judge)}&tmdb=${entry.tmdbId}`}
         aria-label={courtText(locale, [`『${title}』で出廷する`, `Take ${title} to court`])}>
-        {courtText(locale, ["この作品で出廷", "Take it to court"])}<span aria-hidden="true">↗</span>
+        {courtText(locale, ["出廷する", "Enter the court"])}<span aria-hidden="true">↗</span>
       </Link>
     </div>
     <div className="docket-body">
