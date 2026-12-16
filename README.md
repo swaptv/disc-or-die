@@ -52,7 +52,11 @@ Vercelプロジェクトに `discordie.swaptv.tokyo` を追加し、お名前.co
 
 このリポジトリをGitHubへpushし、Vercelの「Add New → Project」でimportします。Framework PresetはNext.js、Root Directoryはリポジトリ直下。TMDBを有効にする場合はSettings → Environment Variablesに`TMDB_READ_ACCESS_TOKEN`を登録し、対象環境を選択して再デプロイしてください。公開費用はVercelプランの利用条件・上限に依存します。
 
-## 映画コレクター重症度診断の集計（Supabase）
+## 映画コレクター重症度診断の結果
+
+簡易版とマニアック版は、完了済みの回答をタブ内の `sessionStorage` に保存します。同じタブで再読み込みすると、直近の結果と見直しに必要な回答を復元します。「もう一度診断する」を押すと、その版の保存結果を消去します。
+
+### 結果の集計（Supabase）
 
 簡易版（`/club`）の結果画面に、会員証12種の件数と割合を表示します。1回の診断につき1件を記録し、回答を見直すと同じ1件の結果を更新します。「もう一度診断する」から完了した診断は新しい1件です。共有ページの閲覧は集計に含みません。Supabaseに保存するのは診断ごとのランダムなID、会員証番号、更新順です。個別の回答や重症度の点数は送信しません。
 

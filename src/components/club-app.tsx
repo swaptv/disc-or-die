@@ -9,13 +9,15 @@ import {
   type ClubAnswer, type ClubAnswers, type ClubResult,
 } from "@/lib/club";
 import { clubImagePath, clubPost, clubShareParams, type ClubShare } from "@/lib/club-share";
+import { readQuickClubSession, saveClubSession } from "@/lib/club-session";
 import { courtLocation, type CourtJudge } from "@/lib/court-judge";
 import { siteOrigin } from "@/lib/court-share";
 import { BASE_PATH } from "@/lib/base-path";
 import type { Locale } from "@/lib/i18n";
 import { ClubArt, ClubCard, ClubHabits, ClubModes } from "./club-card";
 import { ImageShareButton } from "./court-result";
-import { CourtShell, useCourtJudge } from "./court-shell";
+import { useCourtJudge } from "./court-shell";
+import { ClubSessionShell } from "./club-session-shell";
 import { ClubStats, type ClubSubmission } from "./club-stats";
 import { useLanguage } from "./language-provider";
 
@@ -151,12 +153,17 @@ function ClubResultView({ result, submission, onReview, onRestart }: {
 }
 
 export function ClubApp({ judge, statsEnabled }: { judge: CourtJudge; statsEnabled: boolean }) {
+  return <ClubSessionShell judge={judge}><ClubFlow judge={judge} statsEnabled={statsEnabled} /></ClubSessionShell>;
+}
+
+function ClubFlow({ judge, statsEnabled }: { judge: CourtJudge; statsEnabled: boolean }) {
   const { locale } = useLanguage();
   const router = useRouter();
-  const [step, setStep] = useState(0);
-  const [answers, setAnswers] = useState<(ClubAnswer | undefined)[]>([]);
-  const [finished, setFinished] = useState(false);
-  const [submission, setSubmission] = useState<ClubSubmission | null>(null);
+  const [saved] = useState(readQuickClubSession);
+  const [step, setStep] = useState(saved ? total - 1 : 0);
+  const [answers, setAnswers] = useState<(ClubAnswer | undefined)[]>(saved?.answers ?? []);
+  const [finished, setFinished] = useState(saved !== null);
+  const [submission, setSubmission] = useState<ClubSubmission | null>(saved?.submission ?? null);
   const lastPointerAnswer = useRef(-Infinity);
   const content = useRef<HTMLDivElement>(null);
   const result = finished ? evaluateClub(answers) : null;
@@ -176,26 +183,23 @@ export function ClubApp({ judge, statsEnabled }: { judge: CourtJudge; statsEnabl
     next[step] = value;
     setAnswers(next);
     if (step === total - 1) {
+      const result = evaluateClub(next);
+      if (!result) return;
+      const attemptId = submission?.attemptId ?? window.crypto?.randomUUID?.();
+      const attempt = attemptId ? { attemptId, revision: (submission?.revision ?? 0) + 1 } : null;
+      saveClubSession("quick", { answers: next, attempt });
+      setSubmission(attempt && { ...attempt, resultId: result.id });
       setFinished(true);
       trackResult("club");
-      if (statsEnabled && typeof window.crypto?.randomUUID === "function") {
-        const result = evaluateClub(next);
-        if (result) {
-          const attemptId = submission?.attemptId ?? window.crypto.randomUUID();
-          setSubmission(previous => ({ attemptId, resultId: result.id, revision: (previous?.revision ?? 0) + 1 }));
-        }
-      }
     }
     else setStep(step + 1);
   }
 
-  return <CourtShell judge={judge}>
-    <div ref={content}>
-      {result ? <ClubResultView result={result} submission={submission}
-        onReview={() => { setStep(total - 1); setFinished(false); }}
-        onRestart={() => { setAnswers([]); setStep(0); setFinished(false); setSubmission(null); }} />
-        : <ClubQuestion key={step} step={step} answers={answers} onAnswer={answer}
-          onBack={() => { if (step) setStep(step - 1); else router.push(courtLocation("/", locale, judge)); }} />}
-    </div>
-  </CourtShell>;
+  return <div ref={content}>
+    {result ? <ClubResultView result={result} submission={statsEnabled ? submission : null}
+      onReview={() => { setStep(total - 1); setFinished(false); }}
+      onRestart={() => { saveClubSession("quick", null); setAnswers([]); setStep(0); setFinished(false); setSubmission(null); }} />
+      : <ClubQuestion key={step} step={step} answers={answers} onAnswer={answer}
+        onBack={() => { if (step) setStep(step - 1); else router.push(courtLocation("/", locale, judge)); }} />}
+  </div>;
 }

@@ -10,12 +10,14 @@ import {
   type ManiacId, type ManiacStep,
 } from "@/lib/club-maniac";
 import { maniacImagePath, maniacPost, maniacShareParams, type ManiacShare } from "@/lib/club-maniac-share";
+import { readManiacClubSession, saveClubSession } from "@/lib/club-session";
 import { courtLocation, type CourtJudge } from "@/lib/court-judge";
 import type { Locale } from "@/lib/i18n";
 import { ClubShareDialog } from "./club-app";
 import { ClubArt, ClubModes } from "./club-card";
 import { ManiacCard, ManiacHabits } from "./club-maniac-card";
-import { CourtShell, useCourtJudge } from "./court-shell";
+import { useCourtJudge } from "./court-shell";
+import { ClubSessionShell } from "./club-session-shell";
 import { useLanguage } from "./language-provider";
 
 const total = maniacQuestionCount;
@@ -122,16 +124,21 @@ function ResultView({ ids, score, points, onReview, onRestart }: {
   </section>;
 }
 
+export function ClubManiacApp({ judge }: { judge: CourtJudge }) {
+  return <ClubSessionShell judge={judge}><ClubManiacFlow judge={judge} /></ClubSessionShell>;
+}
+
 /**
  * `step` counts base questions from 0 to 11, then tie-break questions from 12. The tie-break questions and the result
  * are replayed from the answers on every render, so changing an earlier answer never leaves a stale question behind.
  */
-export function ClubManiacApp({ judge }: { judge: CourtJudge }) {
+function ClubManiacFlow({ judge }: { judge: CourtJudge }) {
   const { locale } = useLanguage();
   const router = useRouter();
-  const [step, setStep] = useState(0);
-  const [answers, setAnswers] = useState<(ClubAnswer | undefined)[]>([]);
-  const [ties, setTies] = useState<number[]>([]);
+  const [saved] = useState(readManiacClubSession);
+  const [step, setStep] = useState(saved?.step ?? 0);
+  const [answers, setAnswers] = useState<(ClubAnswer | undefined)[]>(saved?.answers ?? []);
+  const [ties, setTies] = useState<number[]>(saved?.ties ?? []);
   const lastPointerAnswer = useRef(-Infinity);
   const content = useRef<HTMLDivElement>(null);
   const progress = step >= total ? maniacProgress(answers, ties) : null;
@@ -156,7 +163,10 @@ export function ClubManiacApp({ judge }: { judge: CourtJudge }) {
     const nextStep = step + 1;
     if (nextStep >= total) {
       const next = maniacProgress(nextAnswers, nextTies);
-      if (next?.done && nextStep - total >= next.steps.length) trackResult("club-maniac");
+      if (next?.done && nextStep - total >= next.steps.length) {
+        saveClubSession("maniac", { answers: nextAnswers, ties: nextTies.slice(0, next.steps.length) });
+        trackResult("club-maniac");
+      }
     }
     setStep(nextStep);
   }
@@ -185,13 +195,11 @@ export function ClubManiacApp({ judge }: { judge: CourtJudge }) {
     else setStep(step - 1);
   }
 
-  return <CourtShell judge={judge}>
-    <div ref={content}>
-      {result ? <ResultView ids={result} score={maniacSeverity(answers) ?? 0} points={scoreManiac(answers)!.scores}
-        onReview={() => setStep(total + (progress?.steps.length ?? 0) - 1)}
-        onRestart={() => { setAnswers([]); setTies([]); setStep(0); }} />
-        : tieStep ? <TieQuestion key={step} index={tieIndex} step={tieStep} selected={ties[tieIndex]} onAnswer={answerTie} onBack={back} />
-          : <BaseQuestion key={step} step={Math.min(step, total - 1)} answers={answers} onAnswer={answerBase} onBack={back} />}
-    </div>
-  </CourtShell>;
+  return <div ref={content}>
+    {result ? <ResultView ids={result} score={maniacSeverity(answers) ?? 0} points={scoreManiac(answers)!.scores}
+      onReview={() => setStep(total + (progress?.steps.length ?? 0) - 1)}
+      onRestart={() => { saveClubSession("maniac", null); setAnswers([]); setTies([]); setStep(0); }} />
+      : tieStep ? <TieQuestion key={step} index={tieIndex} step={tieStep} selected={ties[tieIndex]} onAnswer={answerTie} onBack={back} />
+        : <BaseQuestion key={step} step={Math.min(step, total - 1)} answers={answers} onAnswer={answerBase} onBack={back} />}
+  </div>;
 }
