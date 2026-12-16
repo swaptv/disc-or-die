@@ -132,18 +132,18 @@ function ClubResultView({ result, statsEnabled, submission, onReview, onRestart 
       ])}</p>
     </ClubHabits>
     {statsEnabled && <ClubStats selection={{ mode: "quick", resultIds: [result.id], submission }} />}
-    <Link className="club-next" href={courtLocation("/court", locale, judge)}>
-      <ClubArt pose="pile" />
-      <span>
-        <strong>{clubText(locale, ["この棚に、もう一本？", "One more for the shelf?"])}</strong>
-        <small>{clubText(locale, ["円盤購入裁判で審理する", "Take it to the Disc Court"])} ↗</small>
-      </span>
-    </Link>
     <Link className="club-next" href={courtLocation("/club/maniac", locale, judge)}>
       <ClubArt pose="inspect" />
       <span>
         <strong>{clubText(locale, ["もっと細かく診断する？", "Want a closer look?"])}</strong>
         <small>{clubText(locale, ["マニアック版（全12問）に進む", "Try the Maniac Edition (12 questions)"])} ↗</small>
+      </span>
+    </Link>
+    <Link className="club-next" href={courtLocation("/court", locale, judge)}>
+      <ClubArt pose="pile" />
+      <span>
+        <strong>{clubText(locale, ["この棚に、もう一本？", "One more for the shelf?"])}</strong>
+        <small>{clubText(locale, ["円盤購入裁判で審理する", "Take it to the Disc Court"])} ↗</small>
       </span>
     </Link>
     <div className="court-result-actions">
