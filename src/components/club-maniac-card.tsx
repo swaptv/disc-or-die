@@ -1,16 +1,52 @@
 "use client";
 
 import Image from "next/image";
+import type { CSSProperties } from "react";
 import { BASE_PATH } from "@/lib/base-path";
 import { clubText } from "@/lib/club";
 import { maniacArtFile, maniacMembers, maniacRanking, type ManiacId, type ManiacScores } from "@/lib/club-maniac";
 import type { Locale } from "@/lib/i18n";
 import { useCourtJudge } from "./court-shell";
 
-export function ManiacArt({ id, priority = false }: { id: ManiacId; priority?: boolean }) {
+/** Drawn area of each 512px illustration (x, y, width, height), padded slightly, for views that crop the empty margin. */
+const maniacArtBounds: Record<string, readonly [number, number, number, number]> = {
+  "01-archive-cat": [69, 82, 410, 370],
+  "01-archive-dog": [32, 81, 419, 393],
+  "02-rebuyer-cat": [8, 77, 495, 378],
+  "02-rebuyer-dog": [24, 101, 480, 347],
+  "03-specs-cat": [25, 34, 463, 454],
+  "03-specs-dog": [37, 72, 437, 385],
+  "04-rescue-cat": [53, 42, 398, 452],
+  "04-rescue-dog": [58, 72, 397, 410],
+  "05-stack-cat": [62, 31, 385, 473],
+  "05-stack-dog": [11, 62, 478, 425],
+  "06-extras-cat": [9, 85, 495, 373],
+  "06-extras-dog": [10, 58, 494, 414],
+  "07-sale-cat": [75, 12, 359, 490],
+  "07-sale-dog": [51, 27, 378, 463],
+  "08-imports-cat": [10, 51, 482, 454],
+  "08-imports-dog": [13, 66, 487, 420],
+  "09-steelbook-cat": [10, 73, 502, 368],
+  "09-steelbook-dog": [8, 92, 496, 372],
+  "10-inserts-cat": [47, 32, 419, 462],
+  "10-inserts-dog": [50, 36, 411, 471],
+  "11-selective-cat": [50, 73, 425, 389],
+  "11-selective-dog": [38, 116, 429, 321],
+  "12-shelf-cat": [33, 30, 445, 473],
+  "12-shelf-dog": [20, 30, 468, 478]
+};
+
+export function ManiacArt({ id, priority = false, cropped = false }: { id: ManiacId; priority?: boolean; cropped?: boolean }) {
   const judge = useCourtJudge();
-  return <Image className="court-art" src={`${BASE_PATH}/${maniacArtFile(id, judge)}`} width={512} height={512}
+  const image = <Image className="court-art" src={`${BASE_PATH}/${maniacArtFile(id, judge)}`} width={512} height={512}
     alt="" loading={priority ? "eager" : "lazy"} unoptimized />;
+  const bounds = cropped ? maniacArtBounds[`${maniacMembers[id].art}-${judge}`] : undefined;
+  if (!bounds) return image;
+  const [x, y, width, height] = bounds;
+  return <span className="maniac-art-crop" style={{
+    "--crop-ratio": width / height, "--crop-x": `${-x / width * 100}%`, "--crop-y": `${-y / height * 100}%`,
+    "--crop-scale": `${512 / width * 100}%`,
+  } as CSSProperties}>{image}</span>;
 }
 
 /** “Closest titles”: the result and the next-highest titles by points, out of 8. */

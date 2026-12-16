@@ -126,6 +126,23 @@ html[lang="ja"] .club-title, html[lang="ja"] .club-card .court-remark { word-bre
 }
 .club-stat-card[data-leader="true"] .club-stat-figure { --art-size: clamp(100px, 26vw, 174px); grid-area: 1 / 2; }
 .club-stat-figure .court-art { width: var(--art-size); height: var(--art-size); }
+.club-stat-figure .maniac-art-crop {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  width: min(100%, var(--art-size) * var(--crop-ratio));
+  aspect-ratio: var(--crop-ratio);
+}
+/* The leader's figure column sizes to its content, so it needs a width that does not depend on the column. */
+.club-stat-card[data-leader="true"] .maniac-art-crop { width: min(var(--art-size) * var(--crop-ratio), var(--art-size) * 1.25); }
+.club-stat-figure .maniac-art-crop .court-art {
+  position: absolute;
+  left: var(--crop-x);
+  top: var(--crop-y);
+  width: var(--crop-scale);
+  height: auto;
+  max-width: none;
+}
 .club-stat-copy { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 5px; padding: 8px clamp(8px, 2vw, 14px) 10px; }
 .club-stat-card[data-leader="true"] .club-stat-copy { align-self: center; }
 .club-stat-copy :is(h3, h4) { margin: 0; font-size: clamp(14px, 2.8vw, 18px); line-height: 1.4; font-weight: 900; overflow-wrap: anywhere; }

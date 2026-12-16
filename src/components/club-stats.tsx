@@ -69,7 +69,7 @@ function ClubEditionStats({ edition, results, selectedIds, embedded }: {
       <div className="club-stat-podium">
         {top.map(({ id, rank, count }, index) => <article key={id} className="club-stat-card" data-leader={index === 0}>
           <div className="club-stat-figure">
-            {edition === "quick" ? <ClubArt pose={clubMembers[id].pose} /> : <ManiacArt id={id} />}
+            {edition === "quick" ? <ClubArt pose={clubMembers[id].pose} /> : <ManiacArt id={id} cropped />}
           </div>
           <div className="club-stat-copy">
             {rank !== null && <span className="club-stat-rank">{rankLabel(rank)} {ownBadge(id)}</span>}
