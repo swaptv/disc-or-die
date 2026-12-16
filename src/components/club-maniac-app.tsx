@@ -63,7 +63,7 @@ function BaseQuestion({ step, answers, onAnswer, onBack }: {
     </div>
     <Speech text={text} pose={pose} locale={locale} />
     <h1 className="court-question-title" data-club-focus tabIndex={-1}>{clubText(locale, maniacQuestions[step].title)}</h1>
-    <Choices options={clubChoices.map(choice => ({ value: choice.value, label: clubText(locale, choice.label) }))}
+    <Choices key={step} options={clubChoices.map(choice => ({ value: choice.value, label: clubText(locale, choice.label) }))}
       selected={answers[step]} onAnswer={onAnswer} />
     <button type="button" className="back" onClick={onBack}>← {step === 0
       ? clubText(locale, ["表紙に戻る", "Back to the covers"])
@@ -89,7 +89,7 @@ function TieQuestion({ index, step, selected, onAnswer, onBack }: {
       ? [`${step.candidates.length}種の称号が並びました。もう少しだけ聞かせてください。`, `${step.candidates.length} titles are level. Just a little more, please.`]
       : ["まだ互角です。次の場面ではどうでしょう。", "Still level. How about this one?"]} pose="inspect" locale={locale} />
     <h1 className="court-question-title" data-club-focus tabIndex={-1}>{clubText(locale, step.question.title)}</h1>
-    <Choices options={options.map(option => ({ value: option.index, label: clubText(locale, option.text) }))}
+    <Choices key={index} options={options.map(option => ({ value: option.index, label: clubText(locale, option.text) }))}
       selected={selected} onAnswer={onAnswer} />
     <button type="button" className="back" onClick={onBack}>← {clubText(locale, ["前の質問に戻る", "Previous question"])}</button>
   </section>;

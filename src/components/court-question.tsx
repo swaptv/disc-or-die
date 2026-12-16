@@ -46,7 +46,7 @@ export function CourtQuestionView({
     <div className="answers court-answers">
       {question.options.map((option, index) => {
         const choice = courtChoices[index];
-        return <button type="button" key={choice} className="answer" aria-pressed={answers[question.id] === choice}
+        return <button type="button" key={`${question.id}-${choice}`} className="answer" aria-pressed={answers[question.id] === choice}
           onClick={event => onAnswer(choice, event.detail > 0)}>
           <span className="answer-letter" aria-hidden="true">{choice}</span><span>{courtText(locale, option)}</span>
         </button>;

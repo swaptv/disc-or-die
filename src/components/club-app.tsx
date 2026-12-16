@@ -51,7 +51,7 @@ function ClubQuestion({ step, answers, onAnswer, onBack }: {
     <ClubSpeech step={step} answers={answers} locale={locale} />
     <h1 className="court-question-title" data-club-focus tabIndex={-1}>{clubText(locale, question.title)}</h1>
     <div className="answers court-answers">
-      {clubChoices.map(({ value, label: option }, index) => <button type="button" key={value} className="answer" aria-pressed={answers[step] === value}
+      {clubChoices.map(({ value, label: option }, index) => <button type="button" key={`${step}-${value}`} className="answer" aria-pressed={answers[step] === value}
         onClick={event => onAnswer(value, event.detail > 0)}>
         <span className="answer-letter" aria-hidden="true">{"ABC"[index]}</span><span>{clubText(locale, option)}</span>
       </button>)}
