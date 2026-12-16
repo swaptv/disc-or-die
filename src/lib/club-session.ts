@@ -39,14 +39,26 @@ export function readManiacClubSession() {
   if (!progress?.done || progress.steps.length !== ties.length) return null;
   const attempt = readClubAttempt(data.attempt);
   const submission: ManiacSubmission | null = attempt && { ...attempt, mode: "maniac", resultIds: progress.ids };
-  return { answers, ties, step: maniacQuestionCount + progress.steps.length, submission };
+  return { answers, ties, step: maniacQuestionCount + progress.steps.length, resultIds: progress.ids, submission };
+}
+
+export function resumeManiacSubmission(): ManiacSubmission | null {
+  const saved = readManiacClubSession();
+  if (!saved) return null;
+  if (saved.submission) return saved.submission;
+
+  const attempt = nextClubAttempt(null);
+  if (!attempt || !saveClubSession("maniac", { answers: saved.answers, ties: saved.ties, attempt })) return null;
+  return { ...attempt, mode: "maniac", resultIds: saved.resultIds };
 }
 
 export function saveClubSession(mode: ClubMode, data: object | null) {
   try {
     if (data) window.sessionStorage.setItem(key(mode), JSON.stringify(data));
     else window.sessionStorage.removeItem(key(mode));
+    return true;
   } catch {
     // The current result still works when browser storage is unavailable.
+    return false;
   }
 }

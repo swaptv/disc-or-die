@@ -13,11 +13,15 @@ const editions = {
   maniac: { title: ["マニアック版", "Maniac Edition"], ids: maniacIds, members: maniacMembers },
 } as const;
 
-type Selection = { mode: ClubMode; resultIds: readonly string[]; submission: ClubSubmission | null };
+type Selection = {
+  mode: ClubMode; resultIds: readonly string[]; submission: ClubSubmission | null;
+  resumeSubmission?: () => ClubSubmission | null;
+};
 
 export function ClubStats({ selection }: { selection?: Selection }) {
   const { locale } = useLanguage();
   const submission = selection?.submission;
+  const resumeSubmission = selection?.resumeSubmission;
   const [results, setResults] = useState<ClubResults | null>(null);
   const [failed, setFailed] = useState(false);
   const [retry, setRetry] = useState(0);
@@ -26,10 +30,12 @@ export function ClubStats({ selection }: { selection?: Selection }) {
     let active = true;
     async function save() {
       try {
-        const response = await fetch(`${BASE_PATH}/api/club/results`, submission ? {
+        const current = submission ?? resumeSubmission?.();
+        if (resumeSubmission && !current) throw new Error("Unable to resume result");
+        const response = await fetch(`${BASE_PATH}/api/club/results`, current ? {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(submission),
+          body: JSON.stringify(current),
           keepalive: true,
         } : { cache: "no-store" });
         if (!response.ok) throw new Error("Unable to load results");
@@ -42,7 +48,7 @@ export function ClubStats({ selection }: { selection?: Selection }) {
     }
     void save();
     return () => { active = false; };
-  }, [submission, retry]);
+  }, [submission, resumeSubmission, retry]);
 
   const number = new Intl.NumberFormat(locale);
   const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 });
@@ -81,7 +87,9 @@ export function ClubStats({ selection }: { selection?: Selection }) {
       })}
     </div> : <>
       <p role="status">{failed
-        ? clubText(locale, ["集計を取得できませんでした。", "The results are temporarily unavailable."])
+        ? submission || resumeSubmission
+          ? clubText(locale, ["診断結果が集計に反映されたか確認できませんでした。", "We couldn’t confirm that your result was counted."])
+          : clubText(locale, ["集計を取得できませんでした。", "The results are temporarily unavailable."])
         : clubText(locale, ["集計を読み込み中…", "Loading results…"])}</p>
       {failed && <button type="button" className="back" onClick={() => {
         setFailed(false);

@@ -3,11 +3,14 @@ import { test } from "node:test";
 import { clubQuestions } from "../src/lib/club.ts";
 import { maniacQuestionCount } from "../src/lib/club-maniac.ts";
 import { readClubSubmission } from "../src/lib/club-results.ts";
-import { readManiacClubSession, readQuickClubSession, saveClubSession } from "../src/lib/club-session.ts";
+import { readManiacClubSession, readQuickClubSession, resumeManiacSubmission, saveClubSession } from "../src/lib/club-session.ts";
 
 test("restores both completed results independently and clears only the restarted edition", t => {
   const values = new Map<string, string>();
+  const newAttemptId = "a7118e2e-645f-4b5d-82fb-11422bd47379";
+  const randomUUID = t.mock.fn(() => newAttemptId);
   Object.defineProperty(globalThis, "window", { configurable: true, value: {
+    crypto: { randomUUID },
     sessionStorage: {
       getItem: (key: string) => values.get(key) ?? null,
       setItem: (key: string, value: string) => values.set(key, value),
@@ -24,9 +27,14 @@ test("restores both completed results independently and clears only the restarte
   saveClubSession("maniac", { answers: maniacAnswers, ties });
 
   assert.deepEqual(readQuickClubSession(), { answers: quickAnswers, submission: { ...attempt, mode: "quick", resultId: "11" } });
-  assert.deepEqual(readManiacClubSession(), { answers: maniacAnswers, ties, step: maniacQuestionCount + ties.length, submission: null });
+  assert.deepEqual(readManiacClubSession(), { answers: maniacAnswers, ties, step: maniacQuestionCount + ties.length, resultIds: ["08"], submission: null });
+  const resumed = { attemptId: newAttemptId, revision: 1, mode: "maniac", resultIds: ["08"] };
+  assert.deepEqual(resumeManiacSubmission(), resumed);
+  assert.deepEqual(resumeManiacSubmission(), resumed);
+  assert.equal(randomUUID.mock.callCount(), 1);
   saveClubSession("maniac", { answers: maniacAnswers, ties, attempt });
-  assert.deepEqual(readManiacClubSession()?.submission, { ...attempt, mode: "maniac", resultIds: ["08"] });
+  assert.deepEqual(resumeManiacSubmission(), { ...attempt, mode: "maniac", resultIds: ["08"] });
+  assert.equal(randomUUID.mock.callCount(), 1);
 
   saveClubSession("quick", null);
   assert.equal(readQuickClubSession(), null);
@@ -34,6 +42,7 @@ test("restores both completed results independently and clears only the restarte
 
   saveClubSession("maniac", { answers: maniacAnswers, ties: [0] });
   assert.equal(readManiacClubSession(), null);
+  assert.equal(resumeManiacSubmission(), null);
 });
 
 test("accepts old quick results and only attainable maniac title combinations", () => {

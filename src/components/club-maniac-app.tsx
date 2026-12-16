@@ -11,7 +11,7 @@ import {
 } from "@/lib/club-maniac";
 import { maniacImagePath, maniacPost, maniacShareParams, type ManiacShare } from "@/lib/club-maniac-share";
 import type { ManiacSubmission } from "@/lib/club-results";
-import { nextClubAttempt, readManiacClubSession, saveClubSession } from "@/lib/club-session";
+import { nextClubAttempt, readManiacClubSession, resumeManiacSubmission, saveClubSession } from "@/lib/club-session";
 import { courtLocation, type CourtJudge } from "@/lib/court-judge";
 import type { Locale } from "@/lib/i18n";
 import { ClubShareDialog } from "./club-app";
@@ -113,7 +113,7 @@ function ResultView({ ids, score, points, statsEnabled, submission, onReview, on
       "重症度は基本12問の合計（24点満点）を％にした、映画収集あるあるへの共感度です。称号もその回答から選んでいます。医学的な評価でも、映画愛の優劣でもありません。",
       "Severity is your total on the twelve main questions (out of 24) as a percentage: how much you relate to collector habits. Your title comes from the same answers. It is not a medical assessment or a ranking of how much you love film.",
     ])}</p>
-    {statsEnabled && <ClubStats selection={{ mode: "maniac", resultIds: ids, submission }} />}
+    {statsEnabled && <ClubStats selection={{ mode: "maniac", resultIds: ids, submission, resumeSubmission: resumeManiacSubmission }} />}
     <Link className="club-next" href={courtLocation("/court", locale, judge)}>
       <ClubArt pose="pile" />
       <span>
@@ -169,7 +169,7 @@ function ClubManiacFlow({ judge, statsEnabled }: { judge: CourtJudge; statsEnabl
     if (nextStep >= total) {
       const next = maniacProgress(nextAnswers, nextTies);
       if (next?.done && nextStep - total >= next.steps.length) {
-        const attempt = nextClubAttempt(submission);
+        const attempt = nextClubAttempt(submission ?? readManiacClubSession()?.submission ?? null);
         saveClubSession("maniac", { answers: nextAnswers, ties: nextTies.slice(0, next.steps.length), attempt });
         setSubmission(attempt && { ...attempt, mode: "maniac", resultIds: next.ids });
         trackResult("club-maniac");
