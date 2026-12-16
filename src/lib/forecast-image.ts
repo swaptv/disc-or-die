@@ -6,7 +6,6 @@ import {
   type ForecastPose, type ForecastPublic,
 } from "./forecast";
 
-export const forecastPenFamily = "Forecast Pen";
 const INK = "#111211";
 const PAPER = "#dfe3e8";
 const RED = "#ff492e";
@@ -62,12 +61,11 @@ export async function drawForecastCard(share: ForecastPublic, judge: CourtJudge)
   const { locale } = share;
   const copy = forecastCopies[share.copy];
   const quote = forecastLine(locale, share.copy);
-  const penFont = (size: number) => locale === "ja" ? `${size}px "${forecastPenFamily}", ${GOTHIC}` : `bold ${size}px Arial, sans-serif`;
+  const lineFont = (size: number) => locale === "ja" ? `bold ${size}px ${GOTHIC}` : `bold ${size}px Arial, sans-serif`;
 
   const [art, paper] = await Promise.all([
     loadImage(forecastArtPath(judge, copy.pose)),
     loadImage(`${BASE_PATH}/court/paper.png`),
-    locale === "ja" ? document.fonts.load(penFont(56), quote.join("")).catch(() => []) : Promise.resolve([]),
   ]);
 
   const canvas = document.createElement("canvas");
@@ -181,21 +179,18 @@ export async function drawForecastCard(share: ForecastPublic, judge: CourtJudge)
   // Judge and line, centered in the remaining space
   const artSize = Math.min(share.count === null ? 560 : 512, bottom - y - 18);
   const textWidth = inner - artSize - 18;
-  const penSize = fitFont(ctx, [...quote], penFont, 52, textWidth, 30);
+  const lineSize = fitFont(ctx, [...quote], lineFont, 52, textWidth, 30);
   const artTop = Math.round(y + Math.max(18, (bottom - y - artSize) / 2));
   ctx.save();
   ctx.globalCompositeOperation = "multiply";
   ctx.drawImage(art, pad - 6, artTop, artSize, artSize);
   ctx.restore();
-  ctx.font = penFont(penSize);
+  ctx.font = lineFont(lineSize);
   ctx.fillStyle = INK;
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 1.2;
   const quoteX = pad + artSize + 18;
-  const lineHeight = Math.round(penSize * 1.4);
-  let quoteY = artTop + artSize / 2 - (lineHeight * quote.length) / 2 + penSize;
+  const lineHeight = Math.round(lineSize * 1.4);
+  let quoteY = artTop + artSize / 2 - (lineHeight * quote.length) / 2 + lineSize;
   for (const line of quote) {
-    if (locale === "ja") ctx.strokeText(line, quoteX, quoteY);
     ctx.fillText(line, quoteX, quoteY);
     quoteY += lineHeight;
   }

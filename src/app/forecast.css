@@ -1,10 +1,4 @@
-/* 積盤予報 / Disc Forecast. pen.woff2 is Zen Kurenaido subset to the Japanese lines in src/lib/forecast.ts;
-   re-run pyftsubset with those characters when a line changes. */
-@font-face {
-  font-family: "Forecast Pen";
-  src: url("../../public/forecast/pen.woff2") format("woff2");
-  font-display: swap;
-}
+/* 積盤予報 / Disc Forecast. */
 
 .forecast-cover .court-art { width: min(64%, 290px); }
 
