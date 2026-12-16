@@ -60,7 +60,7 @@
 .forecast-voice p {
   flex: 1 1 8.5em;
   max-width: max-content;
-  font: 400 clamp(17px, 4.9vw, 23px)/1.4 "Forecast Pen", sans-serif;
+  font: 750 clamp(17px, 4.7vw, 22px)/1.45 Arial, "Noto Sans JP", sans-serif;
 }
 .forecast-voice p:lang(en) { font: 700 clamp(16px, 4.2vw, 20px)/1.35 Arial, sans-serif; }
 .forecast-voice p span { display: block; }
