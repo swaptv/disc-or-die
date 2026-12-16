@@ -64,13 +64,21 @@ Vercelプロジェクトに `discordie.swaptv.tokyo` を追加し、お名前.co
 
 有効にするには [`supabase/migrations/`](supabase/migrations/) の集計用マイグレーションを順に適用し、同じプロジェクトのURLを `SUPABASE_URL`、Secret key（`sb_secret_…`）を `SUPABASE_SECRET_KEY` に設定します。本番はVercelのProduction環境に設定して再デプロイします。ローカル検証では別のSupabaseプロジェクトを用意し、その値を `.env.local` に設定します。環境変数が未設定でも診断は利用できます。集計の記録と表示は設定後に始まります。
 
+## 円盤購入裁判の記録（みんなの判決）
+
+公開ページ（`/court/results`）は、円盤購入裁判で審理した作品を審理の多い順に最大50作品並べ、作品ごとの審理件数、判決の内訳、購入許可（無罪・特赦・確保許可）の割合を表示します。トップの「円盤購入裁判」カードと判決画面から開けます。
+
+記録するのは、作品をTMDBの検索候補から選んだ審理だけです。手入力の作品は記録しません。ブラウザから送るのは審理ごとのランダムなID、TMDBの作品ID、判決、更新順だけで、回答・価格・入力した文字は送りません。公開する作品名・原題・公開年・ポスターは、サーバーがTMDBから取得した値です。控訴や回答の見直しで判決が変わると同じ1件を更新し、「別の一本」から始めた審理は新しい1件です。共有ページの閲覧は記録に含みません。
+
+有効にする手順と環境変数は、重症度診断の集計と同じです（`TMDB_READ_ACCESS_TOKEN` も必要です）。
+
 ## 利用状況の解析（PostHog）
 
 Vercel Productionの環境変数 `POSTHOG_TOKEN` にPostHogの公開Project token（`phc_…`）、任意で `POSTHOG_HOST`（既定 `https://us.i.posthog.com`、または `https://eu.i.posthog.com`）を設定すると、ルートレイアウト（`src/app/layout.tsx`）が `public/pageview.js` を読み込み、ページ表示（`$pageview`）だけを送ります。2026-12-14からはトップページ（`/`）の表示だけで、`/share` など他のページの表示は送りません（質問画面の遷移は記録しません）。全イベントに `site: "disc-or-die"` を付けます。サーバーがリクエストごとに読むので `NEXT_PUBLIC_` は付けません。Preview・ローカル・未設定・不正値では送りません。送るのはパス（クエリ・ハッシュなし）、端末・ブラウザの種類、流入元の分類、localStorageのランダムな識別子だけで、Cookie・画面録画・入力内容は使いません。Do Not Track・Global Privacy Controlが有効なブラウザでは送りません。
 
 2026-12-15から、次の2つも送ります（条件と送る項目は上と同じ）。
 
-- `link clicked`：トップの表紙（`.court-cover`）か、重症度診断の表紙の「簡易版」「マニアック版」「みんなの診断結果」ボタン（`.court-cover-cta`）を押したとき。`from_path`（`/`）と `to_path`（`/court`・`/club`・`/club/maniac`・`/club/results`・`/forecast`）だけで、言語や案内役のクエリは含みません。
+- `link clicked`：トップの表紙（`.court-cover`）か、円盤購入裁判の表紙の「出廷する」「みんなの判決を見る」、重症度診断の表紙の「簡易版」「マニアック版」「みんなの診断結果」ボタン（`.court-cover-cta`）を押したとき。`from_path`（`/`）と `to_path`（`/court`・`/court/results`・`/club`・`/club/maniac`・`/club/results`・`/forecast`）だけで、言語や案内役のクエリは含みません。
 - `result reached`：円盤購入裁判・映画コレクター重症度診断・積盤予報の結果画面に着いたとき。`game`（`court`・`club`・`club-maniac`・`forecast`）だけで、回答・判決・称号・作品名・入力した数字は送りません。回答を見直して結果に戻ると、もう一度送ります。積盤予報は「10年後の棚を見る」を押すたびに送り、分岐の切り替えや共有画面からの戻りでは送りません。- `handoff arrived`：30 FILM CHALLENGEのバナーから `/?tmdb=…&from=30film` で開き、作品を取得できたとき。`from`（`30film`）と `tmdb`（TMDBの作品ID）だけで、作品名は送りません（作品名はPostHog側でIDから照合します）。`from=30film` がない場合や作品を取得できなかった場合は送りません。バナーのクリックそのものではなく着地なので、読み込み前に閉じた場合は数えません。
 
 アプリ側は `src/lib/analytics.ts` の `trackResult()`・`trackHandoff()` で `window.swaptvEvents` にイベントを積み、`public/pageview.js` が読み込み後に名前と値の形式（英小文字の名前、短い英数字の値のみ）を確かめてから送ります。スクリプトより先に積んだイベントも、ページ表示の後に送ります。

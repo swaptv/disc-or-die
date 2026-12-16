@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { courtLocation } from "@/lib/court-judge";
 import { courtText, courtVerdicts, type Appeal, type VerdictId } from "@/lib/court";
 import { courtImagePath, courtPost, courtShareFromMovie, courtShareParams, siteOrigin } from "@/lib/court-share";
 import { BASE_PATH } from "@/lib/base-path";
@@ -136,12 +138,13 @@ function CourtShareDialog({ id, movie }: { id: VerdictId; movie: MovieInfo }) {
 }
 
 export function CourtResult({
-  original, id, appeal, movie, shops, after, onAppeal, onAfter, onReview, onRestart,
+  original, id, appeal, recorded = false, movie, shops, after, onAppeal, onAfter, onReview, onRestart,
 }: {
-  original: VerdictId; id: VerdictId; appeal?: Appeal; movie: MovieInfo; shops: ShopConfig; after: AfterVerdict;
+  original: VerdictId; id: VerdictId; appeal?: Appeal; recorded?: boolean; movie: MovieInfo; shops: ShopConfig; after: AfterVerdict;
   onAppeal: (appeal: Appeal) => void; onAfter: (mode: AfterVerdict) => void; onReview: () => void; onRestart: () => void;
 }) {
   const { locale } = useLanguage();
+  const judge = useCourtJudge();
   const appealDialog = useRef<HTMLDialogElement>(null);
   const appealButton = useRef<HTMLButtonElement>(null);
   const allowed = courtVerdicts[id].allowed;
@@ -179,6 +182,13 @@ export function CourtResult({
       <button type="button" className="back" onClick={onReview}>{courtText(locale, ["← 回答を見直す", "← Review answers"])}</button>
       <button type="button" className={after === "closed" ? "primary" : "back"} onClick={onRestart}>{courtText(locale, ["別の一本", "Try another film"])} ↗</button>
     </div>
+    <Link className="court-docket-link" href={courtLocation("/court/results", locale, judge)}>
+      {courtText(locale, ["みんなの判決を見る", "See the public docket"])}<span aria-hidden="true">↗</span>
+    </Link>
+    {recorded && <p className="fine-print">{courtText(locale, [
+      "検索して選んだ作品の判決は、匿名で「みんなの判決」に記録されます。",
+      "Verdicts for films picked from search are recorded anonymously in the public docket.",
+    ])}</p>}
     <dialog className="court-dialog" ref={appealDialog} aria-labelledby="court-appeal-title" onClose={() => appealButton.current?.focus()}>
       <h2 id="court-appeal-title">{courtText(locale, ["最後に一つだけ、追加の証拠は？", "One last piece of evidence?"])}</h2>
       <div className="answers court-answers">

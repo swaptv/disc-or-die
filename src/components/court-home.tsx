@@ -31,15 +31,22 @@ export function CourtHome({ initialJudge }: { initialJudge: CourtJudge }) {
           {courtText(locale, ["わたしは猫です", "I’m a cat"])}</label>
       </fieldset>
       <div className="court-covers">
-        <Link className="court-cover" href={courtLocation("/court", locale, judge)}>
+        <div className="court-cover">
           <div className="court-cover-label">DOD — 001 <span>THE DISC COURT</span></div>
           <CourtArt pose="judge" priority />
           <div className="court-cover-copy">
             <h2>{courtText(locale, ["円盤購入裁判", "The Disc Court"])}</h2>
             <p>{courtText(locale, ["その一本、買う理由を述べよ。", "Tell the court why you need that disc."])}</p>
-            <span className="court-cover-cta">{courtText(locale, ["出廷する", "Enter the court"])}<small>{courtText(locale, ["全6問", "6 QUESTIONS"])} ↗</small></span>
+            <div className="club-cover-ctas">
+              <Link className="court-cover-cta" href={courtLocation("/court", locale, judge)}>
+                {courtText(locale, ["出廷する", "Enter the court"])}<small>{courtText(locale, ["全6問", "6 QUESTIONS"])} ↗</small>
+              </Link>
+              <Link className="court-cover-cta club-cover-results" href={courtLocation("/court/results", locale, judge)}>
+                {courtText(locale, ["みんなの判決を見る", "See the public docket"])}<span aria-hidden="true">↗</span>
+              </Link>
+            </div>
           </div>
-        </Link>
+        </div>
         <div className="court-cover club-cover">
           <div className="court-cover-label">DOD — 002 <span>COLLECTORS CLUB</span></div>
           <ClubArt pose="pile" priority />

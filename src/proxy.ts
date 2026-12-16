@@ -10,4 +10,4 @@ export function proxy(request: NextRequest) {
   if (isLocale(locale)) requestHeaders.set("x-disc-language", locale);
   return NextResponse.next({ request: { headers: requestHeaders } });
 }
-export const config = { matcher: ["/", "/court", "/club", "/club/maniac", "/club/results", "/forecast", "/share"] };
+export const config = { matcher: ["/", "/court", "/court/results", "/club", "/club/maniac", "/club/results", "/forecast", "/share"] };

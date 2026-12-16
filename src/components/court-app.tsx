@@ -3,7 +3,10 @@
 import { trackHandoff, trackResult } from "@/lib/analytics";
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { BASE_PATH } from "@/lib/base-path";
+import { nextClubAttempt } from "@/lib/club-session";
 import { courtQuestions, courtText, evaluateCourt, type Appeal, type CourtAnswers, type CourtChoice } from "@/lib/court";
+import type { CourtSubmission } from "@/lib/court-results";
 import type { ShopConfig } from "@/lib/affiliate";
 import { courtLocation, type CourtJudge } from "@/lib/court-judge";
 import type { MovieInfo } from "@/lib/types";
@@ -16,9 +19,9 @@ import { MovieForm } from "./movie-form";
 const emptyMovie: MovieInfo = { title: "", price: null };
 
 export function CourtApp({
-  initialMovie = emptyMovie, from30film, failedHandoff, shops, judge,
+  initialMovie = emptyMovie, from30film, failedHandoff, shops, judge, recordEnabled = false,
 }: {
-  initialMovie?: MovieInfo; from30film: boolean; failedHandoff: boolean; shops: ShopConfig; judge: CourtJudge;
+  initialMovie?: MovieInfo; from30film: boolean; failedHandoff: boolean; shops: ShopConfig; judge: CourtJudge; recordEnabled?: boolean;
 }) {
   const { locale, t } = useLanguage();
   const router = useRouter();
@@ -45,6 +48,23 @@ export function CourtApp({
   const backToFilm = fromFilmPage && movie.tmdb ? `https://30film.swaptv.tokyo/movies/${movie.tmdb.id}` : null;
   const original = screen === "result" ? evaluateCourt(answers) : null;
   const verdict = screen === "result" ? evaluateCourt(answers, appeal) : null;
+  const recorded = useRef<CourtSubmission | null>(null);
+  const tmdbId = movie.tmdb?.id;
+
+  // Each hearing of a film picked from TMDB goes to the public docket once; a changed verdict
+  // (an appeal or revised answers) replaces it under the same attempt.
+  useEffect(() => {
+    if (!recordEnabled || !verdict || tmdbId === undefined) return;
+    const last = recorded.current;
+    if (last?.tmdbId === tmdbId && last.verdict === verdict) return;
+    const attempt = last?.tmdbId === tmdbId ? { attemptId: last.attemptId, revision: last.revision + 1 } : nextClubAttempt(null);
+    if (!attempt) return;
+    const submission: CourtSubmission = { ...attempt, tmdbId, verdict };
+    recorded.current = submission;
+    void fetch(`${BASE_PATH}/api/court/results`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(submission), keepalive: true,
+    }).catch(() => undefined);
+  }, [recordEnabled, verdict, tmdbId]);
 
   function resetResult() {
     setAppeal(undefined);
@@ -92,6 +112,7 @@ export function CourtApp({
   }
 
   function restart() {
+    recorded.current = null;
     setMovie(emptyMovie);
     setAnswers({});
     setFromFilmPage(false);
@@ -115,7 +136,7 @@ export function CourtApp({
       {screen === "hearing" && <CourtQuestionView key={step} step={step} movie={movie} answers={answers} shops={shops}
         onAnswer={answer} onBack={() => { if (step) setStep(step - 1); else editMovie(); }} onEdit={editMovie} />}
       {screen === "result" && original && verdict && <>
-        <CourtResult original={original} id={verdict} appeal={appeal} after={after} movie={movie} shops={shops}
+        <CourtResult original={original} id={verdict} appeal={appeal} recorded={recordEnabled && tmdbId !== undefined} after={after} movie={movie} shops={shops}
           onAppeal={value => { if (!appeal) { setAfter(null); setAppeal(value); } }} onAfter={setAfter}
           onReview={() => { setStep(courtQuestions.length - 1); setScreen("hearing"); }} onRestart={restart} />
         {backToFilm && <div className="court-flow court-return"><a href={backToFilm} className="secondary">{t("30 FILM CHALLENGE 作品ページに戻る")}</a></div>}
