@@ -12,7 +12,7 @@ import {
 import { maniacImagePath, maniacPost, maniacShareParams, type ManiacShare } from "@/lib/club-maniac-share";
 import type { ManiacSubmission } from "@/lib/club-results";
 import { nextClubAttempt, readManiacClubSession, resumeManiacSubmission, saveClubSession } from "@/lib/club-session";
-import { courtLocation, type CourtJudge } from "@/lib/court-judge";
+import { courtLocation, courtNewHearingLocation, type CourtJudge } from "@/lib/court-judge";
 import type { Locale } from "@/lib/i18n";
 import { ClubShareDialog } from "./club-app";
 import { ClubArt, ClubModes } from "./club-card";
@@ -114,7 +114,7 @@ function ResultView({ ids, score, points, statsEnabled, submission, onReview, on
       "Severity is your total on the twelve main questions (out of 24) as a percentage: how much you relate to collector habits. Your title comes from the same answers. It is not a medical assessment or a ranking of how much you love film.",
     ])}</p>
     {statsEnabled && <ClubStats selection={{ mode: "maniac", resultIds: ids, submission, resumeSubmission: resumeManiacSubmission }} />}
-    <Link className="club-next" href={courtLocation("/court", locale, judge)}>
+    <Link className="club-next" href={courtNewHearingLocation(locale, judge)}>
       <ClubArt pose="pile" />
       <span>
         <strong>{clubText(locale, ["この棚に、もう一本？", "One more for the shelf?"])}</strong>

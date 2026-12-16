@@ -11,7 +11,7 @@ import {
 import { clubImagePath, clubPost, clubShareParams, type ClubShare } from "@/lib/club-share";
 import type { QuickSubmission } from "@/lib/club-results";
 import { nextClubAttempt, readQuickClubSession, saveClubSession } from "@/lib/club-session";
-import { courtLocation, type CourtJudge } from "@/lib/court-judge";
+import { courtLocation, courtNewHearingLocation, type CourtJudge } from "@/lib/court-judge";
 import { siteOrigin } from "@/lib/court-share";
 import { BASE_PATH } from "@/lib/base-path";
 import type { Locale } from "@/lib/i18n";
@@ -132,7 +132,7 @@ function ClubResultView({ result, statsEnabled, submission, onReview, onRestart 
         <small>{clubText(locale, ["マニアック版（全12問）に進む", "Try the Maniac Edition (12 questions)"])} ↗</small>
       </span>
     </Link>
-    <Link className="club-next" href={courtLocation("/court", locale, judge)}>
+    <Link className="club-next" href={courtNewHearingLocation(locale, judge)}>
       <ClubArt pose="pile" />
       <span>
         <strong>{clubText(locale, ["この棚に、もう一本？", "One more for the shelf?"])}</strong>

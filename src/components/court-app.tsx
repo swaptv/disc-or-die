@@ -9,7 +9,7 @@ import { courtQuestions, courtText, evaluateCourt, type Appeal, type CourtAnswer
 import type { CourtSubmission } from "@/lib/court-results";
 import { readCourtSession, saveCourtSession } from "@/lib/court-session";
 import type { ShopConfig } from "@/lib/affiliate";
-import { courtLocation, type CourtJudge } from "@/lib/court-judge";
+import { courtLocation, courtNewHearingParam, type CourtJudge } from "@/lib/court-judge";
 import { film30MovieUrl } from "@/lib/links";
 import type { MovieInfo } from "@/lib/types";
 import { CourtQuestionView } from "./court-question";
@@ -21,7 +21,7 @@ import { MovieForm } from "./movie-form";
 const emptyMovie: MovieInfo = { title: "", price: null };
 
 type CourtAppProps = {
-  initialMovie?: MovieInfo; from30film: boolean; failedHandoff: boolean; shops: ShopConfig; judge: CourtJudge; recordEnabled?: boolean;
+  initialMovie?: MovieInfo; from30film: boolean; failedHandoff: boolean; newHearing?: boolean; shops: ShopConfig; judge: CourtJudge; recordEnabled?: boolean;
 };
 
 const subscribe = () => () => {};
@@ -32,8 +32,15 @@ export function CourtApp(props: CourtAppProps) {
   return <CourtShell shops={props.shops} judge={props.judge}>{ready && <CourtFlow {...props} />}</CourtShell>;
 }
 
-/** The saved hearing applies when the page was opened without a film, or for the same film it was opened with. */
-function restorableSession(initialMovie: MovieInfo) {
+/**
+ * The saved hearing applies when the page was opened without a film, or for the same film it was opened with.
+ * A link that asks for a new hearing discards it.
+ */
+function restorableSession(initialMovie: MovieInfo, newHearing: boolean) {
+  if (newHearing) {
+    saveCourtSession(null);
+    return null;
+  }
   const saved = readCourtSession();
   if (!saved || !initialMovie.title) return saved;
   const sameFilm = initialMovie.tmdb ? saved.movie.tmdb?.id === initialMovie.tmdb.id : !saved.movie.tmdb && saved.movie.title === initialMovie.title;
@@ -41,11 +48,11 @@ function restorableSession(initialMovie: MovieInfo) {
 }
 
 function CourtFlow({
-  initialMovie = emptyMovie, from30film, failedHandoff, shops, judge, recordEnabled = false,
+  initialMovie = emptyMovie, from30film, failedHandoff, newHearing = false, shops, judge, recordEnabled = false,
 }: CourtAppProps) {
   const { locale, t } = useLanguage();
   const router = useRouter();
-  const [saved] = useState(() => restorableSession(initialMovie));
+  const [saved] = useState(() => restorableSession(initialMovie, newHearing));
   const [movie, setMovie] = useState(saved?.movie ?? initialMovie);
   const [fromFilmPage, setFromFilmPage] = useState(saved?.fromFilmPage ?? from30film);
   const [unavailable, setUnavailable] = useState(!saved && failedHandoff);
@@ -62,6 +69,14 @@ function CourtFlow({
     window.scrollTo({ top: 0, behavior: "instant" });
     content.current?.querySelector<HTMLElement>("[data-court-focus], h1[tabindex]")?.focus({ preventScroll: true });
   }, [screen, step, appeal]);
+
+  // Drop the new-hearing flag from the address, so that reloading a finished hearing shows its result again.
+  useEffect(() => {
+    if (!newHearing) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete(courtNewHearingParam);
+    window.history.replaceState(window.history.state, "", url);
+  }, [newHearing]);
 
   const handoffId = from30film ? initialMovie.tmdb?.id : undefined;
   useEffect(() => { if (handoffId !== undefined) trackHandoff(handoffId); }, [handoffId]);

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { courtText } from "@/lib/court";
-import { courtLocation, type CourtJudge } from "@/lib/court-judge";
+import { courtLocation, courtNewHearingLocation, type CourtJudge } from "@/lib/court-judge";
 import { ClubArt } from "./club-card";
 import { CourtArt } from "./court-paper";
 import { CourtShell } from "./court-shell";
@@ -38,7 +38,7 @@ export function CourtHome({ initialJudge }: { initialJudge: CourtJudge }) {
             <h2>{courtText(locale, ["円盤購入裁判", "The Disc Court"])}</h2>
             <p>{courtText(locale, ["その一本、買う理由を述べよ。", "Tell the court why you need that disc."])}</p>
             <div className="club-cover-ctas">
-              <Link className="court-cover-cta" href={courtLocation("/court", locale, judge)}>
+              <Link className="court-cover-cta" href={courtNewHearingLocation(locale, judge)}>
                 {courtText(locale, ["出廷する", "Enter the court"])}<small>{courtText(locale, ["全6問", "6 QUESTIONS"])} ↗</small>
               </Link>
               <Link className="court-cover-cta club-cover-results" href={courtLocation("/court/results", locale, judge)}>

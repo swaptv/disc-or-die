@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { BASE_PATH } from "@/lib/base-path";
 import { courtText } from "@/lib/court";
-import { courtLocation, type CourtJudge } from "@/lib/court-judge";
+import { courtNewHearingLocation, type CourtJudge } from "@/lib/court-judge";
 import { film30MovieUrl } from "@/lib/links";
 import { summarizeVerdicts, type CourtDocket, type CourtDocketEntry } from "@/lib/court-results";
 import { useLanguage } from "./language-provider";
@@ -43,7 +43,7 @@ function DocketEntry({ entry, rank, judge }: { entry: CourtDocketEntry; rank: nu
           {courtText(locale, stamp)} <span>{count}</span>
         </li>)}
       </ul>
-      <Link className="docket-hear" href={`${courtLocation("/court", locale, judge)}&tmdb=${entry.tmdbId}`}
+      <Link className="docket-hear" href={`${courtNewHearingLocation(locale, judge)}&tmdb=${entry.tmdbId}`}
         aria-label={courtText(locale, [`『${title}』で出廷する`, `Take ${title} to court`])}>
         {courtText(locale, ["出廷する", "Enter the court"])}<span aria-hidden="true">🔨</span>
       </Link>
@@ -94,7 +94,7 @@ export function CourtDocketView({ judge }: { judge: CourtJudge }) {
       "作品を検索して選んだ審理だけを記録しています。作品情報・ポスターはTMDBのものです。",
       "Only hearings for films picked from search are recorded. Film details and posters are from TMDB.",
     ])}</p>
-    <Link className="primary court-wide" href={courtLocation("/court", locale, judge)}>
+    <Link className="primary court-wide" href={courtNewHearingLocation(locale, judge)}>
       {courtText(locale, ["出廷する", "Enter the court"])}<span aria-hidden="true">🔨</span>
     </Link>
   </section>;
