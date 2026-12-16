@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { clubQuestions } from "../src/lib/club.ts";
 import { maniacQuestionCount } from "../src/lib/club-maniac.ts";
-import { readClubSubmission } from "../src/lib/club-results.ts";
+import { rankClubResults, readClubSubmission } from "../src/lib/club-results.ts";
 import { readManiacClubSession, readQuickClubSession, resumeManiacSubmission, saveClubSession } from "../src/lib/club-session.ts";
 
 test("restores both completed results independently and clears only the restarted edition", t => {
@@ -53,4 +53,14 @@ test("accepts old quick results and only attainable maniac title combinations", 
   for (const resultIds of [[], ["02", "02"], ["02", "12"], ["13"], [2]]) {
     assert.equal(readClubSubmission({ ...tied, resultIds }), null);
   }
+});
+
+test("sorts recorded titles by count, shares ranks for ties, and leaves zero-count titles unranked", () => {
+  assert.deepEqual(rankClubResults(["01", "02", "03", "04", "05"], { "01": 3, "03": 9, "04": 3, "05": 1, "99": 20 }), [
+    { id: "03", count: 9, rank: 1 },
+    { id: "01", count: 3, rank: 2 },
+    { id: "04", count: 3, rank: 2 },
+    { id: "05", count: 1, rank: 4 },
+    { id: "02", count: 0, rank: null },
+  ]);
 });

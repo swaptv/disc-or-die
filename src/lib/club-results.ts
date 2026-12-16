@@ -8,6 +8,18 @@ export type ManiacSubmission = ClubAttempt & { mode: "maniac"; resultIds: Maniac
 export type ClubSubmission = QuickSubmission | ManiacSubmission;
 export type ClubResults = Record<ClubMode, { total: number; counts: Record<string, number> }>;
 
+export function rankClubResults<Id extends string>(ids: readonly Id[], counts: Record<string, number>) {
+  let previousCount = 0;
+  let rank = 0;
+  return ids.map(id => ({ id, count: counts[id] ?? 0 }))
+    .sort((a, b) => b.count - a.count)
+    .map((entry, index) => {
+      if (entry.count !== previousCount) rank = index + 1;
+      previousCount = entry.count;
+      return { ...entry, rank: entry.count > 0 ? rank : null };
+    });
+}
+
 const attemptPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export function readClubAttempt(value: unknown): ClubAttempt | null {

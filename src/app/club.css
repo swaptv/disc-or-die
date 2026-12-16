@@ -102,19 +102,60 @@ html[lang="ja"] .club-title, html[lang="ja"] .club-card .court-remark { word-bre
   .club-bar { grid-column: 1 / -1; grid-row: 2; }
 }
 
-.club-stats { border-top: 1px solid #5c5e56; padding-top: 20px; }
-.club-stats ul { margin-top: 12px; gap: 14px; }
-.club-stats li { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; font-size: 14px; }
-.club-stats .club-bar { grid-column: 1 / -1; grid-row: 2; height: 7px; }
-.club-stat-value { font-variant-numeric: tabular-nums; text-align: right; }
-.club-stats-editions { display: grid; gap: 24px; }
-.club-habits .club-stats-edition-heading { margin: 0; font-size: 16px; font-weight: 900; }
-.club-stats-editions p { margin: 3px 0 0; }
+.club-stats { margin-top: 28px; border-top: 1px solid #5c5e56; padding-top: 20px; }
+.club-stats > h2 { margin: 0 0 12px; font-size: 20px; font-weight: 900; }
+.club-stats-modes { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.club-stats-modes button { min-height: 44px; padding: 6px 12px; border: 1px solid #777b6b; font-weight: 800; }
+.club-stats-modes button[aria-pressed="true"] { background: var(--court-paper); border-color: var(--court-paper); color: var(--court-ink); }
+.club-stats-edition-header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 10px; }
+.club-stats-edition-header :is(h2, h3, p) { margin: 0; font-size: 15px; font-weight: 750; }
+.club-stat-podium { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.club-stat-card { display: flex; flex-direction: column; min-width: 0; border: 1px solid #5c5e56; background: #1b1c18; }
+.club-stat-card[data-leader="true"] {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  border-left: 4px solid var(--court-red);
+}
+.club-stat-figure {
+  --art-size: clamp(50px, 11vw, 78px);
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  background: var(--court-paper) url("../../public/court/paper.png") center / 384px;
+}
+.club-stat-card[data-leader="true"] .club-stat-figure { --art-size: clamp(100px, 26vw, 174px); grid-area: 1 / 2; }
+.club-stat-figure .court-art { width: var(--art-size); height: var(--art-size); }
+.club-stat-copy { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 5px; padding: 8px clamp(8px, 2vw, 14px) 10px; }
+.club-stat-card[data-leader="true"] .club-stat-copy { align-self: center; }
+.club-stat-copy :is(h3, h4) { margin: 0; font-size: clamp(14px, 2.8vw, 18px); line-height: 1.4; font-weight: 900; overflow-wrap: anywhere; }
+.club-stat-card[data-leader="true"] :is(h3, h4) { font-size: clamp(18px, 4vw, 27px); }
+.club-stat-copy p { margin: 0; color: #d1cec6; font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; }
+.club-stat-rank { color: var(--court-red); font-size: 12px; font-weight: 900; }
+.club-stat-own { display: inline-block; color: var(--court-paper); font-size: 11px; font-weight: 700; line-height: 1.4; }
+.club-stat-card-score { margin-top: auto; padding-top: 3px; }
+.club-stat-score { display: flex; align-items: baseline; gap: 1px 7px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+.club-stat-score strong { font-size: 19px; font-weight: 900; line-height: 1.25; }
+.club-stat-score > span { color: #d1cec6; font-size: 12px; }
+.club-stat-card[data-leader="true"] .club-stat-score strong { font-size: 24px; }
+.club-stat-track { height: 4px; margin-top: 5px; background: #474942; }
+.club-stat-track span { display: block; height: 100%; background: var(--court-red); }
+.club-stat-list { padding: 0; margin: 8px 0 0; list-style: none; }
+.club-stat-list li {
+  display: grid;
+  grid-template-columns: minmax(24px, auto) minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 4px 6px;
+  padding: 7px 0;
+  border-bottom: 1px solid #5c5e56;
+}
+.club-stat-list-title { font-size: 14px; font-weight: 750; overflow-wrap: anywhere; }
+.club-stat-list .club-stat-score { justify-content: flex-end; }
+.club-stat-list .club-stat-score strong { font-size: 14px; }
+.club-stat-list .club-stat-track { grid-column: 1 / -1; margin: 0; }
+.club-stat-more summary { padding: 12px 0; font-weight: 800; }
 .club-stats-page .club-stats { margin-top: 0; padding-top: 0; border-top: 0; }
 .club-stats-page h1 { margin: 0 0 20px; font-size: clamp(24px, 4vw, 40px); font-weight: 900; }
-@media (min-width: 720px) {
-  .club-stats-editions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 
 .club-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 18px; }
 .club-modes > * {
