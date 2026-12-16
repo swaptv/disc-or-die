@@ -10,7 +10,6 @@
     body {
       --ink: #111211;
       --paper: #dfe3e8;
-      --red: #ff492e;
       margin: 0;
       padding: 16px 12px;
       background: var(--ink);
@@ -76,7 +75,7 @@
       content: "";
       position: absolute;
       z-index: -1;
-      inset: auto 24% var(--pile-height) 25%;
+      inset: auto 29% var(--pile-height) 29%;
       border-top: 1px dashed #9b4e41;
     }
 
@@ -84,83 +83,8 @@
     .comparison figcaption strong { display: block; font-size: 16px; }
     .comparison figcaption span:first-child strong { color: #9b2e21; }
 
-    .pile {
-      position: relative;
-      width: 56px;
-      height: calc(var(--pile-height) - 8px);
-      margin-right: 8px;
-      border-inline: 1px solid var(--ink);
-      background: repeating-linear-gradient(to bottom, #f2f3ef 0 4px, var(--ink) 4px 5px);
-    }
-
-    .pile::before, .pile::after, .building::before, .building::after, .monster::after {
-      content: "";
-      position: absolute;
-    }
-
-    .pile::before {
-      inset: -8px -1px auto;
-      height: 9px;
-      border: 1px solid var(--ink);
-      background: #ff775f;
-      transform: skewX(-47deg);
-      transform-origin: bottom left;
-    }
-
-    .pile::after {
-      top: 0;
-      left: calc(100% + 1px);
-      width: 9px;
-      height: 100%;
-      border-right: 1px solid var(--ink);
-      background: repeating-linear-gradient(to bottom, #bfc3c2 0 4px, var(--ink) 4px 5px);
-      transform: skewY(-42deg);
-      transform-origin: left top;
-    }
-
-    .building {
-      position: relative;
-      width: 68px;
-      height: var(--reference-height);
-      border: 2px solid var(--ink);
-      border-bottom: 0;
-      border-inline-end-width: 8px;
-      background: repeating-linear-gradient(to bottom, #eaebe7 0 10px, #969a96 10px 13px);
-    }
-
-    .building::before {
-      inset: 3px 3px 2px;
-      background: repeating-linear-gradient(to right, #434744 0 12px, transparent 12px 18px);
-      mask-image: repeating-linear-gradient(to bottom, #000 0 6px, transparent 6px 13px);
-    }
-
-    .building::after { inset: auto 22px 0; height: 10px; background: var(--ink); }
-
-    .monster {
-      position: relative;
-      width: min(100%, 136px);
-      height: var(--reference-height);
-      background: var(--ink);
-      clip-path: polygon(
-        12% 8%, 24% 6%, 30% 0, 40% 2%, 47% 7%, 50% 15%,
-        58% 8%, 59% 22%, 67% 17%, 67% 34%, 75% 27%, 74% 44%,
-        82% 41%, 79% 55%, 85% 69%, 94% 70%, 100% 60%, 99% 75%,
-        91% 86%, 76% 88%, 66% 84%, 62% 91%, 67% 100%, 46% 100%,
-        46% 94%, 50% 80%, 43% 75%, 38% 88%, 29% 96%, 30% 100%,
-        12% 100%, 14% 94%, 22% 87%, 21% 74%, 24% 59%, 17% 57%,
-        9% 63%, 4% 58%, 11% 50%, 23% 46%, 29% 49%, 33% 36%,
-        31% 24%, 14% 25%, 11% 21%, 28% 18%, 11% 16%
-      );
-    }
-
-    .monster::after {
-      top: 10%;
-      left: 30%;
-      width: 7%;
-      height: 4%;
-      background: var(--red);
-      clip-path: polygon(0 0, 100% 40%, 25% 100%);
-    }
+    .scene img { display: block; width: auto; height: var(--reference-height); }
+    .scene .pile { height: var(--pile-height); }
 
     .note { margin: 12px 0 14px; font-size: 12px; color: #474b47; }
     .medians { margin: 0; border-top: 1px solid #808480; }
@@ -178,8 +102,8 @@
         <p class="amount">820枚</p>
         <figure class="comparison" aria-describedby="height-note">
           <div class="scene" style="--pile-m: 11.5; --reference-m: 12" aria-hidden="true">
-            <div class="pile"></div>
-            <div class="building"></div>
+            <img class="pile" src="stack-short.png" alt="">
+            <img src="stack-apartment.png" alt="">
           </div>
           <figcaption>
             <span>積み上げた高さ<strong>約11.5 m</strong></span>
@@ -192,8 +116,8 @@
         <p class="amount">2,260枚</p>
         <figure class="comparison" aria-describedby="height-note">
           <div class="scene" style="--pile-m: 31.6; --reference-m: 30" aria-hidden="true">
-            <div class="pile"></div>
-            <div class="monster"></div>
+            <img class="pile" src="stack-tall.png" alt="">
+            <img src="stack-monster.png" alt="">
           </div>
           <figcaption>
             <span>積み上げた高さ<strong>約31.6 m</strong></span>
