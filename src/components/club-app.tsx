@@ -11,7 +11,7 @@ import {
 import { clubImagePath, clubPost, clubShareParams, type ClubShare } from "@/lib/club-share";
 import type { QuickSubmission } from "@/lib/club-results";
 import { nextClubAttempt, readQuickClubSession, saveClubSession } from "@/lib/club-session";
-import { courtLocation, courtNewHearingLocation, type CourtJudge } from "@/lib/court-judge";
+import { courtLocation, courtNewHearingLocation, courtNewLocation, type CourtJudge } from "@/lib/court-judge";
 import { siteOrigin } from "@/lib/court-share";
 import { BASE_PATH } from "@/lib/base-path";
 import type { Locale } from "@/lib/i18n";
@@ -19,7 +19,7 @@ import { copyText } from "@/lib/copy-text";
 import { ClubArt, ClubCard, ClubHabits, ClubModes } from "./club-card";
 import { ImageShareButton } from "./court-result";
 import { useCourtJudge } from "./court-shell";
-import { ClubSessionShell } from "./club-session-shell";
+import { ClubSessionShell, useDropFreshParam } from "./club-session-shell";
 import { ClubStats } from "./club-stats";
 import { Film30Banner } from "./film30-banner";
 import { useLanguage } from "./language-provider";
@@ -126,7 +126,7 @@ function ClubResultView({ result, statsEnabled, submission, onReview, onRestart 
       ])}</p>
     </ClubHabits>
     {statsEnabled && <ClubStats selection={{ mode: "quick", resultIds: [result.id], submission }} />}
-    <Link className="club-next" href={courtLocation("/club/maniac", locale, judge)}>
+    <Link className="club-next" href={courtNewLocation("/club/maniac", locale, judge)}>
       <ClubArt pose="inspect" />
       <span>
         <strong>{clubText(locale, ["もっと細かく診断する？", "Want a closer look?"])}</strong>
@@ -148,14 +148,24 @@ function ClubResultView({ result, statsEnabled, submission, onReview, onRestart 
   </section>;
 }
 
-export function ClubApp({ judge, statsEnabled }: { judge: CourtJudge; statsEnabled: boolean }) {
-  return <ClubSessionShell judge={judge}><ClubFlow judge={judge} statsEnabled={statsEnabled} /></ClubSessionShell>;
+type ClubAppProps = { judge: CourtJudge; statsEnabled: boolean; fresh?: boolean };
+
+export function ClubApp(props: ClubAppProps) {
+  return <ClubSessionShell judge={props.judge}><ClubFlow {...props} /></ClubSessionShell>;
 }
 
-function ClubFlow({ judge, statsEnabled }: { judge: CourtJudge; statsEnabled: boolean }) {
+/** A link that asks for a fresh check discards the result saved in this tab. */
+function restorableSession(fresh: boolean) {
+  if (!fresh) return readQuickClubSession();
+  saveClubSession("quick", null);
+  return null;
+}
+
+function ClubFlow({ judge, statsEnabled, fresh = false }: ClubAppProps) {
   const { locale } = useLanguage();
   const router = useRouter();
-  const [saved] = useState(readQuickClubSession);
+  const [saved] = useState(() => restorableSession(fresh));
+  useDropFreshParam(fresh);
   const [step, setStep] = useState(saved ? total - 1 : 0);
   const [answers, setAnswers] = useState<(ClubAnswer | undefined)[]>(saved?.answers ?? []);
   const [finished, setFinished] = useState(saved !== null);

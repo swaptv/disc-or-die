@@ -16,7 +16,12 @@ export const courtNewHearingParam = "new";
 
 /** A link that always opens a new hearing, even when this tab still holds a finished one. */
 export function courtNewHearingLocation(locale: Locale, judge: CourtJudge) {
-  return `${courtLocation("/court", locale, judge)}&${courtNewHearingParam}=1`;
+  return courtNewLocation("/court", locale, judge);
+}
+
+/** A link that starts the court or a collector check from the beginning, discarding a result saved in this tab. */
+export function courtNewLocation(path: "/court" | "/club" | "/club/maniac", locale: Locale, judge: CourtJudge) {
+  return `${courtLocation(path, locale, judge)}&${courtNewHearingParam}=1`;
 }
 
 export function courtLocation(path: "/" | "/court" | "/court/results" | "/club" | "/club/maniac" | "/club/results" | "/forecast" | "/forecast/results", locale: Locale, judge: CourtJudge) {

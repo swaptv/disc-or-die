@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { courtText } from "@/lib/court";
-import { courtLocation, courtNewHearingLocation, type CourtJudge } from "@/lib/court-judge";
+import { courtLocation, courtNewHearingLocation, courtNewLocation, type CourtJudge } from "@/lib/court-judge";
 import { ClubArt } from "./club-card";
 import { CourtArt } from "./court-paper";
 import { CourtShell } from "./court-shell";
@@ -54,10 +54,10 @@ export function CourtHome({ initialJudge }: { initialJudge: CourtJudge }) {
             <h2>{courtText(locale, ["映画コレクター重症度診断", "Film Collector Severity Check"])}</h2>
             <p>{courtText(locale, ["観るのが先か、棚が埋まるのが先か。", "Watch it first, or fill the shelf first?"])}</p>
             <div className="club-cover-ctas">
-              <Link className="court-cover-cta" href={courtLocation("/club", locale, judge)}>
+              <Link className="court-cover-cta" href={courtNewLocation("/club", locale, judge)}>
                 {courtText(locale, ["簡易版", "Quick"])}<small>{courtText(locale, ["全10問", "10 QUESTIONS"])} ↗</small>
               </Link>
-              <Link className="court-cover-cta club-cover-maniac" href={courtLocation("/club/maniac", locale, judge)}>
+              <Link className="court-cover-cta club-cover-maniac" href={courtNewLocation("/club/maniac", locale, judge)}>
                 {courtText(locale, ["マニアック版", "Maniac"])}<small>{courtText(locale, ["全12問＋α", "12+ QUESTIONS"])} ↗</small>
               </Link>
               <Link className="court-cover-cta club-cover-results" href={courtLocation("/club/results", locale, judge)}>

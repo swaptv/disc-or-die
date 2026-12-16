@@ -18,7 +18,7 @@ import { ClubShareDialog } from "./club-app";
 import { ClubArt, ClubModes } from "./club-card";
 import { ManiacCard, ManiacHabits } from "./club-maniac-card";
 import { useCourtJudge } from "./court-shell";
-import { ClubSessionShell } from "./club-session-shell";
+import { ClubSessionShell, useDropFreshParam } from "./club-session-shell";
 import { ClubStats } from "./club-stats";
 import { Film30Banner } from "./film30-banner";
 import { useLanguage } from "./language-provider";
@@ -130,18 +130,28 @@ function ResultView({ ids, score, points, statsEnabled, submission, onReview, on
   </section>;
 }
 
-export function ClubManiacApp({ judge, statsEnabled }: { judge: CourtJudge; statsEnabled: boolean }) {
-  return <ClubSessionShell judge={judge}><ClubManiacFlow judge={judge} statsEnabled={statsEnabled} /></ClubSessionShell>;
+type ClubManiacAppProps = { judge: CourtJudge; statsEnabled: boolean; fresh?: boolean };
+
+export function ClubManiacApp(props: ClubManiacAppProps) {
+  return <ClubSessionShell judge={props.judge}><ClubManiacFlow {...props} /></ClubSessionShell>;
+}
+
+/** A link that asks for a fresh check discards the result saved in this tab. */
+function restorableSession(fresh: boolean) {
+  if (!fresh) return readManiacClubSession();
+  saveClubSession("maniac", null);
+  return null;
 }
 
 /**
  * `step` counts base questions from 0 to 11, then tie-break questions from 12. The tie-break questions and the result
  * are replayed from the answers on every render, so changing an earlier answer never leaves a stale question behind.
  */
-function ClubManiacFlow({ judge, statsEnabled }: { judge: CourtJudge; statsEnabled: boolean }) {
+function ClubManiacFlow({ judge, statsEnabled, fresh = false }: ClubManiacAppProps) {
   const { locale } = useLanguage();
   const router = useRouter();
-  const [saved] = useState(readManiacClubSession);
+  const [saved] = useState(() => restorableSession(fresh));
+  useDropFreshParam(fresh);
   const [step, setStep] = useState(saved?.step ?? 0);
   const [answers, setAnswers] = useState<(ClubAnswer | undefined)[]>(saved?.answers ?? []);
   const [ties, setTies] = useState<number[]>(saved?.ties ?? []);
