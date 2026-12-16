@@ -70,6 +70,9 @@ export function courtImagePath(share: CourtShare, portrait = false) {
 }
 
 export const anonymousFilm = (locale: Locale) => courtText(locale, ["ある一本", "An unnamed film"]);
+/** The film as shown on the verdict: named films quoted as in the post (『…』 / “…”), unnamed ones plain. */
+export const courtFilmLabel = (title: string | null | undefined, locale: Locale) =>
+  title ? (locale === "ja" ? `『${title}』` : `“${title}”`) : anonymousFilm(locale);
 
 export function courtPost(share: CourtShare, movieTitle: string | null) {
   const { locale } = share;
@@ -82,6 +85,6 @@ export function courtPost(share: CourtShare, movieTitle: string | null) {
   const reply = verdict.allowed
     ? courtText(locale, ["あなたなら買う？", "Would you buy it?"])
     : courtText(locale, ["どなたか弁護をお願いします。", "Anyone willing to defend me?"]);
-  const hashtags = locale === "ja" ? "#円盤購入裁判 #DiscOrDie_Court" : "#DiscOrDie_Court";
+  const hashtags = locale === "ja" ? "#円盤購入裁判 #DiscOrDie" : "#DiscOrDie";
   return `${intro}\n${courtText(locale, verdict.order)}\n${reply}\n${hashtags}`;
 }

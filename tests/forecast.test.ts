@@ -148,12 +148,12 @@ test("builds the public post from chosen items only", () => {
   const url = forecastEntryUrl("https://discordie.swaptv.tokyo", "ja", "dog");
   assert.equal(url, "https://discordie.swaptv.tokyo/forecast?lang=ja&judge=dog");
   assert.equal(forecastPost(forecastPublic("ja", input, { kind: "keep" }, true, false), url), [
-    "購入、継続。", "買うのと観るのは、別の趣味です。", "それでも買い続ける", "10年後の未鑑賞 900枚", "#積盤予報 #DiscOrDie_Forecast", url,
+    "購入、継続。", "買うのと観るのは、別の趣味です。", "それでも買い続ける", "10年後の未鑑賞 900枚", "#積盤予報 #DiscOrDie", url,
   ].join("\n"));
 
   const hidden = forecastPublic("en", input, { kind: "more", extra: 3 }, false, false);
   assert.deepEqual(hidden, { locale: "en", copy: "grow", scenario: "Watch more", count: null, cost: null });
-  assert.equal(forecastPost(hidden, "U"), "Sequel confirmed.\nEvery last one is a limited edition.\nWatch more\n#DiscOrDie_Forecast\nU");
+  assert.equal(forecastPost(hidden, "U"), "Sequel confirmed.\nEvery last one is a limited edition.\nWatch more\n#DiscOrDie\nU");
 
   const costly = forecastPublic("ja", input, { kind: "more", extra: 3 }, true, true);
   assert.match(forecastPost(costly, url), /毎月あと3枚観る\n10年後の未鑑賞 540枚\n10年間の購入費 3,600,000円/);

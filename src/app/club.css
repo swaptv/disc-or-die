@@ -107,3 +107,59 @@ html[lang="ja"] .club-title, html[lang="ja"] .club-card .court-remark { word-bre
 .club-stats li { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; font-size: 14px; }
 .club-stats .club-bar { grid-column: 1 / -1; grid-row: 2; height: 7px; }
 .club-stat-value { font-variant-numeric: tabular-nums; text-align: right; }
+
+.club-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 18px; }
+.club-modes > * {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  border: 1px solid #5c5e56;
+}
+.club-modes strong { font-size: 16px; font-weight: 900; }
+.club-modes small { font: 700 12px/1.3 monospace; }
+.club-modes [aria-current="page"] { border-color: var(--court-paper); background: var(--court-paper); color: var(--court-ink); }
+.club-modes a:hover strong { text-decoration: underline; text-underline-offset: .13em; }
+.club-modes a small { color: var(--court-red); }
+
+.maniac-card .court-paper-label > strong { display: inline-flex; align-items: center; gap: 8px; }
+.maniac-badge {
+  padding: 0 5px;
+  border: 1px solid var(--court-red);
+  color: var(--court-red);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.maniac-figure { margin: 10px 0 0; }
+.maniac-score-figure { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+.maniac-score-figure .court-art { width: min(100%, 260px); }
+.maniac-score-row .club-score { flex-direction: row !important; align-items: baseline !important; gap: 10px; margin: 0 0 4px; }
+.maniac-score-row .club-score strong { font-size: clamp(44px, 11vw, 64px); }
+.maniac-figure .court-art { width: min(100%, 300px); margin: 0 auto; }
+.court-dialog .maniac-figure .court-art { width: min(100%, 180px); }
+.maniac-joint-title > span { display: block; }
+.maniac-joint-title .red { margin-right: .2em; }
+.maniac-tie-note { margin: 0 0 8px !important; font-size: 14px; font-weight: 700; }
+.maniac-entries { margin: 0; padding: 0; list-style: none; }
+.maniac-entries li {
+  display: grid;
+  grid-template-columns: minmax(96px, 36%) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+}
+.maniac-entries li + li { border-top: 1px dashed; }
+/* Alternate sides so each picture sits beside its own title: left, right, left… */
+.maniac-entries li:nth-child(even) { grid-template-columns: minmax(0, 1fr) minmax(96px, 36%); }
+.maniac-entries li:nth-child(even) .court-art { order: 2; }
+.maniac-entries .court-art { width: 100%; }
+.maniac-entries strong { display: block; margin: 2px 0 4px; font-size: clamp(18px, 3.6vw, 24px); font-weight: 950; line-height: 1.3; }
+html[lang="ja"] .maniac-entries strong, html[lang="ja"] .maniac-entries .court-remark { word-break: auto-phrase; }
+.maniac-fine-print { margin-top: 20px; }
+/* Titles are long, so each name gets its own line above its bar. */
+.maniac-habits li { grid-template-columns: minmax(0, 1fr) 3em; gap: 4px 12px; }
+.maniac-habits .club-habit-name { grid-column: 1 / -1; }
+.maniac-habits li .club-bar { grid-column: 1; grid-row: 2; }
+.club-habit-name em.maniac-tied { border-color: currentColor; color: inherit; }
+.maniac-tie-spines { flex: 0 1 140px; }
+.club-progress > span { white-space: nowrap; }

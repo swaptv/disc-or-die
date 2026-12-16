@@ -3,7 +3,7 @@
 import { trackResult } from "@/lib/analytics";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import {
   clubChoices, clubNote, clubQuestions, clubReaction, clubText, evaluateClub,
   type ClubAnswer, type ClubAnswers, type ClubResult,
@@ -13,7 +13,7 @@ import { courtLocation, type CourtJudge } from "@/lib/court-judge";
 import { siteOrigin } from "@/lib/court-share";
 import { BASE_PATH } from "@/lib/base-path";
 import type { Locale } from "@/lib/i18n";
-import { ClubArt, ClubCard, ClubHabits } from "./club-card";
+import { ClubArt, ClubCard, ClubHabits, ClubModes } from "./club-card";
 import { ImageShareButton } from "./court-result";
 import { CourtShell, useCourtJudge } from "./court-shell";
 import { ClubStats, type ClubSubmission } from "./club-stats";
@@ -36,6 +36,7 @@ function ClubQuestion({ step, answers, onAnswer, onBack }: {
   const question = clubQuestions[step];
   const label = clubText(locale, ["質問", "Question"]);
   return <section className="court-flow">
+    {step === 0 && <ClubModes current="quick" locale={locale} />}
     {step === 0 && <p className="club-lead">{clubText(locale, ["直感でどうぞ。全10問で、あなたの会員証を発行します。", "Go with your gut. Ten questions, and we'll issue your membership card."])}</p>}
     <div className="court-progress club-progress">
       <span>{String(step + 1).padStart(2, "0")} / {total}</span>
@@ -58,17 +59,17 @@ function ClubQuestion({ step, answers, onAnswer, onBack }: {
   </section>;
 }
 
-function ClubShareDialog({ share }: { share: ClubShare }) {
+export function ClubShareDialog({ query, post, portrait, note, children }: {
+  query: URLSearchParams; post: string; portrait: string; note: string; children: ReactNode;
+}) {
   const { locale } = useLanguage();
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const [origin, setOrigin] = useState(siteOrigin);
   const [copied, setCopied] = useState(false);
   const [open, setOpen] = useState(false);
-  const publicUrl = `${origin}${BASE_PATH}/share?${clubShareParams(share)}`;
-  const post = clubPost(share);
+  const publicUrl = `${origin}${BASE_PATH}/share?${query}`;
   const xUrl = `https://twitter.com/intent/tweet?${new URLSearchParams({ text: post, url: publicUrl })}`;
-  const portrait = clubImagePath(share, true);
 
   async function copy() {
     try {
@@ -92,12 +93,12 @@ function ClubShareDialog({ share }: { share: ClubShare }) {
         <button type="submit" className="court-dialog-close">{clubText(locale, ["閉じる", "Close"])}</button>
       </form>
       <h2 id="club-share-title">{clubText(locale, ["共有する会員証", "Your card to share"])}</h2>
-      <p className="fine-print">{clubText(locale, ["共有リンクを開くと、会員証と「棚のクセ」のグラフが表示されます。", "The share link shows your membership card and shelf habits chart."])}</p>
-      <ClubCard id={share.id} score={share.score} locale={locale} />
+      <p className="fine-print">{note}</p>
+      {children}
       <p className="court-post">{post}</p>
       <div className="court-share-actions">
         <a href={xUrl} className="primary" target="_blank" rel="noopener noreferrer">{clubText(locale, ["Xで投稿", "Post on X"])} ↗</a>
-        <a href={portrait} className="secondary" download="disc-or-die-club.png">{clubText(locale, ["画像を保存", "Save image"])}</a>
+        <a href={portrait} className="secondary" download="disc-or-die-club.png" target="_blank" rel="noopener">{clubText(locale, ["画像を保存", "Save image"])}</a>
         <button type="button" className="secondary" onClick={() => void copy()}>{clubText(locale, ["リンクをコピー", "Copy link"])}</button>
         {open && <ImageShareButton key={portrait} imagePath={portrait} filename="disc-or-die-club.png" text={`${post}\n${publicUrl}`} />}
       </div>
@@ -116,7 +117,10 @@ function ClubResultView({ result, submission, onReview, onRestart }: {
   const share: ClubShare = { id: result.id, score: result.score, axes: result.axes, locale, ...(judge === "dog" ? { judge } : {}) };
   return <section className="court-flow court-result">
     <ClubCard id={result.id} score={result.score} locale={locale} heading animate />
-    <ClubShareDialog key={`${result.id}-${result.score}`} share={share} />
+    <ClubShareDialog key={`${result.id}-${result.score}`} query={clubShareParams(share)} post={clubPost(share)} portrait={clubImagePath(share, true)}
+      note={clubText(locale, ["共有リンクを開くと、会員証と「棚のクセ」のグラフが表示されます。", "The share link shows your membership card and shelf habits chart."])}>
+      <ClubCard id={share.id} score={share.score} locale={locale} />
+    </ClubShareDialog>
     <ClubHabits axes={result.axes} deciding={result.deciding} locale={locale}>
       <p>{clubNote(result, locale)}</p>
       <p className="fine-print">{clubText(locale, [
@@ -130,6 +134,13 @@ function ClubResultView({ result, submission, onReview, onRestart }: {
       <span>
         <strong>{clubText(locale, ["この棚に、もう一本？", "One more for the shelf?"])}</strong>
         <small>{clubText(locale, ["円盤購入裁判で審理する", "Take it to the Disc Court"])} ↗</small>
+      </span>
+    </Link>
+    <Link className="club-next" href={courtLocation("/club/maniac", locale, judge)}>
+      <ClubArt pose="inspect" />
+      <span>
+        <strong>{clubText(locale, ["もっと細かく診断する？", "Want a closer look?"])}</strong>
+        <small>{clubText(locale, ["マニアック版（全12問）に進む", "Try the Maniac Edition (12 questions)"])} ↗</small>
       </span>
     </Link>
     <div className="court-result-actions">

@@ -4,8 +4,11 @@ import { LanguageProvider } from "@/components/language-provider";
 import { ShareView } from "@/components/share-view";
 import { CourtShareView } from "@/components/court-share-view";
 import { ClubShareView } from "@/components/club-share-view";
+import { ClubManiacShareView } from "@/components/club-maniac-share-view";
 import { clubMembers, clubText } from "@/lib/club";
 import { clubImagePath, readClubShare } from "@/lib/club-share";
+import { maniacMembers, maniacTitle } from "@/lib/club-maniac";
+import { maniacImagePath, readManiacShare } from "@/lib/club-maniac-share";
 import { courtText, courtVerdicts } from "@/lib/court";
 import { resolveCourtTitle } from "@/lib/court-server";
 import { anonymousFilm, courtFallbackImage, courtImagePath, readCourtShare, siteOrigin, toSearchParams } from "@/lib/court-share";
@@ -32,6 +35,21 @@ function readShare(params: Record<string, string | string[] | undefined>) {
 export async function generateMetadata({ searchParams }: ShareProps): Promise<Metadata> {
   const params = await searchParams;
   const locale = await requestLocale(params.lang);
+  if (params.v !== undefined && params.game === "maniac") {
+    const share = readManiacShare(toSearchParams(params), locale);
+    const heading = share ? `${maniacTitle(share.ids, locale)}${share.score === undefined ? "" : ` ${share.score}%`} | DISC OR DIE` : "DISC OR DIE";
+    const description = share
+      ? share.ids.map(id => clubText(locale, maniacMembers[id].line)).join(" ")
+      : clubText(locale, ["映画コレクター重症度診断 マニアック版", "Film Collector Severity Check: Maniac Edition"]);
+    const image = new URL(share ? maniacImagePath(share) : courtFallbackImage, siteOrigin).href;
+    return {
+      title: heading,
+      description,
+      robots: { index: false },
+      openGraph: { title: heading, description, images: [{ url: image, alt: heading, width: 1200, height: 630 }] },
+      twitter: { card: "summary_large_image", title: heading, description, images: [image] },
+    };
+  }
   if (params.v !== undefined && params.game === "club") {
     const share = readClubShare(toSearchParams(params), locale);
     const member = share ? clubMembers[share.id] : null;
@@ -78,6 +96,9 @@ export async function generateMetadata({ searchParams }: ShareProps): Promise<Me
 export default async function SharePage({ searchParams }: ShareProps) {
   const params = await searchParams;
   const locale = await requestLocale(params.lang);
+  if (params.v !== undefined && params.game === "maniac") {
+    return <LanguageProvider initialLocale={locale}><ClubManiacShareView share={readManiacShare(toSearchParams(params), locale)} /></LanguageProvider>;
+  }
   if (params.v !== undefined && params.game === "club") {
     return <LanguageProvider initialLocale={locale}><ClubShareView share={readClubShare(toSearchParams(params), locale)} /></LanguageProvider>;
   }

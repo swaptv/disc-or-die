@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { BASE_PATH } from "@/lib/base-path";
 import { courtJudgeFile } from "@/lib/court-judge";
-import { anonymousFilm } from "@/lib/court-share";
+import { courtFilmLabel } from "@/lib/court-share";
 import { courtText, courtVerdicts, type CourtDialogue, type JudgePose, type VerdictId } from "@/lib/court";
 import type { Locale } from "@/lib/i18n";
 import { useCourtJudge } from "./court-shell";
@@ -41,7 +41,7 @@ export function CourtPaper({
         {courtText(locale, verdict.stamp)}
       </Stamp>
     </div>
-    <p className="court-paper-title">{title || anonymousFilm(locale)}</p>
+    <p className="court-paper-title">{courtFilmLabel(title, locale)}</p>
     <p className="court-order">{courtText(locale, verdict.order)}</p>
     <p className="court-remark">{courtText(locale, verdict.remark)}</p>
     <footer className="court-paper-footer"><strong>DISC / OR DIE®</strong><span className="court-barcode" aria-hidden="true" /></footer>

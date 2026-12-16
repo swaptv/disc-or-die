@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { BASE_PATH } from "@/lib/base-path";
 import { clubAxes, clubAxisNames, clubMembers, clubText, type ClubAxis, type ClubMemberId, type ClubPose, type ClubResult } from "@/lib/club";
-import type { CourtJudge } from "@/lib/court-judge";
+import { courtLocation, type CourtJudge } from "@/lib/court-judge";
 import type { Locale } from "@/lib/i18n";
 import { useCourtJudge } from "./court-shell";
 
@@ -16,6 +17,23 @@ export function ClubArt({ pose, priority = false }: { pose: ClubPose; priority?:
   const judge = useCourtJudge();
   return <Image className="court-art" src={`${BASE_PATH}/club/${clubArtFile(judge, pose)}`} width={384} height={384}
     alt="" loading={priority ? "eager" : "lazy"} unoptimized />;
+}
+
+/** Switches between the quick check and the maniac edition before the first answer. */
+export function ClubModes({ current, locale }: { current: "quick" | "maniac"; locale: Locale }) {
+  const judge = useCourtJudge();
+  const modes = [
+    { key: "quick", path: "/club", name: ["簡易版", "Quick"], size: ["全10問", "10 questions"] },
+    { key: "maniac", path: "/club/maniac", name: ["マニアック版", "Maniac"], size: ["全12問＋追加最大3問", "12 + up to 3 tie-breakers"] },
+  ] as const;
+  return <nav className="club-modes" aria-label={clubText(locale, ["診断の種類", "Check type"])}>
+    {modes.map(mode => {
+      const label = <><strong>{clubText(locale, mode.name)}</strong><small>{clubText(locale, mode.size)}</small></>;
+      return mode.key === current
+        ? <span key={mode.key} aria-current="page">{label}</span>
+        : <Link key={mode.key} href={courtLocation(mode.path, locale, judge)}>{label}</Link>;
+    })}
+  </nav>;
 }
 
 export function ClubCard({
