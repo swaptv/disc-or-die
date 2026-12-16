@@ -201,3 +201,30 @@ a.forecast-link { width: fit-content; line-height: 28px; }
 
 .forecast-tally-chart li { grid-template-columns: minmax(7.5em, 40%) minmax(0, 1fr) minmax(4.5em, auto); }
 .forecast-tally-chart small { display: block; font-size: 12px; font-weight: 600; line-height: 1.2; }
+.forecast-rows .forecast-stack-details { flex: 0 0 100%; margin: 0; white-space: normal; }
+.forecast-stack { margin: 10px 0 3px; }
+.forecast-stack-scene, .forecast-stack figcaption {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  justify-items: center;
+}
+.forecast-stack-scene {
+  position: relative;
+  isolation: isolate;
+  padding-top: 4px;
+  border-bottom: 1px solid var(--court-ink);
+}
+.forecast-stack-scene:not([data-empty])::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto 29% var(--pile-height) 29%;
+  border-top: 1px dashed #9b4e41;
+}
+.forecast-stack-scene img { display: block; width: auto; object-fit: contain; }
+.forecast-stack-pile { height: var(--pile-height); }
+.forecast-stack-reference { height: var(--reference-height); }
+.forecast-stack figcaption { padding-top: 4px; text-align: center; font-size: 12px; font-weight: 700; }
+.forecast-stack figcaption strong { display: block; font-size: 16px; font-weight: 900; }
+.forecast-stack figcaption span:first-child strong { color: #9b2e21; }

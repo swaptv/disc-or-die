@@ -2,7 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
+import apartmentArt from "../../public/forecast/stack-apartment.png";
+import monsterArt from "../../public/forecast/stack-monster.png";
+import shortStackArt from "../../public/forecast/stack-short.png";
+import tallStackArt from "../../public/forecast/stack-tall.png";
 import { BASE_PATH } from "@/lib/base-path";
 import { courtLocation, type CourtJudge } from "@/lib/court-judge";
 import { forecastCopies, forecastText, formatDiscs } from "@/lib/forecast";
@@ -10,6 +14,41 @@ import { forecastArtPath } from "@/lib/forecast-image";
 import { forecastTallyCopies, type ForecastTally } from "@/lib/forecast-results";
 import { CourtShell, useCourtJudge } from "./court-shell";
 import { useLanguage } from "./language-provider";
+
+function StackComparison({ count }: { count: number }) {
+  const { locale } = useLanguage();
+  const meters = count * 0.014;
+  const useApartment = meters <= 18;
+  const referenceMeters = useApartment ? 12 : 30;
+  const referenceName = useApartment
+    ? forecastText(locale, ["4階建てマンション", "4-story apartment building"])
+    : forecastText(locale, ["架空の怪獣", "Imaginary monster"]);
+  const scale = Math.min(4.5, 150 / Math.max(meters, referenceMeters));
+  const comparisonStyle = {
+    "--pile-height": `${meters * scale}px`,
+    "--reference-height": `${referenceMeters * scale}px`,
+  } as CSSProperties;
+  const formatHeight = new Intl.NumberFormat(locale, {
+    style: "unit",
+    unit: "meter",
+    maximumFractionDigits: meters > 0 && meters < 1 ? 2 : 1,
+  });
+  const height = formatHeight.format(meters);
+  const approximate = (value: string) => forecastText(locale, [`約${value}`, `About ${value}`]);
+
+  return <figure className="forecast-stack" style={comparisonStyle}>
+    <div className="forecast-stack-scene" aria-hidden="true" data-empty={count === 0 || undefined}>
+      <div>
+        {count > 0 && <Image className="forecast-stack-pile" src={useApartment ? shortStackArt : tallStackArt} alt="" sizes="80px" />}
+      </div>
+      <Image className="forecast-stack-reference" src={useApartment ? apartmentArt : monsterArt} alt="" sizes="135px" />
+    </div>
+    <figcaption>
+      <span>{forecastText(locale, ["積み上げた高さ", "Stack height"])}<strong>{count === 0 ? height : approximate(height)}</strong></span>
+      <span>{referenceName}<strong>{useApartment ? approximate(formatHeight.format(referenceMeters)) : formatHeight.format(referenceMeters)}</strong></span>
+    </figcaption>
+  </figure>;
+}
 
 function TallyBody({ tally }: { tally: ForecastTally }) {
   const { locale } = useLanguage();
@@ -35,8 +74,16 @@ function TallyBody({ tally }: { tally: ForecastTally }) {
       </li>)}
     </ul>
     <dl className="forecast-rows">
-      <div><dt>{forecastText(locale, ["みんなの未鑑賞 合計", "Everyone’s unwatched, total"])}</dt><dd>{formatDiscs(locale, tally.stockSum)}</dd></div>
-      <div><dt>{forecastText(locale, ["10年後の未鑑賞 合計", "Unwatched in 10 years, total"])}</dt><dd>{formatDiscs(locale, tally.finalSum)}</dd></div>
+      <div>
+        <dt>{forecastText(locale, ["みんなの未鑑賞 合計", "Everyone’s unwatched, total"])}</dt>
+        <dd>{formatDiscs(locale, tally.stockSum)}</dd>
+        <dd className="forecast-stack-details"><StackComparison count={tally.stockSum} /></dd>
+      </div>
+      <div>
+        <dt>{forecastText(locale, ["10年後の未鑑賞 合計", "Unwatched in 10 years, total"])}</dt>
+        <dd>{formatDiscs(locale, tally.finalSum)}</dd>
+        <dd className="forecast-stack-details"><StackComparison count={tally.finalSum} /></dd>
+      </div>
       <div><dt>{forecastText(locale, ["いま未鑑賞（中央値）", "Unwatched now (median)"])}</dt><dd>{discs(tally.median.stock)}</dd></div>
       <div><dt>{forecastText(locale, ["毎月買う（中央値）", "Buy / month (median)"])}</dt><dd>{discs(tally.median.buy)}</dd></div>
       <div><dt>{forecastText(locale, ["毎月初めて観る（中央値）", "Watch¹ / month (median)"])}</dt><dd>{discs(tally.median.watch)}</dd></div>
