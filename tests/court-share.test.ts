@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { courtImagePath, courtPost, courtShareFromMovie, courtShareParams, readCourtShare } from "../src/lib/court-share.ts";
+import { courtFilmLabel, courtImagePath, courtPost, courtShareFromMovie, courtShareParams, readCourtShare } from "../src/lib/court-share.ts";
 
 test("public verdicts accept only their named or anonymous payload", () => {
   const base = "v=2&game=court&id=cover";
@@ -42,4 +42,11 @@ test("dog verdicts retain their judge in named and anonymous shares", () => {
   const invalid = courtShareParams(anonymous);
   invalid.set("judge", "unknown");
   assert.equal(readCourtShare(invalid, "ja"), null);
+});
+
+test("verdicts quote named films and leave unnamed ones plain", () => {
+  assert.equal(courtFilmLabel("悪魔のいけにえ", "ja"), "『悪魔のいけにえ』");
+  assert.equal(courtFilmLabel("Alien", "en"), "“Alien”");
+  assert.equal(courtFilmLabel(null, "ja"), "ある一本");
+  assert.equal(courtFilmLabel("", "en"), "An unnamed film");
 });

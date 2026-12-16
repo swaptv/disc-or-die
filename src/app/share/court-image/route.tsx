@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { courtText, courtVerdicts } from "@/lib/court";
-import { anonymousFilm, readCourtShare, type CourtShare } from "@/lib/court-share";
+import { courtFilmLabel, readCourtShare, type CourtShare } from "@/lib/court-share";
 import { resolveCourtTitle } from "@/lib/court-server";
 import { courtJudgeFile } from "@/lib/court-judge";
 import { SharePaper, shareFonts, shareImageSize } from "../share-paper";
@@ -44,8 +44,7 @@ async function renderVerdictImage(share: CourtShare, portrait: boolean) {
     readArt(courtJudgeFile(share.judge ?? "cat", verdict.pose)),
     readArt("paper.png"),
   ]);
-  // Named films are quoted as in the post: 『…』 in Japanese, “…” in English.
-  const film = title ? (locale === "ja" ? `『${title}』` : `“${title}”`) : anonymousFilm(locale);
+  const film = courtFilmLabel(title, locale);
   const stamp = courtText(locale, verdict.stamp);
   const art = portrait ? 535 : 414;
   const seal = <div style={{ display: "flex", alignSelf: portrait ? "center" : "flex-start",

@@ -70,6 +70,9 @@ export function courtImagePath(share: CourtShare, portrait = false) {
 }
 
 export const anonymousFilm = (locale: Locale) => courtText(locale, ["ある一本", "An unnamed film"]);
+/** The film as shown on the verdict: named films quoted as in the post (『…』 / “…”), unnamed ones plain. */
+export const courtFilmLabel = (title: string | null | undefined, locale: Locale) =>
+  title ? (locale === "ja" ? `『${title}』` : `“${title}”`) : anonymousFilm(locale);
 
 export function courtPost(share: CourtShare, movieTitle: string | null) {
   const { locale } = share;
