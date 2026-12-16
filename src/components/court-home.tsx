@@ -40,7 +40,6 @@ export function CourtHome({ initialJudge }: { initialJudge: CourtJudge }) {
             <span className="court-cover-cta">{courtText(locale, ["出廷する", "Enter the court"])}<small>{courtText(locale, ["全6問", "6 QUESTIONS"])} ↗</small></span>
           </div>
         </Link>
-        {/* Two editions share one cover, so the buttons are the links instead of the whole cover. */}
         <div className="court-cover club-cover">
           <div className="court-cover-label">DOD — 002 <span>COLLECTORS CLUB</span></div>
           <ClubArt pose="pile" priority />
@@ -53,6 +52,9 @@ export function CourtHome({ initialJudge }: { initialJudge: CourtJudge }) {
               </Link>
               <Link className="court-cover-cta club-cover-maniac" href={courtLocation("/club/maniac", locale, judge)}>
                 {courtText(locale, ["マニアック版", "Maniac"])}<small>{courtText(locale, ["全12問＋α", "12+ QUESTIONS"])} ↗</small>
+              </Link>
+              <Link className="court-cover-cta club-cover-results" href={courtLocation("/club/results", locale, judge)}>
+                {courtText(locale, ["みんなの診断結果を見る", "See everyone’s results"])}<span aria-hidden="true">↗</span>
               </Link>
             </div>
           </div>

@@ -131,7 +131,7 @@ function ClubResultView({ result, statsEnabled, submission, onReview, onRestart 
         "Severity measures how much you relate to collector habits. It is not a medical assessment or a ranking of how much you love film.",
       ])}</p>
     </ClubHabits>
-    {statsEnabled && <ClubStats mode="quick" resultIds={[result.id]} submission={submission} />}
+    {statsEnabled && <ClubStats selection={{ mode: "quick", resultIds: [result.id], submission }} />}
     <Link className="club-next" href={courtLocation("/court", locale, judge)}>
       <ClubArt pose="pile" />
       <span>

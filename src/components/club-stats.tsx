@@ -13,10 +13,11 @@ const editions = {
   maniac: { title: ["マニアック版", "Maniac Edition"], ids: maniacIds, members: maniacMembers },
 } as const;
 
-export function ClubStats({ mode, resultIds, submission }: {
-  mode: ClubMode; resultIds: readonly string[]; submission: ClubSubmission | null;
-}) {
+type Selection = { mode: ClubMode; resultIds: readonly string[]; submission: ClubSubmission | null };
+
+export function ClubStats({ selection }: { selection?: Selection }) {
   const { locale } = useLanguage();
+  const submission = selection?.submission;
   const [results, setResults] = useState<ClubResults | null>(null);
   const [failed, setFailed] = useState(false);
   const [retry, setRetry] = useState(0);
@@ -45,20 +46,22 @@ export function ClubStats({ mode, resultIds, submission }: {
 
   const number = new Intl.NumberFormat(locale);
   const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 });
+  const Heading = selection ? "h2" : "h1";
+  const EditionHeading = selection ? "h3" : "h2";
 
   return <section className="club-habits club-stats" aria-labelledby="club-stats-title">
-    <h2 id="club-stats-title">{clubText(locale, ["みんなの診断結果", "Everyone’s results"])}</h2>
+    <Heading id="club-stats-title">{clubText(locale, ["みんなの診断結果", "Everyone’s results"])}</Heading>
     {results ? <div className="club-stats-editions">
       {modes.map(edition => {
         const { total, counts } = results[edition];
         const { title, ids, members } = editions[edition];
         return <section key={edition} aria-labelledby={`club-stats-${edition}`}>
-          <h3 id={`club-stats-${edition}`}>{clubText(locale, title)}</h3>
+          <EditionHeading className="club-stats-edition-heading" id={`club-stats-${edition}`}>{clubText(locale, title)}</EditionHeading>
           <p>{total ? clubText(locale, [`全${number.format(total)}件の診断`, `${number.format(total)} completed checks`])
             : clubText(locale, ["まだ集計された結果がありません。", "No results recorded yet."])}</p>
           {total > 0 && <ul>
             {ids.map(id => {
-              const own = mode === edition && resultIds.includes(id);
+              const own = selection?.mode === edition && selection.resultIds.includes(id);
               const count = counts[id] ?? 0;
               const share = count / total;
               return <li key={id} data-deciding={own}>

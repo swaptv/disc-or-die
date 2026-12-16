@@ -113,7 +113,7 @@ function ResultView({ ids, score, points, statsEnabled, submission, onReview, on
       "重症度は基本12問の合計（24点満点）を％にした、映画収集あるあるへの共感度です。称号もその回答から選んでいます。医学的な評価でも、映画愛の優劣でもありません。",
       "Severity is your total on the twelve main questions (out of 24) as a percentage: how much you relate to collector habits. Your title comes from the same answers. It is not a medical assessment or a ranking of how much you love film.",
     ])}</p>
-    {statsEnabled && <ClubStats mode="maniac" resultIds={ids} submission={submission} />}
+    {statsEnabled && <ClubStats selection={{ mode: "maniac", resultIds: ids, submission }} />}
     <Link className="club-next" href={courtLocation("/court", locale, judge)}>
       <ClubArt pose="pile" />
       <span>

@@ -19,16 +19,16 @@ export function ClubArt({ pose, priority = false }: { pose: ClubPose; priority?:
     alt="" loading={priority ? "eager" : "lazy"} unoptimized />;
 }
 
-/** Switches between the quick check and the maniac edition before the first answer. */
-export function ClubModes({ current, locale }: { current: "quick" | "maniac"; locale: Locale }) {
+export function ClubModes({ current, locale }: { current: "quick" | "maniac" | "results"; locale: Locale }) {
   const judge = useCourtJudge();
   const modes = [
     { key: "quick", path: "/club", name: ["簡易版", "Quick"], size: ["全10問", "10 questions"] },
     { key: "maniac", path: "/club/maniac", name: ["マニアック版", "Maniac"], size: ["全12問＋追加最大3問", "12 + up to 3 tie-breakers"] },
+    { key: "results", path: "/club/results", name: ["みんなの診断結果", "Everyone’s results"] },
   ] as const;
-  return <nav className="club-modes" aria-label={clubText(locale, ["診断の種類", "Check type"])}>
+  return <nav className="club-modes" aria-label={clubText(locale, ["映画コレクター重症度診断", "Film Collector Severity Check"])}>
     {modes.map(mode => {
-      const label = <><strong>{clubText(locale, mode.name)}</strong><small>{clubText(locale, mode.size)}</small></>;
+      const label = <><strong>{clubText(locale, mode.name)}</strong>{"size" in mode && <small>{clubText(locale, mode.size)}</small>}</>;
       return mode.key === current
         ? <span key={mode.key} aria-current="page">{label}</span>
         : <Link key={mode.key} href={courtLocation(mode.path, locale, judge)}>{label}</Link>;
