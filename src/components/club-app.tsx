@@ -9,7 +9,8 @@ import {
   type ClubAnswer, type ClubAnswers, type ClubResult,
 } from "@/lib/club";
 import { clubImagePath, clubPost, clubShareParams, type ClubShare } from "@/lib/club-share";
-import { readQuickClubSession, saveClubSession } from "@/lib/club-session";
+import type { QuickSubmission } from "@/lib/club-results";
+import { nextClubAttempt, readQuickClubSession, saveClubSession } from "@/lib/club-session";
 import { courtLocation, type CourtJudge } from "@/lib/court-judge";
 import { siteOrigin } from "@/lib/court-share";
 import { BASE_PATH } from "@/lib/base-path";
@@ -18,7 +19,7 @@ import { ClubArt, ClubCard, ClubHabits, ClubModes } from "./club-card";
 import { ImageShareButton } from "./court-result";
 import { useCourtJudge } from "./court-shell";
 import { ClubSessionShell } from "./club-session-shell";
-import { ClubStats, type ClubSubmission } from "./club-stats";
+import { ClubStats } from "./club-stats";
 import { useLanguage } from "./language-provider";
 
 const total = clubQuestions.length;
@@ -111,8 +112,8 @@ export function ClubShareDialog({ query, post, portrait, note, children }: {
   </>;
 }
 
-function ClubResultView({ result, submission, onReview, onRestart }: {
-  result: ClubResult; submission: ClubSubmission | null; onReview: () => void; onRestart: () => void;
+function ClubResultView({ result, statsEnabled, submission, onReview, onRestart }: {
+  result: ClubResult; statsEnabled: boolean; submission: QuickSubmission | null; onReview: () => void; onRestart: () => void;
 }) {
   const { locale } = useLanguage();
   const judge = useCourtJudge();
@@ -130,7 +131,7 @@ function ClubResultView({ result, submission, onReview, onRestart }: {
         "Severity measures how much you relate to collector habits. It is not a medical assessment or a ranking of how much you love film.",
       ])}</p>
     </ClubHabits>
-    {submission && <ClubStats key={submission.revision} submission={submission} />}
+    {statsEnabled && <ClubStats mode="quick" resultIds={[result.id]} submission={submission} />}
     <Link className="club-next" href={courtLocation("/court", locale, judge)}>
       <ClubArt pose="pile" />
       <span>
@@ -163,7 +164,7 @@ function ClubFlow({ judge, statsEnabled }: { judge: CourtJudge; statsEnabled: bo
   const [step, setStep] = useState(saved ? total - 1 : 0);
   const [answers, setAnswers] = useState<(ClubAnswer | undefined)[]>(saved?.answers ?? []);
   const [finished, setFinished] = useState(saved !== null);
-  const [submission, setSubmission] = useState<ClubSubmission | null>(saved?.submission ?? null);
+  const [submission, setSubmission] = useState(saved?.submission ?? null);
   const lastPointerAnswer = useRef(-Infinity);
   const content = useRef<HTMLDivElement>(null);
   const result = finished ? evaluateClub(answers) : null;
@@ -185,10 +186,9 @@ function ClubFlow({ judge, statsEnabled }: { judge: CourtJudge; statsEnabled: bo
     if (step === total - 1) {
       const result = evaluateClub(next);
       if (!result) return;
-      const attemptId = submission?.attemptId ?? window.crypto?.randomUUID?.();
-      const attempt = attemptId ? { attemptId, revision: (submission?.revision ?? 0) + 1 } : null;
+      const attempt = nextClubAttempt(submission);
       saveClubSession("quick", { answers: next, attempt });
-      setSubmission(attempt && { ...attempt, resultId: result.id });
+      setSubmission(attempt && { ...attempt, mode: "quick", resultId: result.id });
       setFinished(true);
       trackResult("club");
     }
@@ -196,7 +196,7 @@ function ClubFlow({ judge, statsEnabled }: { judge: CourtJudge; statsEnabled: bo
   }
 
   return <div ref={content}>
-    {result ? <ClubResultView result={result} submission={statsEnabled ? submission : null}
+    {result ? <ClubResultView result={result} statsEnabled={statsEnabled} submission={submission}
       onReview={() => { setStep(total - 1); setFinished(false); }}
       onRestart={() => { saveClubSession("quick", null); setAnswers([]); setStep(0); setFinished(false); setSubmission(null); }} />
       : <ClubQuestion key={step} step={step} answers={answers} onAnswer={answer}

@@ -1,8 +1,7 @@
 import { evaluateClub, type ClubAnswer } from "./club.ts";
 import { maniacProgress, maniacQuestionCount } from "./club-maniac.ts";
+import { readClubAttempt, type ClubAttempt, type ClubMode, type ManiacSubmission, type QuickSubmission } from "./club-results.ts";
 
-type ClubMode = "quick" | "maniac";
-type ClubAttempt = { attemptId: string; revision: number };
 const key = (mode: ClubMode) => `disc-or-die:club:${mode}:result:v1`;
 
 function readSession(mode: ClubMode): Record<string, unknown> | null {
@@ -15,12 +14,9 @@ function readSession(mode: ClubMode): Record<string, unknown> | null {
   }
 }
 
-function readAttempt(value: unknown): ClubAttempt | null {
-  if (!value || typeof value !== "object" || !("attemptId" in value) || !("revision" in value)) return null;
-  const { attemptId, revision } = value;
-  if (typeof attemptId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(attemptId)
-    || typeof revision !== "number" || !Number.isInteger(revision) || revision < 1 || revision > 2_147_483_647) return null;
-  return { attemptId, revision };
+export function nextClubAttempt(previous: ClubAttempt | null): ClubAttempt | null {
+  const attemptId = previous?.attemptId ?? window.crypto?.randomUUID?.();
+  return attemptId ? { attemptId, revision: (previous?.revision ?? 0) + 1 } : null;
 }
 
 export function readQuickClubSession() {
@@ -29,8 +25,9 @@ export function readQuickClubSession() {
   const answers = data.answers as ClubAnswer[];
   const result = evaluateClub(answers);
   if (!result) return null;
-  const attempt = readAttempt(data.attempt);
-  return { answers, submission: attempt && { ...attempt, resultId: result.id } };
+  const attempt = readClubAttempt(data.attempt);
+  const submission: QuickSubmission | null = attempt && { ...attempt, mode: "quick", resultId: result.id };
+  return { answers, submission };
 }
 
 export function readManiacClubSession() {
@@ -40,7 +37,9 @@ export function readManiacClubSession() {
   const ties = data.ties as number[];
   const progress = maniacProgress(answers, ties);
   if (!progress?.done || progress.steps.length !== ties.length) return null;
-  return { answers, ties, step: maniacQuestionCount + progress.steps.length };
+  const attempt = readClubAttempt(data.attempt);
+  const submission: ManiacSubmission | null = attempt && { ...attempt, mode: "maniac", resultIds: progress.ids };
+  return { answers, ties, step: maniacQuestionCount + progress.steps.length, submission };
 }
 
 export function saveClubSession(mode: ClubMode, data: object | null) {

@@ -107,6 +107,12 @@ html[lang="ja"] .club-title, html[lang="ja"] .club-card .court-remark { word-bre
 .club-stats li { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; font-size: 14px; }
 .club-stats .club-bar { grid-column: 1 / -1; grid-row: 2; height: 7px; }
 .club-stat-value { font-variant-numeric: tabular-nums; text-align: right; }
+.club-stats-editions { display: grid; gap: 24px; }
+.club-stats-editions h3 { margin: 0; font-size: 16px; font-weight: 900; }
+.club-stats-editions p { margin: 3px 0 0; }
+@media (min-width: 720px) {
+  .club-stats-editions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
 .club-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 18px; }
 .club-modes > * {

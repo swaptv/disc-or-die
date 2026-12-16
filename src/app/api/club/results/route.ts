@@ -1,36 +1,48 @@
-import { clubMemberIds, isClubMemberId } from "@/lib/club";
+import { clubMemberIds } from "@/lib/club";
+import { readClubSubmission, type ClubResults, type ClubSubmission } from "@/lib/club-results";
 import { clubStatsConfig } from "@/lib/club-stats-server";
 
-const attemptPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const unavailable = () => Response.json({ error: "unavailable" }, { status: 503 });
+
+export async function GET() {
+  const config = clubStatsConfig();
+  return config ? clubResults(config) : unavailable();
+}
 
 export async function POST(request: Request) {
   const config = clubStatsConfig();
-  if (!config) return Response.json({ error: "unavailable" }, { status: 503 });
+  if (!config) return unavailable();
 
   if (request.headers.get("content-type")?.split(";")[0].trim() !== "application/json") {
     return Response.json({ error: "invalid content type" }, { status: 415 });
   }
   const input: unknown = await request.json().catch(() => null);
-  if (!input || typeof input !== "object" || !("attemptId" in input) || !("resultId" in input) || !("revision" in input)
-    || typeof input.attemptId !== "string" || !attemptPattern.test(input.attemptId)
-    || typeof input.resultId !== "string" || !isClubMemberId(input.resultId)
-    || typeof input.revision !== "number" || !Number.isInteger(input.revision) || input.revision < 1 || input.revision > 2_147_483_647) {
-    return Response.json({ error: "invalid result" }, { status: 400 });
-  }
+  const submission = readClubSubmission(input);
+  if (!submission) return Response.json({ error: "invalid result" }, { status: 400 });
+  const legacy = !!input && typeof input === "object" && !("mode" in input);
+  return clubResults(config, submission, legacy);
+}
 
+async function clubResults(config: NonNullable<ReturnType<typeof clubStatsConfig>>, submission?: ClubSubmission, legacy = false) {
   try {
-    const response = await fetch(new URL("/rest/v1/rpc/record_disc_or_die_club_result", config.url), {
+    const rpc = submission ? "record_disc_or_die_collector_result" : "get_disc_or_die_collector_results";
+    const response = await fetch(new URL(`/rest/v1/rpc/${rpc}`, config.url), {
       method: "POST",
       headers: { apikey: config.secretKey, "Content-Type": "application/json" },
-      body: JSON.stringify({ attempt: input.attemptId, member: input.resultId, result_revision: input.revision }),
+      body: JSON.stringify(submission ? {
+        edition: submission.mode,
+        attempt: submission.attemptId,
+        titles: submission.mode === "quick" ? [submission.resultId] : submission.resultIds,
+        result_revision: submission.revision,
+      } : {}),
       cache: "no-store",
       signal: AbortSignal.timeout(5000),
     });
     if (!response.ok) throw new Error(`Supabase HTTP ${response.status}`);
-    const rows: { member_id: string; total: number }[] = await response.json();
-    const totals = new Map(rows.map(row => [row.member_id, row.total]));
-    return Response.json({ counts: clubMemberIds.map(id => ({ id, count: totals.get(id) ?? 0 })) });
+    const results: ClubResults = await response.json();
+    const data = legacy ? { counts: clubMemberIds.map(id => ({ id, count: results.quick.counts[id] ?? 0 })) } : results;
+    return Response.json(data, { headers: { "Cache-Control": "no-store" } });
   } catch {
-    return Response.json({ error: "unavailable" }, { status: 503 });
+    return unavailable();
   }
 }
