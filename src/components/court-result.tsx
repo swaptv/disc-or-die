@@ -190,7 +190,7 @@ export function CourtResult({
     </div>
     {(after === "contempt" || (after === "closed" && allowed)) && <ShopLinks title={movie.title} shops={shops} amazonFallback
       hint="「{title}」のDVD・Blu-rayを別タブで検索します。" />}
-    <div className="court-result-actions">
+    <div className="court-result-actions court-result-nav">
       <button type="button" className="back" onClick={onReview}>{courtText(locale, ["← 回答を見直す", "← Review answers"])}</button>
       <button type="button" className={after === "closed" ? "primary" : "back"} onClick={onRestart}>{courtText(locale, ["別の一本", "Try another film"])} ↗</button>
     </div>

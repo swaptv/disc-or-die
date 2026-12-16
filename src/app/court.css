@@ -190,6 +190,7 @@ html[lang="en"] .court-stamp { font-size: clamp(15px, 3.5vw, 29px); overflow-wra
 .court-wide { width: 100%; margin-top: 16px; }
 .court-result-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .court-result-actions > * { flex: 1 1 auto; justify-content: center; }
+.court-result-nav { margin-top: 28px; }
 .court-result-actions .secondary, .court-share-actions .secondary { min-height: 46px; padding: 8px 12px; font-size: 15px; }
 .court-result-actions .back { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 0; padding: 10px 14px; border: 1px solid #777b6b; background: #1c1d18; color: var(--paper); font-size: 15px; font-weight: 700; }
 .court-result-actions .back:hover { background: #292b23; border-color: var(--paper); }
