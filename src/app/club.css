@@ -101,3 +101,9 @@ html[lang="ja"] .club-title, html[lang="ja"] .club-card .court-remark { word-bre
   .club-habits li { grid-template-columns: minmax(0, 1fr) 3em; }
   .club-bar { grid-column: 1 / -1; grid-row: 2; }
 }
+
+.club-stats { border-top: 1px solid #5c5e56; padding-top: 20px; }
+.club-stats ul { margin-top: 12px; gap: 14px; }
+.club-stats li { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; font-size: 14px; }
+.club-stats .club-bar { grid-column: 1 / -1; grid-row: 2; height: 7px; }
+.club-stat-value { font-variant-numeric: tabular-nums; text-align: right; }

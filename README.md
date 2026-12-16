@@ -50,7 +50,13 @@ pnpm start
 
 Vercelプロジェクトに `discordie.swaptv.tokyo` を追加し、お名前.com DNSでVercelが案内するCNAMEレコードを設定します。DNSの反映後、VercelがSSL証明書を自動発行します。
 
-このリポジトリをGitHubへpushし、Vercelの「Add New → Project」でimportします。Framework PresetはNext.js、Root Directoryはリポジトリ直下。TMDBを有効にする場合はSettings → Environment Variablesに`TMDB_READ_ACCESS_TOKEN`を登録し、対象環境を選択して再デプロイしてください。DBの設定は不要です。公開費用はVercelプランの利用条件・上限に依存します。
+このリポジトリをGitHubへpushし、Vercelの「Add New → Project」でimportします。Framework PresetはNext.js、Root Directoryはリポジトリ直下。TMDBを有効にする場合はSettings → Environment Variablesに`TMDB_READ_ACCESS_TOKEN`を登録し、対象環境を選択して再デプロイしてください。公開費用はVercelプランの利用条件・上限に依存します。
+
+## 映画コレクター重症度診断の集計（Supabase）
+
+診断の結果画面に、会員証12種の件数と割合を表示します。1回の診断につき1件を記録し、回答を見直すと同じ1件の結果を更新します。「もう一度診断する」から完了した診断は新しい1件です。共有ページの閲覧は集計に含みません。Supabaseに保存するのは診断ごとのランダムなID、会員証番号、更新順です。個別の回答や重症度の点数は送信しません。
+
+有効にするには [`supabase/migrations/`](supabase/migrations/) の集計用マイグレーションを適用し、同じプロジェクトのURLを `SUPABASE_URL`、Secret key（`sb_secret_…`）を `SUPABASE_SECRET_KEY` に設定します。本番はVercelのProduction環境に設定して再デプロイします。ローカル検証では別のSupabaseプロジェクトを用意し、その値を `.env.local` に設定します。環境変数が未設定でも診断は利用できます。集計の記録と表示は設定後に始まります。
 
 ## 利用状況の解析（PostHog）
 

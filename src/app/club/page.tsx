@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ClubApp } from "@/components/club-app";
 import { LanguageProvider } from "@/components/language-provider";
 import type { QueryParams } from "@/lib/court-share";
+import { clubStatsConfig } from "@/lib/club-stats-server";
 import { courtJudge } from "@/lib/court-judge";
 import { requestLocale } from "@/lib/locale-server";
 
@@ -17,5 +18,5 @@ export async function generateMetadata({ searchParams }: ClubProps): Promise<Met
 export default async function ClubPage({ searchParams }: ClubProps) {
   const query = await searchParams;
   const locale = await requestLocale(query.lang);
-  return <LanguageProvider initialLocale={locale}><ClubApp judge={courtJudge(query.judge)} /></LanguageProvider>;
+  return <LanguageProvider initialLocale={locale}><ClubApp judge={courtJudge(query.judge)} statsEnabled={clubStatsConfig() !== null} /></LanguageProvider>;
 }

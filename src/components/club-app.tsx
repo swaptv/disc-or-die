@@ -16,6 +16,7 @@ import type { Locale } from "@/lib/i18n";
 import { ClubArt, ClubCard, ClubHabits } from "./club-card";
 import { ImageShareButton } from "./court-result";
 import { CourtShell, useCourtJudge } from "./court-shell";
+import { ClubStats, type ClubSubmission } from "./club-stats";
 import { useLanguage } from "./language-provider";
 
 const total = clubQuestions.length;
@@ -107,7 +108,9 @@ function ClubShareDialog({ share }: { share: ClubShare }) {
   </>;
 }
 
-function ClubResultView({ result, onReview, onRestart }: { result: ClubResult; onReview: () => void; onRestart: () => void }) {
+function ClubResultView({ result, submission, onReview, onRestart }: {
+  result: ClubResult; submission: ClubSubmission | null; onReview: () => void; onRestart: () => void;
+}) {
   const { locale } = useLanguage();
   const judge = useCourtJudge();
   const share: ClubShare = { id: result.id, score: result.score, axes: result.axes, locale, ...(judge === "dog" ? { judge } : {}) };
@@ -121,6 +124,7 @@ function ClubResultView({ result, onReview, onRestart }: { result: ClubResult; o
         "Severity measures how much you relate to collector habits. It is not a medical assessment or a ranking of how much you love film.",
       ])}</p>
     </ClubHabits>
+    {submission && <ClubStats key={submission.revision} submission={submission} />}
     <Link className="club-next" href={courtLocation("/court", locale, judge)}>
       <ClubArt pose="pile" />
       <span>
@@ -135,12 +139,13 @@ function ClubResultView({ result, onReview, onRestart }: { result: ClubResult; o
   </section>;
 }
 
-export function ClubApp({ judge }: { judge: CourtJudge }) {
+export function ClubApp({ judge, statsEnabled }: { judge: CourtJudge; statsEnabled: boolean }) {
   const { locale } = useLanguage();
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<(ClubAnswer | undefined)[]>([]);
   const [finished, setFinished] = useState(false);
+  const [submission, setSubmission] = useState<ClubSubmission | null>(null);
   const lastPointerAnswer = useRef(-Infinity);
   const content = useRef<HTMLDivElement>(null);
   const result = finished ? evaluateClub(answers) : null;
@@ -162,15 +167,22 @@ export function ClubApp({ judge }: { judge: CourtJudge }) {
     if (step === total - 1) {
       setFinished(true);
       trackResult("club");
+      if (statsEnabled && typeof window.crypto?.randomUUID === "function") {
+        const result = evaluateClub(next);
+        if (result) {
+          const attemptId = submission?.attemptId ?? window.crypto.randomUUID();
+          setSubmission(previous => ({ attemptId, resultId: result.id, revision: (previous?.revision ?? 0) + 1 }));
+        }
+      }
     }
     else setStep(step + 1);
   }
 
   return <CourtShell judge={judge}>
     <div ref={content}>
-      {result ? <ClubResultView result={result}
+      {result ? <ClubResultView result={result} submission={submission}
         onReview={() => { setStep(total - 1); setFinished(false); }}
-        onRestart={() => { setAnswers([]); setStep(0); setFinished(false); }} />
+        onRestart={() => { setAnswers([]); setStep(0); setFinished(false); setSubmission(null); }} />
         : <ClubQuestion key={step} step={step} answers={answers} onAnswer={answer}
           onBack={() => { if (step) setStep(step - 1); else router.push(courtLocation("/", locale, judge)); }} />}
     </div>
