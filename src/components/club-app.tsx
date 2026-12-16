@@ -11,15 +11,17 @@ import {
 import { clubImagePath, clubPost, clubShareParams, type ClubShare } from "@/lib/club-share";
 import type { QuickSubmission } from "@/lib/club-results";
 import { nextClubAttempt, readQuickClubSession, saveClubSession } from "@/lib/club-session";
-import { courtLocation, type CourtJudge } from "@/lib/court-judge";
+import { courtLocation, courtNewHearingLocation, courtNewLocation, type CourtJudge } from "@/lib/court-judge";
 import { siteOrigin } from "@/lib/court-share";
 import { BASE_PATH } from "@/lib/base-path";
 import type { Locale } from "@/lib/i18n";
+import { copyText } from "@/lib/copy-text";
 import { ClubArt, ClubCard, ClubHabits, ClubModes } from "./club-card";
 import { ImageShareButton } from "./court-result";
 import { useCourtJudge } from "./court-shell";
-import { ClubSessionShell } from "./club-session-shell";
+import { ClubSessionShell, useDropFreshParam } from "./club-session-shell";
 import { ClubStats } from "./club-stats";
+import { Film30Banner } from "./film30-banner";
 import { useLanguage } from "./language-provider";
 
 const total = clubQuestions.length;
@@ -69,19 +71,13 @@ export function ClubShareDialog({ query, post, portrait, note, children }: {
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const [origin, setOrigin] = useState(siteOrigin);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<"done" | "failed" | false>(false);
   const [open, setOpen] = useState(false);
   const publicUrl = `${origin}${BASE_PATH}/share?${query}`;
   const xUrl = `https://twitter.com/intent/tweet?${new URLSearchParams({ text: post, url: publicUrl })}`;
 
   async function copy() {
-    try {
-      await navigator.clipboard.writeText(publicUrl);
-      setCopied(true);
-    } catch {
-      const input = dialog.current?.querySelector("input[readonly]");
-      if (input instanceof HTMLInputElement) { input.focus(); input.select(); }
-    }
+    setCopied(await copyText(publicUrl) ? "done" : "failed");
   }
 
   return <>
@@ -105,9 +101,7 @@ export function ClubShareDialog({ query, post, portrait, note, children }: {
         <button type="button" className="secondary" onClick={() => void copy()}>{clubText(locale, ["リンクをコピー", "Copy link"])}</button>
         {open && <ImageShareButton key={portrait} imagePath={portrait} filename="disc-or-die-club.png" text={`${post}\n${publicUrl}`} />}
       </div>
-      <label htmlFor="club-share-url">{clubText(locale, ["共有リンク", "Share link"])}</label>
-      <input id="club-share-url" value={publicUrl} readOnly onFocus={event => event.currentTarget.select()} />
-      <p role="status" className="fine-print">{copied && clubText(locale, ["リンクをコピーしました。", "Link copied."])}</p>
+      <p role="status" className="fine-print">{copied && clubText(locale, copied === "done" ? ["リンクをコピーしました。", "Link copied."] : ["コピーできませんでした。「Xで投稿」をお使いください。", "The link could not be copied. Use “Post on X” instead."])}</p>
     </dialog>
   </>;
 }
@@ -132,14 +126,14 @@ function ClubResultView({ result, statsEnabled, submission, onReview, onRestart 
       ])}</p>
     </ClubHabits>
     {statsEnabled && <ClubStats selection={{ mode: "quick", resultIds: [result.id], submission }} />}
-    <Link className="club-next" href={courtLocation("/club/maniac", locale, judge)}>
+    <Link className="club-next" href={courtNewLocation("/club/maniac", locale, judge)}>
       <ClubArt pose="inspect" />
       <span>
         <strong>{clubText(locale, ["もっと細かく診断する？", "Want a closer look?"])}</strong>
         <small>{clubText(locale, ["マニアック版（全12問）に進む", "Try the Maniac Edition (12 questions)"])} ↗</small>
       </span>
     </Link>
-    <Link className="club-next" href={courtLocation("/court", locale, judge)}>
+    <Link className="club-next" href={courtNewHearingLocation(locale, judge)}>
       <ClubArt pose="pile" />
       <span>
         <strong>{clubText(locale, ["この棚に、もう一本？", "One more for the shelf?"])}</strong>
@@ -150,17 +144,28 @@ function ClubResultView({ result, statsEnabled, submission, onReview, onRestart 
       <button type="button" className="back" onClick={onReview}>{clubText(locale, ["← 回答を見直す", "← Review answers"])}</button>
       <button type="button" className="back" onClick={onRestart}>{clubText(locale, ["もう一度診断する", "Take it again"])} ↻</button>
     </div>
+    <Film30Banner locale={locale} />
   </section>;
 }
 
-export function ClubApp({ judge, statsEnabled }: { judge: CourtJudge; statsEnabled: boolean }) {
-  return <ClubSessionShell judge={judge}><ClubFlow judge={judge} statsEnabled={statsEnabled} /></ClubSessionShell>;
+type ClubAppProps = { judge: CourtJudge; statsEnabled: boolean; fresh?: boolean };
+
+export function ClubApp(props: ClubAppProps) {
+  return <ClubSessionShell judge={props.judge}><ClubFlow {...props} /></ClubSessionShell>;
 }
 
-function ClubFlow({ judge, statsEnabled }: { judge: CourtJudge; statsEnabled: boolean }) {
+/** A link that asks for a fresh check discards the result saved in this tab. */
+function restorableSession(fresh: boolean) {
+  if (!fresh) return readQuickClubSession();
+  saveClubSession("quick", null);
+  return null;
+}
+
+function ClubFlow({ judge, statsEnabled, fresh = false }: ClubAppProps) {
   const { locale } = useLanguage();
   const router = useRouter();
-  const [saved] = useState(readQuickClubSession);
+  const [saved] = useState(() => restorableSession(fresh));
+  useDropFreshParam(fresh);
   const [step, setStep] = useState(saved ? total - 1 : 0);
   const [answers, setAnswers] = useState<(ClubAnswer | undefined)[]>(saved?.answers ?? []);
   const [finished, setFinished] = useState(saved !== null);

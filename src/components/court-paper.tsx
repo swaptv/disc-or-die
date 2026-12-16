@@ -14,10 +14,11 @@ export function CourtArt({ pose, priority = false }: { pose: JudgePose; priority
     alt="" loading={priority ? "eager" : "lazy"} unoptimized />;
 }
 
-export function CourtSpeech({ text, pose, locale, contempt = false }: {
-  text: CourtDialogue; pose: JudgePose; locale: Locale; contempt?: boolean;
+/** The judge speaking. `live` (or `contempt`) announces a line that appears in response to the visitor. */
+export function CourtSpeech({ text, pose, locale, contempt = false, live = false }: {
+  text: CourtDialogue; pose: JudgePose; locale: Locale; contempt?: boolean; live?: boolean;
 }) {
-  return <div className={contempt ? "court-speech court-contempt" : "court-speech"} role={contempt ? "status" : undefined}>
+  return <div className={contempt ? "court-speech court-contempt" : "court-speech"} role={contempt || live ? "status" : undefined}>
     <CourtArt pose={pose} />
     <p lang={locale}>{locale === "ja" ? text[0].map(phrase => <span className="court-phrase" key={phrase}>{phrase}</span>) : text[1]}</p>
   </div>;

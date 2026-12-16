@@ -82,7 +82,7 @@ a.court-cover:hover h2 { text-decoration: underline; text-underline-offset: .13e
 .club-cover-ctas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
 .club-cover-ctas .court-cover-cta { flex: 1 1 172px; margin-top: 0; white-space: nowrap; }
 .club-cover .club-cover-maniac { background: var(--court-red); color: var(--court-ink); }
-.club-cover .club-cover-results { flex-basis: 100%; background: transparent; color: var(--court-ink); border: 1px solid; }
+.court-cover .club-cover-results { flex-basis: 100%; background: transparent; color: var(--court-ink); border: 1px solid; }
 .club-cover-ctas .court-cover-cta:hover { text-decoration: underline; text-underline-offset: .13em; }
 
 .court-flow, .court-form {
@@ -190,11 +190,11 @@ html[lang="en"] .court-stamp { font-size: clamp(15px, 3.5vw, 29px); overflow-wra
 .court-wide { width: 100%; margin-top: 16px; }
 .court-result-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .court-result-actions > * { flex: 1 1 auto; justify-content: center; }
+.court-result-nav { margin-top: 28px; }
 .court-result-actions .secondary, .court-share-actions .secondary { min-height: 46px; padding: 8px 12px; font-size: 15px; }
 .court-result-actions .back { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 0; padding: 10px 14px; border: 1px solid #777b6b; background: #1c1d18; color: var(--paper); font-size: 15px; font-weight: 700; }
 .court-result-actions .back:hover { background: #292b23; border-color: var(--paper); }
-.court-notice { padding: 11px 14px; border-left: 3px solid var(--court-red); margin: 12px 0 0; }
-.court-contempt { margin-top: 12px; }
+.court-replies:not(:empty) { display: grid; gap: 12px; margin-top: 12px; }
 .court-return { margin-top: -20px; }
 .court-return a { justify-content: center; }
 .court-dialog {
@@ -227,8 +227,6 @@ html[lang="en"] .court-stamp { font-size: clamp(15px, 3.5vw, 29px); overflow-wra
 .court-image-share button:disabled { opacity: .5; cursor: default; }
 .court-image-share .fine-print { grid-column: 1 / -1; margin: 0; }
 .court-image-share .fine-print:empty { display: none; }
-.court-dialog input[readonly] { width: 100%; padding: 8px 10px; border: 1px solid #64665b; }
-.court-dialog > label[for="court-share-url"] { margin: 12px 0 5px; font-size: 14px; }
 @media (max-width: 760px) {
   .court-covers { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .court-cover .court-art { width: min(60%, 255px); margin: -4px auto 0; }
@@ -240,4 +238,60 @@ html[lang="en"] .court-stamp { font-size: clamp(15px, 3.5vw, 29px); overflow-wra
   .court-shell .site-header { gap: 8px; }
   .court-shell .wordmark { font-size: 18px; }
   .court-share-actions { grid-template-columns: 1fr; }
+}
+
+.court-docket-link { display: flex; align-items: center; justify-content: space-between; min-height: 48px; margin-top: 16px; padding: 10px 14px; border: 1px solid #777b6b; font-weight: 800; }
+.court-docket-link:hover { background: #292b23; border-color: var(--paper); }
+.court-docket h1 { margin: 0 0 10px; font-size: clamp(24px, 4vw, 40px); font-weight: 900; }
+.court-docket-lead { margin: 0 0 6px; line-height: 1.7; }
+.court-docket-summary { margin: 0 0 14px; color: #d1cec6; font-size: 14px; font-weight: 750; }
+.docket-list { padding: 0; margin: 0; list-style: none; border-top: 1px solid #5c5e56; }
+.docket-entry { position: relative; --poster-width: clamp(104px, 30vw, 144px); display: grid; grid-template-columns: 2.2em var(--poster-width) minmax(0, 1fr); gap: 12px; align-items: start; padding: 14px 0; border-bottom: 1px solid #5c5e56; }
+.docket-rank { padding-top: 2px; color: var(--court-red); font-size: 13px; font-weight: 900; }
+.docket-film-link::after { content: ""; position: absolute; inset: 0; }
+.docket-film-link:focus-visible { outline: none; }
+.docket-film-link:focus-visible::after { outline: 2px solid var(--court-red); outline-offset: -2px; }
+.docket-entry:has(.docket-film-link:hover) { background: #1c1d18; }
+.docket-film-link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+.docket-entry:has(.docket-film-link:hover) .docket-film-link { text-decoration-thickness: 2px; }
+.docket-hear { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; margin-top: 12px; padding: 6px 16px; background: var(--court-red); color: var(--court-ink); font-size: 13px; font-weight: 850; line-height: 1.3; text-align: center; }
+.docket-hear:hover { background: #ff654c; }
+.docket-poster { display: block; width: var(--poster-width); height: auto; aspect-ratio: 2 / 3; object-fit: cover; background: #2b2920; }
+.docket-body { min-width: 0; }
+.docket-body h2 { margin: 0; font-size: 17px; line-height: 1.4; font-weight: 900; overflow-wrap: anywhere; }
+.docket-meta { margin: 2px 0 0; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.docket-meta:empty { display: none; }
+.docket-count { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; margin: 8px 0 0; font-size: 13px; font-variant-numeric: tabular-nums; }
+.docket-count span { color: #d1cec6; }
+.docket-track { height: 4px; margin-top: 5px; background: #474942; }
+.docket-track span { display: block; height: 100%; background: var(--court-red); }
+.docket-stamps { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 9px 0 0; list-style: none; }
+.docket-stamps li { padding: 2px 8px; border: 1px solid #777b6b; font-size: 12px; font-weight: 750; }
+.docket-stamps li[data-allowed="true"] { border-color: var(--court-red); }
+.docket-stamps span { margin-left: 2px; font-variant-numeric: tabular-nums; color: #d1cec6; }
+
+/* Sister-site banner: 30 FILM CHALLENGE's own white card and blue button, so it reads as a different site. */
+.film30-banner { margin-top: 24px; border-radius: 14px; background: #fff; color: #15171c; overflow: hidden; }
+.film30-banner a { color: inherit; }
+.film30-banner-main { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "sheet copy" "lead lead" "cta cta"; align-items: center; gap: 12px 16px; padding: 16px; }
+.film30-sheet { grid-area: sheet; }
+.film30-banner-copy { grid-area: copy; }
+.film30-banner-lead { grid-area: lead; color: #4b505c; font-size: 14px; line-height: 1.5; }
+.film30-banner-lead > span { display: inline-block; }
+.film30-banner-cta { grid-area: cta; }
+.film30-sheet { display: grid; grid-template-columns: repeat(3, var(--film30-poster)); --film30-poster: clamp(34px, 11.5vw, 44px); gap: 4px; padding: 6px; border-radius: 6px; background: #eef0f5; transform: rotate(-4deg); box-shadow: 0 2px 6px rgb(0 0 0 / .14); }
+.film30-sheet > * { display: grid; place-items: center; width: var(--film30-poster); height: calc(var(--film30-poster) * 1.5); border-radius: 2px; background: #c9cfdc; color: #fff; font: 800 11px/1 Arial, sans-serif; font-style: normal; object-fit: cover; }
+.film30-sheet i:nth-child(2) { background: #2b45b8; }
+.film30-banner-copy { display: grid; gap: 3px; min-width: 0; }
+.film30-banner-copy small { color: #2b45b8; font-size: 11px; font-weight: 800; letter-spacing: .04em; }
+.film30-banner-copy strong { font-size: clamp(15px, 4.6vw, 19px); font-weight: 900; letter-spacing: -.01em; line-height: 1.2; }
+.film30-banner-cta { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; border-radius: 999px; background: #2b45b8; color: #fff; font-size: 15px; font-weight: 800; }
+.film30-banner-main:hover .film30-banner-cta { background: #3a55d0; }
+.film30-banner-film { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px; padding: 10px 16px; border-top: 1px solid #e3e6ee; color: #2b45b8 !important; font-size: 14px; font-weight: 800; overflow-wrap: anywhere; }
+.film30-banner-film:hover { background: #f3f5fb; }
+@media (min-width: 640px) {
+  .film30-banner-main { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "sheet copy cta" "sheet lead cta"; row-gap: 4px; }
+  .film30-banner-copy { align-self: end; }
+  .film30-banner-lead { align-self: start; }
+  .film30-banner-cta { padding: 0 24px; }
 }

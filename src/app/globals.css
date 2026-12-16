@@ -87,7 +87,7 @@ button:disabled { opacity: .55; cursor: wait; }
 .movie-match { border: 0; background: #1a1c17; color: var(--paper); display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 20px; padding: 17px; text-align: left; min-height: 78px; }
 .movie-match:hover, .movie-match:focus-visible { background: #2b2920; }
 .movie-match:focus-visible { outline-offset: -3px; }
-.movie-match > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.match-poster { flex: none; display: block; width: 40px; height: 60px; object-fit: cover; background: #2b2920; }.match-title { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .movie-match strong { display: block; font-size: 16px; }
 .movie-match small { display: block; font-size: 14px; color: var(--muted); margin-top: 6px; }
 .match-year { font-family: monospace; font-size: 14px; white-space: nowrap; color: var(--muted); }

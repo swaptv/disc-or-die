@@ -1,10 +1,4 @@
-/* 積盤予報 / Disc Forecast. pen.woff2 is Zen Kurenaido subset to the Japanese lines in src/lib/forecast.ts;
-   re-run pyftsubset with those characters when a line changes. */
-@font-face {
-  font-family: "Forecast Pen";
-  src: url("../../public/forecast/pen.woff2") format("woff2");
-  font-display: swap;
-}
+/* 積盤予報 / Disc Forecast. */
 
 .forecast-cover .court-art { width: min(64%, 290px); }
 
@@ -60,7 +54,7 @@
 .forecast-voice p {
   flex: 1 1 8.5em;
   max-width: max-content;
-  font: 400 clamp(17px, 4.9vw, 23px)/1.4 "Forecast Pen", sans-serif;
+  font: 750 clamp(17px, 4.7vw, 22px)/1.45 Arial, "Noto Sans JP", sans-serif;
 }
 .forecast-voice p:lang(en) { font: 700 clamp(16px, 4.2vw, 20px)/1.35 Arial, sans-serif; }
 .forecast-voice p span { display: block; }
@@ -131,6 +125,7 @@ html[lang="ja"] .forecast-field > span:first-child { word-break: auto-phrase; }
   text-decoration: underline;
   text-underline-offset: .2em;
 }
+a.forecast-link { width: fit-content; line-height: 28px; }
 .forecast-actions { margin-top: 8px; }
 .forecast-actions .forecast-note { color: var(--muted); }
 .forecast-actions .forecast-note:empty { display: none; }
@@ -203,3 +198,6 @@ html[lang="ja"] .forecast-field > span:first-child { word-break: auto-phrase; }
   font-weight: 600;
 }
 
+
+.forecast-tally-chart li { grid-template-columns: minmax(7.5em, 40%) minmax(0, 1fr) minmax(4.5em, auto); }
+.forecast-tally-chart small { display: block; font-size: 12px; font-weight: 600; line-height: 1.2; }

@@ -12,14 +12,15 @@ import {
 import { maniacImagePath, maniacPost, maniacShareParams, type ManiacShare } from "@/lib/club-maniac-share";
 import type { ManiacSubmission } from "@/lib/club-results";
 import { nextClubAttempt, readManiacClubSession, resumeManiacSubmission, saveClubSession } from "@/lib/club-session";
-import { courtLocation, type CourtJudge } from "@/lib/court-judge";
+import { courtLocation, courtNewHearingLocation, type CourtJudge } from "@/lib/court-judge";
 import type { Locale } from "@/lib/i18n";
 import { ClubShareDialog } from "./club-app";
 import { ClubArt, ClubModes } from "./club-card";
 import { ManiacCard, ManiacHabits } from "./club-maniac-card";
 import { useCourtJudge } from "./court-shell";
-import { ClubSessionShell } from "./club-session-shell";
+import { ClubSessionShell, useDropFreshParam } from "./club-session-shell";
 import { ClubStats } from "./club-stats";
+import { Film30Banner } from "./film30-banner";
 import { useLanguage } from "./language-provider";
 
 const total = maniacQuestionCount;
@@ -114,7 +115,7 @@ function ResultView({ ids, score, points, statsEnabled, submission, onReview, on
       "Severity is your total on the twelve main questions (out of 24) as a percentage: how much you relate to collector habits. Your title comes from the same answers. It is not a medical assessment or a ranking of how much you love film.",
     ])}</p>
     {statsEnabled && <ClubStats selection={{ mode: "maniac", resultIds: ids, submission, resumeSubmission: resumeManiacSubmission }} />}
-    <Link className="club-next" href={courtLocation("/court", locale, judge)}>
+    <Link className="club-next" href={courtNewHearingLocation(locale, judge)}>
       <ClubArt pose="pile" />
       <span>
         <strong>{clubText(locale, ["この棚に、もう一本？", "One more for the shelf?"])}</strong>
@@ -125,21 +126,32 @@ function ResultView({ ids, score, points, statsEnabled, submission, onReview, on
       <button type="button" className="back" onClick={onReview}>{clubText(locale, ["← 回答を見直す", "← Review answers"])}</button>
       <button type="button" className="back" onClick={onRestart}>{clubText(locale, ["もう一度診断する", "Take it again"])} ↻</button>
     </div>
+    <Film30Banner locale={locale} />
   </section>;
 }
 
-export function ClubManiacApp({ judge, statsEnabled }: { judge: CourtJudge; statsEnabled: boolean }) {
-  return <ClubSessionShell judge={judge}><ClubManiacFlow judge={judge} statsEnabled={statsEnabled} /></ClubSessionShell>;
+type ClubManiacAppProps = { judge: CourtJudge; statsEnabled: boolean; fresh?: boolean };
+
+export function ClubManiacApp(props: ClubManiacAppProps) {
+  return <ClubSessionShell judge={props.judge}><ClubManiacFlow {...props} /></ClubSessionShell>;
+}
+
+/** A link that asks for a fresh check discards the result saved in this tab. */
+function restorableSession(fresh: boolean) {
+  if (!fresh) return readManiacClubSession();
+  saveClubSession("maniac", null);
+  return null;
 }
 
 /**
  * `step` counts base questions from 0 to 11, then tie-break questions from 12. The tie-break questions and the result
  * are replayed from the answers on every render, so changing an earlier answer never leaves a stale question behind.
  */
-function ClubManiacFlow({ judge, statsEnabled }: { judge: CourtJudge; statsEnabled: boolean }) {
+function ClubManiacFlow({ judge, statsEnabled, fresh = false }: ClubManiacAppProps) {
   const { locale } = useLanguage();
   const router = useRouter();
-  const [saved] = useState(readManiacClubSession);
+  const [saved] = useState(() => restorableSession(fresh));
+  useDropFreshParam(fresh);
   const [step, setStep] = useState(saved?.step ?? 0);
   const [answers, setAnswers] = useState<(ClubAnswer | undefined)[]>(saved?.answers ?? []);
   const [ties, setTies] = useState<number[]>(saved?.ties ?? []);

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ForecastApp } from "@/components/forecast-app";
+import { clubStatsConfig } from "@/lib/club-stats-server";
 import { LanguageProvider } from "@/components/language-provider";
 import { courtJudge } from "@/lib/court-judge";
 import { courtFallbackImage, siteOrigin, type QueryParams } from "@/lib/court-share";
@@ -19,5 +20,5 @@ export async function generateMetadata({ searchParams }: ForecastProps): Promise
 export default async function ForecastPage({ searchParams }: ForecastProps) {
   const query = await searchParams;
   const locale = await requestLocale(query.lang);
-  return <LanguageProvider initialLocale={locale}><ForecastApp judge={courtJudge(query.judge)} /></LanguageProvider>;
+  return <LanguageProvider initialLocale={locale}><ForecastApp judge={courtJudge(query.judge)} recordEnabled={clubStatsConfig() !== null} /></LanguageProvider>;
 }

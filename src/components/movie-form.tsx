@@ -22,7 +22,7 @@ export function MovieForm({ initial, shops, onSubmit, onBack, focusPrice = false
       <MovieSearch key={locale} title={title} selected={selected} autofocus={!focusPrice} onChange={value => { setTitle(value); setSelected(undefined); }} onSelect={value => { setTitle(value.title); setSelected(value); }} />
       <label htmlFor="movie-price">{t("購入予定価格 ")}<span className="field-tag">{locale === "ja" ? "任意 / 円" : "OPTIONAL / JPY"}</span></label><div className="price-input"><span>¥</span><input id="movie-price" type="number" min="0" step="1" max="999999999" inputMode="numeric" value={price} onChange={e => setPrice(e.target.value)} placeholder="3,800" autoFocus={focusPrice} /></div>
       <ShopLinks title={shopTitle} shops={shops} hint="「{title}」のDVD・Blu-rayを別タブで検索します。価格を見たら、上の欄に入れてください。" />
-      <p className="fine-print">{t("検索時は作品名をTMDBに送信します。価格と診断の回答は送信しません。")}</p>{error && <p role="alert" className="red">{t(error)}</p>}
+      {error && <p role="alert" className="red">{t(error)}</p>}
       <button className="primary w-full" type="submit">{locale === "ja" ? "開廷する" : "Open the hearing"}<span aria-hidden="true">↗</span></button><button type="button" className="back" onClick={onBack}>{backLabel ?? t("← トップに戻る")}</button>
     </form></section>;
 }

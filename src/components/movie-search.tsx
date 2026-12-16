@@ -76,9 +76,17 @@ export function MovieSearch({ title, selected, onChange, onSelect, autofocus = t
     </div>
     {state.status === "ready" && state.movies.length > 0 && <ul ref={resultsRef} className="movie-matches" aria-label={t("作品の検索候補")}>{state.movies.map(movie => <li key={movie.id}>
       <button type="button" className="movie-match" onClick={() => { cancel(); onSelect(movie); setState({ status: "idle" }); }}>
-        <span><strong>{movie.title}</strong><small>{movie.originalTitle}</small></span><span className="match-year">{movie.releaseYear ?? t("公開年不明")}<span aria-hidden="true"> +</span></span>
+        <MatchPoster path={movie.posterPath} /><span className="match-title"><strong>{movie.title}</strong><small>{movie.originalTitle}</small></span><span className="match-year">{movie.releaseYear ?? t("公開年不明")}<span aria-hidden="true"> +</span></span>
       </button>
     </li>)}</ul>}
     {selected && <div ref={selectedRef} className="selected-movie"><p><strong>{selected.title}</strong> <span>({selected.releaseYear ?? t("公開年不明")})</span></p><p className="fine-print">{selected.originalTitle}{locale === "ja" ? " · 日本の配信情報を審理中に確認できます。" : " · Check streaming availability in Japan during the hearing."}</p><div className="selected-actions"><a href={`https://www.themoviedb.org/movie/${selected.id}`} target="_blank" rel="noopener noreferrer">{t("作品詳細 ↗")}</a><button type="button" onClick={() => { cancel(); setState({ status: "idle" }); onChange(title); }}>{t("選択を解除して手入力にする")}</button></div></div>}
   </div>;
+}
+
+/** Small decorative poster for a search candidate; the title beside it names the film. */
+function MatchPoster({ path }: { path?: string | null }) {
+  const [failed, setFailed] = useState(false);
+  if (!path || failed) return <span className="match-poster" aria-hidden="true" />;
+  // eslint-disable-next-line @next/next/no-img-element -- a fixed TMDB thumbnail size needs no Next.js image processing.
+  return <img className="match-poster" src={`https://image.tmdb.org/t/p/w92${path}`} alt="" width={40} height={60} loading="lazy" onError={() => setFailed(true)} />;
 }

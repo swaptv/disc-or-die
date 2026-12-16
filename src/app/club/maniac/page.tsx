@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ClubManiacApp } from "@/components/club-maniac-app";
 import { LanguageProvider } from "@/components/language-provider";
 import type { QueryParams } from "@/lib/court-share";
-import { courtJudge } from "@/lib/court-judge";
+import { courtJudge, courtNewHearingParam } from "@/lib/court-judge";
 import { clubStatsConfig } from "@/lib/club-stats-server";
 import { requestLocale } from "@/lib/locale-server";
 
@@ -18,5 +18,6 @@ export async function generateMetadata({ searchParams }: ManiacProps): Promise<M
 export default async function ClubManiacPage({ searchParams }: ManiacProps) {
   const query = await searchParams;
   const locale = await requestLocale(query.lang);
-  return <LanguageProvider initialLocale={locale}><ClubManiacApp judge={courtJudge(query.judge)} statsEnabled={clubStatsConfig() !== null} /></LanguageProvider>;
+  return <LanguageProvider initialLocale={locale}><ClubManiacApp judge={courtJudge(query.judge)} statsEnabled={clubStatsConfig() !== null}
+    fresh={query[courtNewHearingParam] === "1"} /></LanguageProvider>;
 }

@@ -28,7 +28,6 @@ export const english: Record<string, string> = {
   "価格は0以上の整数で入力してください。": "Enter a whole number of yen, zero or greater.",
   "購入予定価格": "Planned purchase price",
   "購入予定価格：": "Planned price: ",
-  "検索時は作品名をTMDBに送信します。価格と診断の回答は送信しません。": "Search sends the movie title to TMDB. Your price and quiz answers are not sent.",
   "診断をはじめる": "Start the quiz",
   "← トップに戻る": "← Back to home",
   "作品タイトル": "Movie title",
