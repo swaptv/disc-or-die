@@ -20,6 +20,7 @@ import { ManiacCard, ManiacHabits } from "./club-maniac-card";
 import { useCourtJudge } from "./court-shell";
 import { ClubSessionShell } from "./club-session-shell";
 import { ClubStats } from "./club-stats";
+import { Film30Banner } from "./film30-banner";
 import { useLanguage } from "./language-provider";
 
 const total = maniacQuestionCount;
@@ -125,6 +126,7 @@ function ResultView({ ids, score, points, statsEnabled, submission, onReview, on
       <button type="button" className="back" onClick={onReview}>{clubText(locale, ["← 回答を見直す", "← Review answers"])}</button>
       <button type="button" className="back" onClick={onRestart}>{clubText(locale, ["もう一度診断する", "Take it again"])} ↻</button>
     </div>
+    <Film30Banner locale={locale} />
   </section>;
 }
 

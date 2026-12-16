@@ -19,6 +19,7 @@ import {
 import { drawForecastCard, forecastArtPath } from "@/lib/forecast-image";
 import type { Locale } from "@/lib/i18n";
 import { CourtShell, useCourtJudge } from "./court-shell";
+import { Film30Banner } from "./film30-banner";
 import { useLanguage } from "./language-provider";
 
 type Screen = "input" | "result" | "share";
@@ -139,6 +140,7 @@ function ForecastResult({ values, mode, recorded, onMode, onShare, onEdit }: {
         "Your disc counts (not the price) are added anonymously to everyone’s forecasts.",
       ])}</p>}
     </div>
+    <Film30Banner locale={locale} />
   </section>;
 }
 

@@ -3,8 +3,8 @@ import { film30HomeUrl, film30MovieUrl } from "@/lib/links";
 import type { Locale } from "@/lib/i18n";
 import type { MovieInfo } from "@/lib/types";
 
-/** Invites the reader to the sister site 30 FILM CHALLENGE, and to the film's own page there when it was picked from search. */
-export function Film30Banner({ movie, locale }: { movie: MovieInfo; locale: Locale }) {
+/** Invites the reader to the sister site 30 FILM CHALLENGE, and to the film's own page there when a film was picked from search. */
+export function Film30Banner({ movie, locale }: { movie?: MovieInfo; locale: Locale }) {
   return <aside className="film30-banner" aria-labelledby="film30-banner-title">
     <a className="film30-banner-main" href={film30HomeUrl} target="_blank" rel="noopener">
       <span className="film30-sheet" aria-hidden="true">
@@ -18,7 +18,7 @@ export function Film30Banner({ movie, locale }: { movie: MovieInfo; locale: Loca
       <span className="film30-banner-cta">{courtText(locale, ["つくる", "Start"])}<span aria-hidden="true">↗</span>
         <span className="sr-only">{courtText(locale, ["（新しいタブ）", " (opens in a new tab)"])}</span></span>
     </a>
-    {movie.tmdb && <a className="film30-banner-film" href={film30MovieUrl(movie.tmdb.id)} target="_blank" rel="noopener">
+    {movie?.tmdb && <a className="film30-banner-film" href={film30MovieUrl(movie.tmdb.id)} target="_blank" rel="noopener">
       {courtText(locale, [`『${movie.title}』を選んだ人を見る`, `See who picked ${movie.title}`])}<span aria-hidden="true">↗</span>
       <span className="sr-only">{courtText(locale, ["（新しいタブ）", " (opens in a new tab)"])}</span>
     </a>}
