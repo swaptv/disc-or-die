@@ -13,7 +13,7 @@ function DocketPoster({ path }: { path: string | null }) {
   const [failed, setFailed] = useState(false);
   if (!path || failed) return <span className="docket-poster" aria-hidden="true" />;
   // eslint-disable-next-line @next/next/no-img-element -- a fixed TMDB thumbnail size needs no Next.js image processing.
-  return <img className="docket-poster" src={`https://image.tmdb.org/t/p/w342${path}`} alt="" width={116} height={174} loading="lazy"
+  return <img className="docket-poster" src={`https://image.tmdb.org/t/p/w342${path}`} alt="" width={144} height={216} loading="lazy"
     onError={() => setFailed(true)} />;
 }
 
@@ -24,15 +24,9 @@ function DocketEntry({ entry, rank, judge }: { entry: CourtDocketEntry; rank: nu
   const title = courtText(locale, entry.title);
   return <li className="docket-entry">
     <span className="docket-rank">{locale === "ja" ? `${rank}位` : `#${rank}`}</span>
-    <div className="docket-side">
-      <DocketPoster path={entry.posterPath} />
-      <Link className="docket-hear" href={`${courtLocation("/court", locale, judge)}&tmdb=${entry.tmdbId}`}
-        aria-label={courtText(locale, [`『${title}』で出廷する`, `Take ${title} to court`])}>
-        {courtText(locale, ["出廷する", "Enter the court"])}<span aria-hidden="true">↗</span>
-      </Link>
-    </div>
+    <DocketPoster path={entry.posterPath} />
     <div className="docket-body">
-      {/* The title link covers the whole entry (see .docket-film-link::after); the hearing button sits above it. */}
+      {/* The title link covers the whole entry (see .docket-film-link::after); the hearing button below sits above it. */}
       <h2><a className="docket-film-link" href={film30MovieUrl(entry.tmdbId)} target="_blank" rel="noopener"
         aria-label={courtText(locale, [`『${title}』を30 FILM CHALLENGEで見る（新しいタブ）`, `${title} on 30 FILM CHALLENGE (opens in a new tab)`])}>
         {title}</a></h2>
@@ -49,6 +43,10 @@ function DocketEntry({ entry, rank, judge }: { entry: CourtDocketEntry; rank: nu
           {courtText(locale, stamp)} <span>{count}</span>
         </li>)}
       </ul>
+      <Link className="docket-hear" href={`${courtLocation("/court", locale, judge)}&tmdb=${entry.tmdbId}`}
+        aria-label={courtText(locale, [`『${title}』で出廷する`, `Take ${title} to court`])}>
+        {courtText(locale, ["出廷する", "Enter the court"])}<span aria-hidden="true">🔨</span>
+      </Link>
     </div>
   </li>;
 }
@@ -97,7 +95,7 @@ export function CourtDocketView({ judge }: { judge: CourtJudge }) {
       "Only hearings for films picked from search are recorded. Film details and posters are from TMDB.",
     ])}</p>
     <Link className="primary court-wide" href={courtLocation("/court", locale, judge)}>
-      {courtText(locale, ["出廷する", "Enter the court"])}<span aria-hidden="true">↗</span>
+      {courtText(locale, ["出廷する", "Enter the court"])}<span aria-hidden="true">🔨</span>
     </Link>
   </section>;
 }
