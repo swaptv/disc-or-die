@@ -10,10 +10,11 @@ import { MovieForm } from "./movie-form";
 import { QuestionCard } from "./question-card";
 import { ResultCard } from "./result-card";
 import { Credits, SiteFooter } from "./credits";
+import { film30MovieUrl } from "@/lib/links";
 // A movie handed over by link (?tmdb=): the quiz starts at Q1 with it filled in. "failed": the
 // link's movie could not be loaded, so the movie form opens instead of the top page.
 export type Handoff = { movie: MovieMatch; from30film: boolean } | "failed" | null;
-const FILM30_MOVIE = (id: number) => `https://30film.swaptv.tokyo/movies/${id}`;
+const FILM30_MOVIE = film30MovieUrl;
 export default function DiscApp({ shops, handoff }: { shops: ShopConfig; handoff: Handoff }) {
   const { t } = useLanguage();
   const handed = handoff && handoff !== "failed" ? handoff : null;

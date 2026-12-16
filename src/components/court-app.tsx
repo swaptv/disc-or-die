@@ -10,6 +10,7 @@ import type { CourtSubmission } from "@/lib/court-results";
 import { readCourtSession, saveCourtSession } from "@/lib/court-session";
 import type { ShopConfig } from "@/lib/affiliate";
 import { courtLocation, type CourtJudge } from "@/lib/court-judge";
+import { film30MovieUrl } from "@/lib/links";
 import type { MovieInfo } from "@/lib/types";
 import { CourtQuestionView } from "./court-question";
 import { CourtResult, type AfterVerdict } from "./court-result";
@@ -65,7 +66,7 @@ function CourtFlow({
   const handoffId = from30film ? initialMovie.tmdb?.id : undefined;
   useEffect(() => { if (handoffId !== undefined) trackHandoff(handoffId); }, [handoffId]);
 
-  const backToFilm = fromFilmPage && movie.tmdb ? `https://30film.swaptv.tokyo/movies/${movie.tmdb.id}` : null;
+  const backToFilm = fromFilmPage && movie.tmdb ? film30MovieUrl(movie.tmdb.id) : null;
   const original = screen === "result" ? evaluateCourt(answers) : null;
   const verdict = screen === "result" ? evaluateCourt(answers, appeal) : null;
   const recorded = useRef<CourtSubmission | null>(saved?.recorded ?? null);

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { BASE_PATH } from "@/lib/base-path";
 import { courtText } from "@/lib/court";
 import { courtLocation, type CourtJudge } from "@/lib/court-judge";
+import { film30MovieUrl } from "@/lib/links";
 import { summarizeVerdicts, type CourtDocket, type CourtDocketEntry } from "@/lib/court-results";
 import { useLanguage } from "./language-provider";
 
@@ -23,7 +24,10 @@ function DocketEntry({ entry, rank }: { entry: CourtDocketEntry; rank: number })
   const title = courtText(locale, entry.title);
   return <li className="docket-entry">
     <span className="docket-rank">{locale === "ja" ? `${rank}位` : `#${rank}`}</span>
-    <DocketPoster path={entry.posterPath} />
+    <a className="docket-poster-link" href={film30MovieUrl(entry.tmdbId)} target="_blank" rel="noopener"
+      aria-label={courtText(locale, [`『${title}』を30 FILM CHALLENGEで見る（新しいタブ）`, `${title} on 30 FILM CHALLENGE (opens in a new tab)`])}>
+      <DocketPoster path={entry.posterPath} />
+    </a>
     <div className="docket-body">
       <h2>{title}</h2>
       <p className="docket-meta">
