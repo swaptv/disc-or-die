@@ -5,6 +5,7 @@ import { shopConfig } from "./affiliate";
 import { tmdbMovie } from "./tmdb-server";
 import type { Locale } from "./i18n";
 import { courtJudge } from "./court-judge";
+import { clubStatsConfig } from "./club-stats-server";
 
 const fetchCourtMovie = cache((id: string, locale: Locale) => tmdbMovie(id, locale));
 
@@ -17,6 +18,8 @@ export async function resolveCourtEntry(query: QueryParams, locale: Locale) {
     initialMovie: movie ? { title: movie.title, price: null, tmdb: movie } : manual ? { title: manual, price: null } : undefined,
     from30film: query.from === "30film" && !!movie,
     failedHandoff: query.tmdb !== undefined && !movie,
+    // Hearings are recorded on the public docket from every entry point (/court and the 30 FILM handoff on /).
+    recordEnabled: clubStatsConfig() !== null,
     shops: shopConfig({ AMAZON_TAG: process.env.AMAZON_TAG, RAKUTEN_AFFILIATE_ID: process.env.RAKUTEN_AFFILIATE_ID }),
   };
 }
