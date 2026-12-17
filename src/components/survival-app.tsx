@@ -200,10 +200,10 @@ function SurvivalMatchView({ bracket, order, picks, revealed, tally, onPick, onN
             <SurvivalPoster film={film} locale={locale} />
             {state === "gone" && <span className="survival-stamp">{survivalText(locale, ["消滅", "GONE"])}</span>}
             {state === "kept" && <span className="survival-stamp survival-stamp-kept">{survivalText(locale, ["残す", "KEPT"])}</span>}
+            {side === 0 && <span className="survival-vs" aria-hidden="true">VS</span>}
           </span>
           <span className="survival-choice-title">{title}</span>
           <span className="survival-choice-year">{film.year}</span>
-          {side === 0 && <span className="survival-vs" aria-hidden="true">VS</span>}
         </button>;
       })}
     </div>

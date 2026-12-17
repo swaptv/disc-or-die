@@ -55,8 +55,9 @@ html[lang="ja"] .survival-flow h1 { word-break: auto-phrase; }
 .survival-choice:focus-visible .survival-choice-art { border-color: var(--red); outline: 2px solid var(--red); outline-offset: 3px; }
 .survival-choice-title { font-size: clamp(16px, 2.6vw, 22px); font-weight: 850; line-height: 1.35; overflow-wrap: anywhere; }
 .survival-choice-year { margin: 0; color: var(--muted); font: 700 13px/1.4 monospace; }
+/* Inside the first poster's frame, so it sits at the posters' vertical centre. */
 .survival-vs {
-  position: absolute; top: 38%; right: calc(-1 * clamp(14px, 4vw, 36px) / 2); transform: translate(50%, -50%); z-index: 1;
+  position: absolute; top: 50%; right: calc(-1 * clamp(14px, 4vw, 36px) / 2 - 2px); transform: translate(50%, -50%); z-index: 1;
   display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%;
   background: var(--red); color: #111; font: 900 16px/1 Impact, "Arial Black", sans-serif;
 }
