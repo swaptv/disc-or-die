@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { courtLocation, courtNewLocation, type CourtJudge } from "@/lib/court-judge";
-import { survivalBrackets, survivalChampionRanking, survivalOpeningMatches, survivalText } from "@/lib/survival";
+import { survivalBrackets, survivalChampionRanking, survivalSplitPairs, survivalSurvivalRates, survivalText } from "@/lib/survival";
 import { CourtShell } from "./court-shell";
 import { useLanguage } from "./language-provider";
 import { SurvivalPoster, useSurvivalTally } from "./survival-app";
@@ -38,27 +38,43 @@ function SurvivalTallyBody({ bracketId, judge }: { bracketId: string; judge: Cou
           <span className="survival-ranking-bar" aria-hidden="true"><i style={{ width: `${percent(count, ready.total)}%` }} /></span>
         </li>)}
       </ol>
-      <h2 className="survival-subhead">{survivalText(locale, ["1回戦の対決", "First-round matches"])}</h2>
+      <h2 className="survival-subhead">{survivalText(locale, ["生存率", "Survival rate"])}</h2>
       <p className="fine-print">{survivalText(locale, [
-        "1回戦の組み合わせは全員共通です。どちらを残したかの割合です。",
-        "Everyone meets the same first-round pairs. These are the shares of players who kept each film.",
+        "登場順は人によって違うので、対戦したときに残された割合で比べています。",
+        "Everyone meets the films in a different order, so films are compared by how often they were kept when they met another.",
       ])}</p>
-      <ul className="survival-openers">
-        {survivalOpeningMatches(bracket, ready).map(({ a, b, aCount, bCount }) => {
-          const votes = aCount + bCount;
-          const aShare = percent(aCount, votes);
-          return <li key={a.id}>
-            <div className="survival-opener-films">
-              <span>{survivalText(locale, a.title)}</span>
-              <span>{survivalText(locale, b.title)}</span>
-            </div>
-            {votes ? <div className="survival-split">
-              <span style={{ width: `${aShare}%` }}>{aShare}%</span>
-              <span style={{ width: `${100 - aShare}%` }}>{100 - aShare}%</span>
-            </div> : <p className="fine-print">{survivalText(locale, ["まだ記録がありません。", "No picks yet."])}</p>}
-          </li>;
-        })}
-      </ul>
+      <ol className="survival-ranking">
+        {survivalSurvivalRates(bracket, ready).map(({ film, wins, matches }) => <li key={film.id}>
+          <SurvivalPoster film={film} locale={locale} size="w92" className="survival-ranking-poster" />
+          <span className="survival-ranking-title">{survivalText(locale, film.title)}<small>{film.year}</small></span>
+          <span className="survival-ranking-count">{matches ? `${percent(wins, matches)}%` : "—"}
+            <small>{survivalText(locale, [`${wins}勝${matches - wins}敗`, `${wins}–${matches - wins}`])}</small></span>
+          <span className="survival-ranking-bar" aria-hidden="true"><i style={{ width: `${percent(wins, matches)}%` }} /></span>
+        </li>)}
+      </ol>
+      <h2 className="survival-subhead">{survivalText(locale, ["意見が割れた対決", "Most divided matchups"])}</h2>
+      {(() => {
+        const pairs = survivalSplitPairs(bracket, ready);
+        return pairs.length ? <ul className="survival-openers">
+          {pairs.map(({ a, b, aCount, bCount }) => {
+            const aShare = percent(aCount, aCount + bCount);
+            return <li key={`${a.id}-${b.id}`}>
+              <div className="survival-opener-films">
+                <span>{survivalText(locale, a.title)}</span>
+                <span>{survivalText(locale, b.title)}</span>
+              </div>
+              <div className="survival-split">
+                <span style={{ width: `${aShare}%` }}>{aShare}%</span>
+                <span style={{ width: `${100 - aShare}%` }}>{100 - aShare}%</span>
+              </div>
+              <p className="survival-opener-votes">{survivalText(locale, [`${aCount + bCount}人`, `${aCount + bCount} players`])}</p>
+            </li>;
+          })}
+        </ul> : <p className="fine-print">{survivalText(locale, [
+          "同じ組み合わせを2人以上が選ぶと、ここに表示します。",
+          "Matchups appear here once two or more players have met the same pair.",
+        ])}</p>;
+      })()}
     </>}
     <p className="fine-print">{survivalText(locale, [
       "最後まで選んだ回だけを集計しています。作品情報・ポスターはTMDBのものです。",

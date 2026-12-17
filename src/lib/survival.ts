@@ -12,7 +12,7 @@ export type SurvivalFilm = { id: number; title: Copy; year: string; poster: Copy
 export type SurvivalBracket = {
   id: string;
   name: Copy;
-  /** Seed order: films 0 and 1 meet in the first match, 2 and 3 in the second, and so on. Fixed for everyone. */
+  /** The films in the bracket. Each run brings them on in its own random order. */
   films: readonly SurvivalFilm[];
 };
 
@@ -49,68 +49,72 @@ export function survivalFilm(bracket: SurvivalBracket, id: number) {
   return bracket.films.find(film => film.id === id) ?? null;
 }
 
-/** Number of choices in a full bracket: every film but the last one standing is eliminated once. */
+/** Number of choices in a run: every film but the last one standing is eliminated once. */
 export const survivalMatchCount = (bracket: SurvivalBracket) => bracket.films.length - 1;
 
-export type SurvivalMatch = { index: number; round: number; a: number; b: number };
+/** True when `order` brings on every film of the bracket exactly once. */
+export function isSurvivalOrder(bracket: SurvivalBracket, order: unknown): order is number[] {
+  if (!Array.isArray(order) || order.length !== bracket.films.length) return false;
+  const ids = new Set(bracket.films.map(film => film.id));
+  return order.every(id => typeof id === "number" && ids.delete(id));
+}
+
+/** A fresh random order for a run (Fisher–Yates). */
+export function survivalShuffle(bracket: SurvivalBracket, random: () => number = Math.random) {
+  const order = bracket.films.map(film => film.id);
+  for (let index = order.length - 1; index > 0; index -= 1) {
+    const other = Math.floor(random() * (index + 1));
+    [order[index], order[other]] = [order[other], order[index]];
+  }
+  return order;
+}
+
+/** `holder` is the film that survived so far, `challenger` the newcomer; `streak` is how many films the holder has already eliminated. */
+export type SurvivalMatch = { index: number; holder: number; challenger: number; streak: number };
 
 /**
- * The matches a run has reached so far: every match decided by `picks`, plus the next one to decide.
- * Returns null when a pick is not one of its match's two films.
+ * Winner stays: the first two films meet, the film kept stays on and meets the next film in the order, and so on.
+ * Returns every match decided by `picks`, plus the next one to decide while the run is not over.
+ * Returns null when the order is not a full order of the bracket, or a pick is not one of its match's two films.
  */
-export function survivalMatches(bracket: SurvivalBracket, picks: readonly number[]): SurvivalMatch[] | null {
-  const total = survivalMatchCount(bracket);
-  if (picks.length > total) return null;
+export function survivalMatches(bracket: SurvivalBracket, order: readonly number[], picks: readonly number[]): SurvivalMatch[] | null {
+  if (!isSurvivalOrder(bracket, order) || picks.length > survivalMatchCount(bracket)) return null;
   const matches: SurvivalMatch[] = [];
-  let field = bracket.films.map(film => film.id);
-  let round = 0;
-  while (field.length > 1) {
-    const next: number[] = [];
-    for (let slot = 0; slot < field.length; slot += 2) {
-      const index = matches.length;
-      const match = { index, round, a: field[slot], b: field[slot + 1] };
-      matches.push(match);
-      if (index === picks.length) return matches;
-      const pick = picks[index];
-      if (pick !== match.a && pick !== match.b) return null;
-      next.push(pick);
-    }
-    field = next;
-    round += 1;
+  let holder = order[0];
+  let streak = 0;
+  for (let index = 0; index < survivalMatchCount(bracket); index += 1) {
+    const match = { index, holder, challenger: order[index + 1], streak };
+    matches.push(match);
+    if (index === picks.length) return matches;
+    const pick = picks[index];
+    if (pick !== holder && pick !== match.challenger) return null;
+    streak = pick === holder ? streak + 1 : 1;
+    holder = pick;
   }
   return matches;
 }
 
-export const survivalLoser = (match: SurvivalMatch, winner: number) => winner === match.a ? match.b : match.a;
+export const survivalLoser = (match: SurvivalMatch, winner: number) => winner === match.holder ? match.challenger : match.holder;
 
-const roundNames: Record<number, Copy> = {
-  1: ["決勝", "Final"],
-  2: ["準決勝", "Semifinal"],
-  4: ["準々決勝", "Quarterfinal"],
-};
-
-/** "1回戦", "準々決勝" … named from the number of matches in the round, so a 32-film bracket reads the same way. */
-export function survivalRoundName(bracket: SurvivalBracket, round: number): Copy {
-  const matchesInRound = bracket.films.length / 2 ** (round + 1);
-  return roundNames[matchesInRound] ?? [`${round + 1}回戦`, `Round ${round + 1}`];
-}
+/** Films still waiting to come on after this match's challenger. */
+export const survivalWaiting = (bracket: SurvivalBracket, match: SurvivalMatch) => bracket.films.length - match.index - 2;
 
 /** A finished run sent to the public tally. Only TMDB ids of the bracket are accepted. */
-export type SurvivalSubmission = ClubAttempt & { bracket: string; picks: number[] };
+export type SurvivalSubmission = ClubAttempt & { bracket: string; order: number[]; picks: number[] };
 
 export function readSurvivalSubmission(value: unknown): SurvivalSubmission | null {
   const attempt = readClubAttempt(value);
   if (!attempt || !value || typeof value !== "object") return null;
-  const { bracket: bracketId, picks } = value as Record<string, unknown>;
+  const { bracket: bracketId, order, picks } = value as Record<string, unknown>;
   if (!isSurvivalBracketId(bracketId) || !Array.isArray(picks)) return null;
   const bracket = survivalBrackets[bracketId];
-  if (picks.length !== survivalMatchCount(bracket) || !picks.every(pick => typeof pick === "number")) return null;
-  return survivalMatches(bracket, picks) ? { ...attempt, bracket: bracketId, picks: [...picks] } : null;
+  if (!isSurvivalOrder(bracket, order) || picks.length !== survivalMatchCount(bracket) || !picks.every(pick => typeof pick === "number")) return null;
+  return survivalMatches(bracket, order, picks) ? { ...attempt, bracket: bracketId, order: [...order], picks: [...picks] } : null;
 }
 
 /** Every decided match of a finished run as winner and loser, for the server to record. */
-export function survivalResults(bracket: SurvivalBracket, picks: readonly number[]) {
-  const matches = survivalMatches(bracket, picks);
+export function survivalResults(bracket: SurvivalBracket, order: readonly number[], picks: readonly number[]) {
+  const matches = survivalMatches(bracket, order, picks);
   if (!matches || picks.length !== survivalMatchCount(bracket)) return null;
   return matches.map(match => ({ match: match.index, winner: picks[match.index], loser: survivalLoser(match, picks[match.index]) }));
 }
@@ -130,17 +134,14 @@ export function readSurvivalTally(value: unknown): SurvivalTally | null {
     row && typeof row.winner === "number" && typeof row.loser === "number" && typeof row.count === "number") };
 }
 
-/** Below this many votes a share is too noisy to show. */
-export const survivalMinVotes = 10;
-
 export type SurvivalVerdict =
   | { kind: "pair"; percent: number; agree: boolean; votes: number }
   | { kind: "film"; percent: number; votes: number }
-  | { kind: "few"; votes: number };
+  | { kind: "first" };
 
 /**
- * How others decided the same choice: the head-to-head share when enough people met this pair,
- * otherwise how often the picked film survives any match, otherwise too few votes to say.
+ * How others decided the same choice: the head-to-head share as soon as anyone met this pair,
+ * otherwise how often the picked film survives any match, otherwise nobody has been here yet.
  */
 export function survivalVerdict(tally: SurvivalTally, winner: number, loser: number): SurvivalVerdict {
   let same = 0;
@@ -154,12 +155,12 @@ export function survivalVerdict(tally: SurvivalTally, winner: number, loser: num
     if (row.loser === winner) filmMatches += row.count;
   }
   const votes = same + other;
-  if (votes >= survivalMinVotes) {
+  if (votes) {
     const percent = Math.round((100 * same) / votes);
     return percent >= 50 ? { kind: "pair", percent, agree: true, votes } : { kind: "pair", percent: 100 - percent, agree: false, votes };
   }
-  if (filmMatches >= survivalMinVotes) return { kind: "film", percent: Math.round((100 * filmWins) / filmMatches), votes: filmMatches };
-  return { kind: "few", votes };
+  if (filmMatches) return { kind: "film", percent: Math.round((100 * filmWins) / filmMatches), votes: filmMatches };
+  return { kind: "first" };
 }
 
 /** Champions of the bracket, most-chosen first, with every film listed. */
@@ -169,47 +170,70 @@ export function survivalChampionRanking(bracket: SurvivalBracket, tally: Surviva
     .sort((a, b) => b.count - a.count || a.seed - b.seed);
 }
 
-/** First-round pairings with how many people kept each side. Everyone meets these, so they compare fairly. */
-export function survivalOpeningMatches(bracket: SurvivalBracket, tally: SurvivalTally) {
-  const count = (winner: number, loser: number) =>
-    tally.results.filter(row => row.winner === winner && row.loser === loser).reduce((sum, row) => sum + row.count, 0);
-  const opening: { a: SurvivalFilm; b: SurvivalFilm; aCount: number; bCount: number }[] = [];
-  for (let slot = 0; slot < bracket.films.length; slot += 2) {
-    const a = bracket.films[slot];
-    const b = bracket.films[slot + 1];
-    opening.push({ a, b, aCount: count(a.id, b.id), bCount: count(b.id, a.id) });
-  }
-  return opening;
+/** How often each film was kept when it met another, best first. Films never met yet come last. */
+export function survivalSurvivalRates(bracket: SurvivalBracket, tally: SurvivalTally) {
+  return bracket.films.map((film, seed) => {
+    let wins = 0;
+    let matches = 0;
+    for (const row of tally.results) {
+      if (row.winner === film.id) { wins += row.count; matches += row.count; }
+      if (row.loser === film.id) matches += row.count;
+    }
+    return { film, seed, wins, matches, rate: matches ? wins / matches : -1 };
+  }).sort((a, b) => b.rate - a.rate || b.matches - a.matches || a.seed - b.seed);
 }
 
-/* Sharing a result: the bracket, the champion and the film it beat in the final. */
+/** Pairs that split opinion most evenly (closest to half and half, then most votes), among pairs met at least twice. */
+export function survivalSplitPairs(bracket: SurvivalBracket, tally: SurvivalTally, limit = 5) {
+  const pairs = new Map<string, { a: number; b: number; aCount: number; bCount: number }>();
+  for (const row of tally.results) {
+    if (!survivalFilm(bracket, row.winner) || !survivalFilm(bracket, row.loser)) continue;
+    const [a, b] = row.winner < row.loser ? [row.winner, row.loser] : [row.loser, row.winner];
+    const pair = pairs.get(`${a}-${b}`) ?? { a, b, aCount: 0, bCount: 0 };
+    if (row.winner === a) pair.aCount += row.count;
+    else pair.bCount += row.count;
+    pairs.set(`${a}-${b}`, pair);
+  }
+  return [...pairs.values()]
+    .map(pair => ({ ...pair, votes: pair.aCount + pair.bCount, gap: Math.abs(pair.aCount - pair.bCount) / (pair.aCount + pair.bCount) }))
+    .filter(pair => pair.votes >= 2)
+    .sort((x, y) => x.gap - y.gap || y.votes - x.votes || x.a - y.a || x.b - y.b)
+    .slice(0, limit)
+    .map(pair => ({ a: survivalFilm(bracket, pair.a)!, b: survivalFilm(bracket, pair.b)!, aCount: pair.aCount, bCount: pair.bCount }));
+}
 
-export type SurvivalShare = { bracket: string; champion: number; runnerUp: number; locale: Locale };
+/* Sharing a result: the bracket, the last film standing, how many films it eliminated, and the last film it eliminated. */
+
+export type SurvivalShare = { bracket: string; champion: number; runnerUp: number; wins: number; locale: Locale };
 
 export function readSurvivalShare(params: URLSearchParams, fallbackLocale: Locale): SurvivalShare | null {
-  const allowed = ["v", "game", "bracket", "champion", "final", "lang"];
+  const allowed = ["v", "game", "bracket", "champion", "final", "wins", "lang"];
   const keys = [...params.keys()];
   if (keys.some(key => !allowed.includes(key)) || new Set(keys).size !== keys.length) return null;
-  if (params.get("v") !== "1" || params.get("game") !== "survival") return null;
+  if (params.get("v") !== "2" || params.get("game") !== "survival") return null;
   const bracketId = params.get("bracket");
   const lang = params.get("lang");
   if (!isSurvivalBracketId(bracketId) || (lang !== null && lang !== "ja" && lang !== "en")) return null;
   const bracket = survivalBrackets[bracketId];
   const champion = Number(params.get("champion"));
   const runnerUp = Number(params.get("final"));
+  const wins = Number(params.get("wins"));
   if (champion === runnerUp || !survivalFilm(bracket, champion) || !survivalFilm(bracket, runnerUp)) return null;
-  return { bracket: bracketId, champion, runnerUp, locale: lang ?? fallbackLocale };
+  if (!/^[1-9]\d?$/.test(params.get("wins") ?? "") || wins > survivalMatchCount(bracket)) return null;
+  return { bracket: bracketId, champion, runnerUp, wins, locale: lang ?? fallbackLocale };
 }
 
-export function survivalShareFromPicks(bracket: SurvivalBracket, picks: readonly number[], locale: Locale): SurvivalShare | null {
-  const results = survivalResults(bracket, picks);
+export function survivalShareFromRun(bracket: SurvivalBracket, order: readonly number[], picks: readonly number[], locale: Locale): SurvivalShare | null {
+  const results = survivalResults(bracket, order, picks);
   const final = results?.at(-1);
-  return final ? { bracket: bracket.id, champion: final.winner, runnerUp: final.loser, locale } : null;
+  if (!final) return null;
+  return { bracket: bracket.id, champion: final.winner, runnerUp: final.loser, wins: picks.filter(pick => pick === final.winner).length, locale };
 }
 
 export function survivalShareParams(share: SurvivalShare) {
   return new URLSearchParams({
-    v: "1", game: "survival", bracket: share.bracket, champion: String(share.champion), final: String(share.runnerUp), lang: share.locale,
+    v: "2", game: "survival", bracket: share.bracket, champion: String(share.champion), final: String(share.runnerUp),
+    wins: String(share.wins), lang: share.locale,
   });
 }
 
@@ -218,6 +242,10 @@ export const survivalImagePath = (share: SurvivalShare) => `${BASE_PATH}/share/s
 
 export const survivalQuote = (locale: Locale, title: string) => locale === "ja" ? `『${title}』` : `“${title}”`;
 
+/** "7連勝" / "7 wins in a row": how many films the last film standing eliminated. */
+export const survivalWinsText = (locale: Locale, wins: number) =>
+  locale === "ja" ? `${wins}連勝` : `${wins} ${wins === 1 ? "win" : "wins"} in a row`;
+
 export function survivalPost(share: SurvivalShare) {
   const bracket = survivalBrackets[share.bracket];
   const { locale } = share;
@@ -225,8 +253,8 @@ export function survivalPost(share: SurvivalShare) {
   const runnerUp = survivalText(locale, survivalFilm(bracket, share.runnerUp)!.title);
   const name = survivalText(locale, bracket.name);
   return locale === "ja"
-    ? `映画二択サバイバル「${name}」\n最後に残したのは『${champion}』。\n決勝で『${runnerUp}』を消しました。\nあなたはどちらを残す？\n#映画二択サバイバル #DiscOrDie`
-    : `Film Survival: ${name}\nThe last film standing: “${champion}”.\nI let “${runnerUp}” go in the final.\nWhich one would you keep?\n#DiscOrDie`;
+    ? `映画二択サバイバル「${name}」\n${survivalWinsText(locale, share.wins)}で生き残ったのは『${champion}』。\n最後に『${runnerUp}』を消しました。\nあなたはどれを残す？\n#映画二択サバイバル #DiscOrDie`
+    : `Film Survival: ${name}\nThe last film standing: “${champion}” (${survivalWinsText(locale, share.wins)}).\nThe last one I let go: “${runnerUp}”.\nWhich one would you keep?\n#DiscOrDie`;
 }
 
 export function survivalXUrl(share: SurvivalShare, origin: string) {

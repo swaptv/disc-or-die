@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import { readSurvivalShare, survivalBrackets, survivalFilm, survivalText, type SurvivalFilm, type SurvivalShare } from "@/lib/survival";
+import { readSurvivalShare, survivalBrackets, survivalFilm, survivalText, survivalWinsText, type SurvivalFilm, type SurvivalShare } from "@/lib/survival";
 import type { Locale } from "@/lib/i18n";
 import { SharePaper, shareFonts, shareImageSize } from "../share-paper";
 
@@ -81,9 +81,10 @@ async function renderSurvivalImage(share: SurvivalShare) {
           <div style={{ display: "block", fontFamily: "Share Sans, Film Title", fontWeight: 700, fontSize: championTitle.length > 16 ? 40 : championTitle.length > 7 ? 48 : 62,
             lineHeight: 1.15, lineClamp: 2, overflow: "hidden", wordBreak: "break-all" }}>{quote(championTitle)}</div>
           <div style={{ display: "block", fontFamily: "Share Sans, Film Title", fontSize: 27, lineHeight: 1.4 }}>
-            {survivalText(locale, [`決勝で${quote(runnerUpTitle)}を消した。`, `Let ${quote(runnerUpTitle)} go in the final.`])}</div>
+            {survivalText(locale, [`${survivalWinsText(locale, share.wins)}で生き残った。最後に${quote(runnerUpTitle)}を消した。`,
+              `Survived with ${survivalWinsText(locale, share.wins)}. The last one let go: ${quote(runnerUpTitle)}.`])}</div>
           <div style={{ display: "flex", fontSize: 25, fontWeight: 900, marginTop: 6 }}>
-            {survivalText(locale, ["あなたはどちらを残す？", "Which one would you keep?"])}</div>
+            {survivalText(locale, ["あなたはどれを残す？", "Which one would you keep?"])}</div>
         </div>
         <Poster src={runnerUpPoster} width={150} title={runnerUpTitle} gone />
       </div>

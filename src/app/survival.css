@@ -134,3 +134,14 @@ html[lang="ja"] .survival-flow h1 { word-break: auto-phrase; }
 /* A poster that failed to load keeps its 2:3 box even when its title is long. */
 .survival-poster-blank { min-height: 0; aspect-ratio: 2 / 3; }
 .survival-ranking-poster.survival-poster-blank { font-size: 0; }
+
+/* Winner stays: who is defending and who is challenging. */
+.survival-choice { gap: 6px; }
+.survival-badge {
+  align-self: flex-start; padding: 3px 8px; font: 800 12px/1.4 monospace; letter-spacing: .06em;
+  border: 1px solid var(--line); color: var(--muted);
+}
+.survival-badge[data-role="holder"] { border-color: var(--red); color: var(--red); }
+.survival-waiting { margin: 0 0 14px; text-align: center; color: var(--muted); font: 700 13px/1.4 monospace; letter-spacing: .06em; }
+.survival-streak { margin: 6px 0 0; color: var(--red); font-size: 20px; font-weight: 900; }
+.survival-opener-votes { margin: 4px 0 0; color: var(--muted); font: 700 12px monospace; text-align: right; }

@@ -12,8 +12,8 @@ import { siteOrigin } from "@/lib/court-share";
 import type { Locale } from "@/lib/i18n";
 import {
   readSurvivalTally, survivalBrackets, survivalChampionRanking, survivalFilm, survivalImagePath, survivalLoser, survivalMatchCount,
-  survivalMatches, survivalMinVotes, survivalPost, survivalQuote, survivalRoundName, survivalShareFromPicks, survivalSharePath,
-  survivalText, survivalVerdict, survivalXUrl, type SurvivalBracket, type SurvivalFilm, type SurvivalSubmission, type SurvivalTally,
+  survivalMatches, survivalPost, survivalQuote, survivalShareFromRun, survivalSharePath, survivalShuffle, survivalText,
+  survivalVerdict, survivalWaiting, survivalWinsText, survivalXUrl, isSurvivalOrder, type SurvivalBracket, type SurvivalFilm, type SurvivalSubmission, type SurvivalTally,
 } from "@/lib/survival";
 import { ClubSessionShell, useDropFreshParam } from "./club-session-shell";
 import { ImageShareButton } from "./court-result";
@@ -57,16 +57,17 @@ export function useSurvivalTally(bracket: SurvivalBracket, enabled = true, retry
 
 /* Progress saved in this tab, so a reload keeps the run. */
 
-const storageKey = (bracket: SurvivalBracket) => `disc-or-die:survival:${bracket.id}:v1`;
-type SavedRun = { picks: number[]; attempt: ClubAttempt | null };
+const storageKey = (bracket: SurvivalBracket) => `disc-or-die:survival:${bracket.id}:v2`;
+type SavedRun = { order: number[]; picks: number[]; attempt: ClubAttempt | null };
 
 function readRun(bracket: SurvivalBracket): SavedRun | null {
   try {
     const data: unknown = JSON.parse(window.sessionStorage.getItem(storageKey(bracket)) ?? "null");
     if (!data || typeof data !== "object") return null;
-    const { picks, attempt } = data as Record<string, unknown>;
-    if (!Array.isArray(picks) || !picks.every(pick => typeof pick === "number") || !survivalMatches(bracket, picks)) return null;
-    return { picks, attempt: readClubAttempt(attempt) };
+    const { order, picks, attempt } = data as Record<string, unknown>;
+    if (!isSurvivalOrder(bracket, order) || !Array.isArray(picks) || !picks.every(pick => typeof pick === "number")
+      || !survivalMatches(bracket, order, picks)) return null;
+    return { order, picks, attempt: readClubAttempt(attempt) };
   } catch {
     return null;
   }
@@ -101,8 +102,8 @@ function SurvivalIntro({ bracket, onStart }: { bracket: SurvivalBracket; onStart
       </li>)}
     </ul>
     <p className="survival-rules">{survivalText(locale, [
-      `全${survivalMatchCount(bracket)}試合のトーナメントで、最後の1本を決めます。選んだら取り消せません。`,
-      `${survivalMatchCount(bracket)} matches, one film left standing. Every choice is final.`,
+      `残した1本はその場に残り、次の挑戦者を迎えます。登場順は毎回ランダム。全${survivalMatchCount(bracket)}試合で最後の1本を決めます。選んだら取り消せません。`,
+      `The film you keep stays on and faces the next challenger. The order is random every time. ${survivalMatchCount(bracket)} matches, one film left standing. Every choice is final.`,
     ])}</p>
     <button type="button" className="primary survival-wide" onClick={onStart}>
       {survivalText(locale, ["はじめる", "Start"])}<span aria-hidden="true">→</span></button>
@@ -121,18 +122,17 @@ function OthersLine({ tally, winner, loser }: { tally: TallyState; winner: Survi
   let text: string;
   if (verdict.kind === "pair") {
     text = verdict.agree
-      ? survivalText(locale, [`他の参加者の${verdict.percent}%も${keep}を残しています。`, `${verdict.percent}% of other players also kept ${keep}.`])
-      : survivalText(locale, [`他の参加者の${verdict.percent}%は${other}を残しています。`, `${verdict.percent}% of other players kept ${other} instead.`]);
+      ? survivalText(locale, [`他の参加者の${verdict.percent}%も${keep}を残しています（${verdict.votes}人中）。`,
+        `${verdict.percent}% of other players also kept ${keep} (${verdict.votes} ${verdict.votes === 1 ? "player" : "players"}).`])
+      : survivalText(locale, [`他の参加者の${verdict.percent}%は${other}を残しています（${verdict.votes}人中）。`,
+        `${verdict.percent}% of other players kept ${other} instead (${verdict.votes} ${verdict.votes === 1 ? "player" : "players"}).`]);
   } else if (verdict.kind === "film") {
     text = survivalText(locale, [
-      `この組み合わせはまだ少数です。${keep}は、これまでの対戦の${verdict.percent}%で残っています。`,
-      `Few people have met this pair yet. ${keep} has survived ${verdict.percent}% of its matches so far.`,
+      `この組み合わせを選んだのはあなたが最初です。${keep}は、これまでの対戦の${verdict.percent}%で残っています（${verdict.votes}試合）。`,
+      `You are the first to meet this pair. ${keep} has survived ${verdict.percent}% of its matches so far (${verdict.votes}).`,
     ]);
   } else {
-    text = survivalText(locale, [
-      `この組み合わせの集計はまだ${verdict.votes}件です。${survivalMinVotes}件たまると割合を表示します。`,
-      `Only ${verdict.votes} ${verdict.votes === 1 ? "vote" : "votes"} on this pair so far. Shares appear after ${survivalMinVotes}.`,
-    ]);
+    text = survivalText(locale, [`${keep}を選んだ記録は、あなたが最初です。`, `You are the first on record to face ${keep}.`]);
   }
   const percent = verdict.kind === "pair" ? (verdict.agree ? verdict.percent : 100 - verdict.percent) : null;
   return <div className="survival-others" role="status">
@@ -144,22 +144,24 @@ function OthersLine({ tally, winner, loser }: { tally: TallyState; winner: Survi
   </div>;
 }
 
-function SurvivalMatchView({ bracket, picks, revealed, tally, onPick, onNext }: {
-  bracket: SurvivalBracket; picks: number[]; revealed: boolean; tally: TallyState;
+function SurvivalMatchView({ bracket, order, picks, revealed, tally, onPick, onNext }: {
+  bracket: SurvivalBracket; order: number[]; picks: number[]; revealed: boolean; tally: TallyState;
   onPick: (id: number) => void; onNext: () => void;
 }) {
   const { locale } = useLanguage();
-  const matches = survivalMatches(bracket, picks)!;
+  const matches = survivalMatches(bracket, order, picks)!;
   const total = survivalMatchCount(bracket);
   // While a decided match is on show, it is the last decided one; otherwise the next one to decide.
   const match = revealed ? matches[picks.length - 1] : matches[picks.length];
   const winnerId = revealed ? picks[picks.length - 1] : null;
-  const films = [survivalFilm(bracket, match.a)!, survivalFilm(bracket, match.b)!];
-  const round = survivalText(locale, survivalRoundName(bracket, match.round));
+  const films = [survivalFilm(bracket, match.holder)!, survivalFilm(bracket, match.challenger)!];
+  const waiting = survivalWaiting(bracket, match);
   const last = match.index === total - 1;
+  // The holder's streak counts the match just decided once it is on show.
+  const streak = revealed && winnerId === match.holder ? match.streak + 1 : match.streak;
   return <section className="survival-flow survival-match">
     <div className="survival-progress">
-      <span>{round}</span>
+      <span>{survivalText(locale, [`第${match.index + 1}試合`, `Match ${match.index + 1}`])}</span>
       <span>{String(match.index + 1).padStart(2, "0")} / {total}</span>
     </div>
     <div className="survival-track" role="progressbar" aria-label={survivalText(locale, ["進行", "Progress"])} aria-valuemin={1} aria-valuemax={total}
@@ -176,6 +178,9 @@ function SurvivalMatchView({ bracket, picks, revealed, tally, onPick, onNext }: 
         const title = survivalText(locale, film.title);
         return <button type="button" key={film.id} className="survival-choice" data-state={state} disabled={revealed}
           aria-label={survivalText(locale, [`『${title}』を残す`, `Keep ${title}`])} onClick={() => onPick(film.id)}>
+          <span className="survival-badge" data-role={side === 0 ? "holder" : "challenger"}>{side === 0
+            ? (streak ? survivalText(locale, [`${streak}連勝中`, `${streak} in a row`]) : survivalText(locale, ["先攻", "First up"]))
+            : survivalText(locale, ["挑戦者", "Challenger"])}</span>
           <span className="survival-choice-art">
             <SurvivalPoster film={film} locale={locale} />
             {state === "gone" && <span className="survival-stamp">{survivalText(locale, ["消滅", "GONE"])}</span>}
@@ -187,6 +192,9 @@ function SurvivalMatchView({ bracket, picks, revealed, tally, onPick, onNext }: 
         </button>;
       })}
     </div>
+    <p className="survival-waiting">{waiting
+      ? survivalText(locale, [`控えの挑戦者 あと${waiting}本`, `${waiting} ${waiting === 1 ? "challenger" : "challengers"} still waiting`])
+      : survivalText(locale, ["これが最後の挑戦者です。", "This is the last challenger."])}</p>
     {revealed && winnerId !== null && <>
       <OthersLine tally={tally} winner={survivalFilm(bracket, winnerId)!} loser={survivalFilm(bracket, survivalLoser(match, winnerId))!} />
       <button type="button" className="primary survival-wide" onClick={onNext} data-survival-next>
@@ -196,10 +204,10 @@ function SurvivalMatchView({ bracket, picks, revealed, tally, onPick, onNext }: 
   </section>;
 }
 
-function SurvivalShareActions({ bracket, picks }: { bracket: SurvivalBracket; picks: number[] }) {
+function SurvivalShareActions({ bracket, order, picks }: { bracket: SurvivalBracket; order: number[]; picks: number[] }) {
   const { locale } = useLanguage();
   const [copied, setCopied] = useState<"done" | "failed" | null>(null);
-  const share = survivalShareFromPicks(bracket, picks, locale)!;
+  const share = survivalShareFromRun(bracket, order, picks, locale)!;
   const origin = typeof window === "undefined" ? siteOrigin : window.location.origin;
   const url = new URL(survivalSharePath(share), origin).href;
   const post = survivalPost(share);
@@ -219,13 +227,14 @@ function SurvivalShareActions({ bracket, picks }: { bracket: SurvivalBracket; pi
   </div>;
 }
 
-function SurvivalResult({ bracket, picks, tally, recorded, onRestart }: {
-  bracket: SurvivalBracket; picks: number[]; tally: TallyState; recorded: boolean; onRestart: () => void;
+function SurvivalResult({ bracket, order, picks, tally, recorded, onRestart }: {
+  bracket: SurvivalBracket; order: number[]; picks: number[]; tally: TallyState; recorded: boolean; onRestart: () => void;
 }) {
   const { locale } = useLanguage();
   const judge = useCourtJudge();
-  const matches = survivalMatches(bracket, picks)!;
+  const matches = survivalMatches(bracket, order, picks)!;
   const champion = survivalFilm(bracket, picks.at(-1)!)!;
+  const wins = picks.filter(pick => pick === champion.id).length;
   const final = matches.at(-1)!;
   const runnerUp = survivalFilm(bracket, survivalLoser(final, champion.id))!;
   const gone = matches.map(match => ({ match, film: survivalFilm(bracket, survivalLoser(match, picks[match.index]))! })).reverse();
@@ -241,11 +250,12 @@ function SurvivalResult({ bracket, picks, tally, recorded, onRestart }: {
         <p className="survival-label">{survivalText(locale, ["最後に残った1本", "The last film standing"])}</p>
         <h1 data-survival-focus tabIndex={-1}>{title}</h1>
         <p className="survival-choice-year">{champion.year}</p>
+        <p className="survival-streak">{survivalText(locale, [`${survivalWinsText(locale, wins)}で生き残りました`, `Survived with ${survivalWinsText(locale, wins)}`])}</p>
         <p className="survival-final">{survivalText(locale, [
-          `決勝で『${survivalText(locale, runnerUp.title)}』を消しました。`,
-          `You let “${survivalText(locale, runnerUp.title)}” go in the final.`,
+          `最後に『${survivalText(locale, runnerUp.title)}』を消しました。`,
+          `The last one you let go: “${survivalText(locale, runnerUp.title)}”.`,
         ])}</p>
-        {others >= survivalMinVotes && <p className="survival-final">{championCount
+        {others > 0 && <p className="survival-final">{championCount
           ? survivalText(locale, [
             `他の参加者${others}人のうち${Math.round((100 * championCount) / others)}%が、『${title}』を最後に残しています。`,
             `${Math.round((100 * championCount) / others)}% of ${others} other players also ended with “${title}”.`,
@@ -256,13 +266,13 @@ function SurvivalResult({ bracket, picks, tally, recorded, onRestart }: {
           ])}</p>}
       </div>
     </div>
-    <SurvivalShareActions bracket={bracket} picks={picks} />
+    <SurvivalShareActions bracket={bracket} order={order} picks={picks} />
     <h2 className="survival-subhead">{survivalText(locale, [`あなたが消した${gone.length}本`, `The ${gone.length} films you let go`])}</h2>
     <ol className="survival-graveyard">
       {gone.map(({ match, film }) => <li key={film.id}>
         <SurvivalPoster film={film} locale={locale} size="w185" />
         <span className="survival-grave-title">{survivalText(locale, film.title)}</span>
-        <span className="survival-grave-round">{survivalText(locale, survivalRoundName(bracket, match.round))}</span>
+        <span className="survival-grave-round">{survivalText(locale, [`第${match.index + 1}試合`, `Match ${match.index + 1}`])}</span>
       </li>)}
     </ol>
     {recorded && <p className="fine-print">{survivalText(locale, [
@@ -296,6 +306,7 @@ function SurvivalFlow({ bracketId, recordEnabled, fresh = false }: SurvivalAppPr
   useDropFreshParam(fresh);
   const total = survivalMatchCount(bracket);
   const [started, setStarted] = useState(saved !== null);
+  const [order, setOrder] = useState<number[]>(() => saved?.order ?? survivalShuffle(bracket));
   const [picks, setPicks] = useState<number[]>(saved?.picks ?? []);
   const [revealed, setRevealed] = useState(false);
   const [attempt, setAttempt] = useState<ClubAttempt | null>(saved?.attempt ?? null);
@@ -315,10 +326,10 @@ function SurvivalFlow({ bracketId, recordEnabled, fresh = false }: SurvivalAppPr
   function record(finalPicks: number[]) {
     const next = nextClubAttempt(attempt);
     setAttempt(next);
-    saveRun(bracket, { picks: finalPicks, attempt: next });
+    saveRun(bracket, { order, picks: finalPicks, attempt: next });
     trackResult("survival");
     if (!recordEnabled || !next) return;
-    const submission: SurvivalSubmission = { ...next, bracket: bracket.id, picks: finalPicks };
+    const submission: SurvivalSubmission = { ...next, bracket: bracket.id, order, picks: finalPicks };
     void fetch(`${BASE_PATH}/api/survival/results`, {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(submission), keepalive: true,
     }).catch(() => undefined);
@@ -328,15 +339,16 @@ function SurvivalFlow({ bracketId, recordEnabled, fresh = false }: SurvivalAppPr
     // A double tap on "next match" must not also decide the match that replaces it.
     if (revealed || performance.now() - nextAt.current < 300) return;
     const next = [...picks, id];
-    if (!survivalMatches(bracket, next)) return;
+    if (!survivalMatches(bracket, order, next)) return;
     setPicks(next);
     setRevealed(true);
     if (next.length === total) record(next);
-    else saveRun(bracket, { picks: next, attempt });
+    else saveRun(bracket, { order, picks: next, attempt });
   }
 
   function restart() {
     saveRun(bracket, null);
+    setOrder(survivalShuffle(bracket));
     setPicks([]);
     setAttempt(null);
     setRevealed(false);
@@ -347,8 +359,8 @@ function SurvivalFlow({ bracketId, recordEnabled, fresh = false }: SurvivalAppPr
     {!started
       ? <SurvivalIntro bracket={bracket} onStart={() => setStarted(true)} />
       : finished
-        ? <SurvivalResult bracket={bracket} picks={picks} tally={tally} recorded={recordEnabled} onRestart={restart} />
-        : <SurvivalMatchView key={`${picks.length}-${revealed}`} bracket={bracket} picks={picks} revealed={revealed} tally={tally}
+        ? <SurvivalResult bracket={bracket} order={order} picks={picks} tally={tally} recorded={recordEnabled} onRestart={restart} />
+        : <SurvivalMatchView key={`${picks.length}-${revealed}`} bracket={bracket} order={order} picks={picks} revealed={revealed} tally={tally}
           onPick={pick} onNext={() => { nextAt.current = performance.now(); setRevealed(false); }} />}
   </div>;
 }

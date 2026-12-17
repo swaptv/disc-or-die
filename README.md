@@ -84,19 +84,21 @@ Vercelプロジェクトに `discordie.swaptv.tokyo` を追加し、お名前.co
 
 ## 映画二択サバイバル（`/survival`）
 
-映画のポスターが2枚並び、残せるのは片方だけです。選ばなかった作品は「消滅」し、16本のトーナメント（全15試合）で最後の1本を決めます。最初のお題は「究極のホラー16本」です。選んだ試合は取り消せません。進行中・完了した回はタブ内の `sessionStorage` に保存し、再読み込みしても続きから表示します。「もう一度選ぶ」とトップの表紙のリンク（`&new=1`）で消去します。
+映画のポスターが2枚並び、残せるのは片方だけです。選ばなかった作品は「消滅」します。勝ち抜き形式で、残した1本がその場に残って次の挑戦者を迎え、16本・全15試合で最後の1本を決めます。登場順は回ごとにランダムです。最初のお題は「究極のホラー16本」です。選んだ試合は取り消せません。画面には残している作品の連勝数（「3連勝中」）と、控えの挑戦者の残り本数を表示します。進行中・完了した回は、登場順と選択をタブ内の `sessionStorage` に保存し、再読み込みしても続きから表示します。「もう一度選ぶ」とトップの表紙のリンク（`&new=1`）で消去し、新しい順番で始めます。
 
-1回戦の組み合わせは全員共通（`src/lib/survival.ts` の並び順で1・2本目、3・4本目…）で、2回戦以降は勝ち上がった順に組みます。各試合で選んだ直後に、他の参加者の選択を表示します。
+選んだ直後に、他の参加者の選択を表示します。記録が1件でもあれば割合を出します。
 
-- その組み合わせの記録が10件以上：「他の参加者の63%は『エイリアン』を残しています」と内訳のバー。
-- 組み合わせの記録が少なく、選んだ作品の全対戦が10件以上：その作品がこれまでの対戦で残った割合。
-- どちらも足りない：件数のみ。集計を取得できないときは、その旨だけ表示します。
+- 同じ2本の組み合わせの記録がある：「他の参加者の67%は『サイコ』を残しています（3人中）」と内訳のバー。
+- 組み合わせの記録はないが、残した作品に対戦の記録がある：その作品がこれまでの対戦で残った割合と試合数。
+- どちらもない：「あなたが最初です」。集計を取得できないときは、その旨だけ表示します。
 
-結果画面には、最後に残った1本、決勝で消した作品、同じ作品を最後に残した参加者の割合（他の参加者が10人以上のとき）、消した15本を表示します。共有リンクは `/share?v=1&game=survival&bracket=horror-16&champion=<TMDB ID>&final=<TMDB ID>&lang=ja` で、画像（`/share/survival-image`）には2作品のポスターを載せます（TMDBの画像を取得できないときは題名だけの枠）。
+好みに一貫性があれば、登場順にかかわらず最後に残るのはその人の一番好きな作品です。登場順で変わるのは、各作品の対戦数と出会う組み合わせです。
 
-公開ページ（`/survival/results`）は、完了した回の数、最後に残った作品の順位、1回戦8試合でどちらを残したかの割合を表示します。
+結果画面には、最後に残った1本と連勝数、最後に消した作品、同じ作品を最後に残した他の参加者の割合、消した15本（消えた順）を表示します。共有リンクは `/share?v=2&game=survival&bracket=horror-16&champion=<TMDB ID>&final=<TMDB ID>&wins=<連勝数>&lang=ja` で、画像（`/share/survival-image`）には2作品のポスターを載せます（TMDBの画像を取得できないときは題名だけの枠）。
 
-記録するのは最後まで選んだ回だけです。ブラウザから送るのは回ごとのランダムなID、お題のID、15試合で残した作品のTMDB ID、更新順だけです。サーバーがお題の定義と照らし合わせ、ありえない組み合わせは拒否し、各試合の勝ち負けはサーバー側で求めます。有効にするには [`supabase/migrations/20261217120000_disc_or_die_survival_results.sql`](supabase/migrations/20261217120000_disc_or_die_survival_results.sql) を適用します。環境変数は重症度診断の集計と同じです。TMDBのトークンは不要です（作品名・ポスターのパスはお題の定義に固定）。
+公開ページ（`/survival/results`）は、完了した回の数、最後に残った作品の順位、作品ごとの生存率（対戦したときに残された割合と勝敗）、意見が割れた対決（2人以上が選んだ組み合わせのうち、半々に近い順に5つ）を表示します。
+
+記録するのは最後まで選んだ回だけです。ブラウザから送るのは回ごとのランダムなID、お題のID、登場順と15試合で残した作品のTMDB ID、更新順だけです。サーバーが、登場順が16本を1本ずつ含むことと、各選択がその試合の2本のどちらかであることを確かめ、各試合の勝ち負けはサーバー側で求めます。有効にするには [`supabase/migrations/20261217120000_disc_or_die_survival_results.sql`](supabase/migrations/20261217120000_disc_or_die_survival_results.sql) を適用します（本番のSupabaseには適用済み）。環境変数は重症度診断の集計と同じです。TMDBのトークンは不要です（作品名・ポスターのパスはお題の定義に固定）。
 
 新しいお題は、`src/lib/survival.ts` に16本（TMDB ID、日英の題名、公開年、日英のポスターパス）を並べたお題を足し、`currentSurvivalBracket` を差し替えます。集計はお題ごとに分かれます。
 
@@ -120,7 +122,7 @@ Vercel Productionの環境変数 `POSTHOG_TOKEN` にPostHogの公開Project toke
 - `tests/court.test.ts` は全3,072通りの証言と控訴を検証する。
 - `src/lib/club.ts` は重症度診断の日英の質問、採点・同点処理、会員証12種、猫のセリフ。設計は [映画コレクター重症度診断](docs/design/club.md)。UIは `src/components/club-*.tsx`、絵は `public/club/`（原画 `docs/design/cats-v4.png`・`dogs-v2.png` のセルから書き出し）。
 - `src/lib/club-share.ts` は会員証の共有URLと投稿文。画像は `src/app/share/club-image/route.tsx` が生成する。
-- `src/lib/survival.ts` は映画二択サバイバルのお題、組み合わせ、集計の読み方、共有URLと投稿文。UIは `src/components/survival-*.tsx`、画像は `src/app/share/survival-image/route.tsx`、検証は `tests/survival.test.ts`。
+- `src/lib/survival.ts` は映画二択サバイバルのお題、勝ち抜きの進行、集計の読み方、共有URLと投稿文。UIは `src/components/survival-*.tsx`、画像は `src/app/share/survival-image/route.tsx`、検証は `tests/survival.test.ts`。
 - `tests/club.test.ts` は全59,049通りの回答と共有URLの検証を行う。
 - `src/lib/club-maniac.ts` はマニアック版の質問・配点・追加質問・称号12種。設計は [マニアック版](docs/design/club-maniac.md)。UIは `src/components/club-maniac-*.tsx`、絵は `public/club/maniac/`（原画 `docs/design/maniac/` を512pxに縮小）。共有URLと投稿文は `src/lib/club-maniac-share.ts`、画像は `src/app/share/maniac-image/route.tsx`。`tests/club-maniac.test.ts` は全531,441通りの基本回答と全追加質問の分岐を検証する。
 

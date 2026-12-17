@@ -39,7 +39,7 @@ export async function POST(request: Request) {
   const submission = readSurvivalSubmission(await request.json().catch(() => null));
   if (!submission) return Response.json({ error: "invalid result" }, { status: 400 });
   // Winners and losers are worked out here from the bracket, never taken from the browser.
-  const results = survivalResults(survivalBrackets[submission.bracket], submission.picks)!;
+  const results = survivalResults(survivalBrackets[submission.bracket], submission.order, submission.picks)!;
   try {
     const response = await rpc(config, "record_disc_or_die_survival_result", {
       attempt: submission.attemptId,

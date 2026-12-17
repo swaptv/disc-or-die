@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { courtLocation, courtNewLocation } from "@/lib/court-judge";
-import { survivalBrackets, survivalFilm, survivalText, type SurvivalShare } from "@/lib/survival";
+import { survivalBrackets, survivalFilm, survivalText, survivalWinsText, type SurvivalShare } from "@/lib/survival";
 import { CourtShell } from "./court-shell";
 import { useLanguage } from "./language-provider";
 import { SurvivalPoster } from "./survival-app";
@@ -22,9 +22,10 @@ export function SurvivalShareView({ share }: { share: SurvivalShare | null }) {
             <p className="survival-label">{survivalText(locale, ["最後に残った1本", "The last film standing"])}</p>
             <h1>{survivalText(locale, champion.title)}</h1>
             <p className="survival-choice-year">{champion.year}</p>
+            <p className="survival-streak">{survivalText(locale, [`${survivalWinsText(locale, share!.wins)}で生き残りました`, `Survived with ${survivalWinsText(locale, share!.wins)}`])}</p>
             <p className="survival-final">{survivalText(locale, [
-              `決勝で『${survivalText(locale, runnerUp.title)}』を消しました。`,
-              `“${survivalText(locale, runnerUp.title)}” was let go in the final.`,
+              `最後に『${survivalText(locale, runnerUp.title)}』を消しました。`,
+              `The last one let go: “${survivalText(locale, runnerUp.title)}”.`,
             ])}</p>
           </div>
         </div>
