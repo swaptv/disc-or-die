@@ -82,6 +82,9 @@ function saveRun(bracket: SurvivalBracket, run: SavedRun | null) {
   }
 }
 
+/** How long a decided match stays on show before the next one comes on by itself. */
+const survivalRevealMs = 2400;
+
 /* Screens */
 
 function SurvivalIntro({ bracket, onStart }: { bracket: SurvivalBracket; onStart: () => void }) {
@@ -171,7 +174,19 @@ function SurvivalMatchView({ bracket, order, picks, revealed, tally, onPick, onN
     <h1 data-survival-focus tabIndex={-1}>{revealed
       ? survivalText(locale, ["一本が消えました。", "One film is gone."])
       : survivalText(locale, ["どちらを残す？", "Which one stays?"])}</h1>
-    <p className="survival-note">{survivalText(locale, ["選ばなかった一本は、二度と観られなくなります。", "The one you don’t pick can never be watched again."])}</p>
+    {/* One slot above the posters, so everyone's picks show on small screens without scrolling and nothing jumps. */}
+    <div className="survival-slot">
+      {revealed && winnerId !== null ? <>
+        <OthersLine tally={tally} winner={survivalFilm(bracket, winnerId)!} loser={survivalFilm(bracket, survivalLoser(match, winnerId))!} />
+        {/* Moves on by itself after survivalRevealMs; the bar shows the wait and the button skips it. */}
+        <div className="survival-slot-foot">
+          <div className="survival-countdown" aria-hidden="true"><span style={{ animationDuration: `${survivalRevealMs}ms` }} /></div>
+          <button type="button" className="survival-skip" onClick={onNext} data-survival-next>
+            {last ? survivalText(locale, ["最後の一本へ", "To the last film standing"]) : survivalText(locale, ["次の試合へ", "Next match"])}
+            <span aria-hidden="true"> ›</span></button>
+        </div>
+      </> : <p className="survival-note">{survivalText(locale, ["選ばなかった一本は、二度と観られなくなります。", "The one you don’t pick can never be watched again."])}</p>}
+    </div>
     <div className="survival-pair" data-revealed={revealed || undefined}>
       {films.map((film, side) => {
         const state = winnerId === null ? undefined : winnerId === film.id ? "kept" : "gone";
@@ -195,12 +210,6 @@ function SurvivalMatchView({ bracket, order, picks, revealed, tally, onPick, onN
     <p className="survival-waiting">{waiting
       ? survivalText(locale, [`控えの挑戦者 あと${waiting}本`, `${waiting} ${waiting === 1 ? "challenger" : "challengers"} still waiting`])
       : survivalText(locale, ["これが最後の挑戦者です。", "This is the last challenger."])}</p>
-    {revealed && winnerId !== null && <>
-      <OthersLine tally={tally} winner={survivalFilm(bracket, winnerId)!} loser={survivalFilm(bracket, survivalLoser(match, winnerId))!} />
-      <button type="button" className="primary survival-wide" onClick={onNext} data-survival-next>
-        {last ? survivalText(locale, ["最後の一本を見る", "See the last film standing"]) : survivalText(locale, ["次の試合へ", "Next match"])}
-        <span aria-hidden="true">→</span></button>
-    </>}
   </section>;
 }
 
@@ -323,6 +332,18 @@ function SurvivalFlow({ bracketId, recordEnabled, fresh = false }: SurvivalAppPr
     if (!screen.endsWith("true")) window.scrollTo({ top: 0, behavior: "instant" });
   }, [screen]);
 
+  function advance() {
+    nextAt.current = performance.now();
+    setRevealed(false);
+  }
+
+  // A decided match stays on show briefly (the stamp and everyone's picks), then the next match comes on by itself.
+  useEffect(() => {
+    if (!revealed) return;
+    const timer = window.setTimeout(advance, survivalRevealMs);
+    return () => window.clearTimeout(timer);
+  }, [revealed, picks.length]);
+
   function record(finalPicks: number[]) {
     const next = nextClubAttempt(attempt);
     setAttempt(next);
@@ -361,6 +382,6 @@ function SurvivalFlow({ bracketId, recordEnabled, fresh = false }: SurvivalAppPr
       : finished
         ? <SurvivalResult bracket={bracket} order={order} picks={picks} tally={tally} recorded={recordEnabled} onRestart={restart} />
         : <SurvivalMatchView key={`${picks.length}-${revealed}`} bracket={bracket} order={order} picks={picks} revealed={revealed} tally={tally}
-          onPick={pick} onNext={() => { nextAt.current = performance.now(); setRevealed(false); }} />}
+          onPick={pick} onNext={advance} />}
   </div>;
 }

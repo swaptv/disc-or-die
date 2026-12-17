@@ -145,3 +145,29 @@ html[lang="ja"] .survival-flow h1 { word-break: auto-phrase; }
 .survival-waiting { margin: 0 0 14px; text-align: center; color: var(--muted); font: 700 13px/1.4 monospace; letter-spacing: .06em; }
 .survival-streak { margin: 6px 0 0; color: var(--red); font-size: 20px; font-weight: 900; }
 .survival-opener-votes { margin: 4px 0 0; color: var(--muted); font: 700 12px monospace; text-align: right; }
+
+/* After a pick: a bar runs down until the next match comes on; the link skips the wait. */
+.survival-countdown { height: 3px; margin: 2px 0 4px; background: var(--line); overflow: hidden; }
+.survival-countdown span { display: block; height: 100%; background: var(--red); transform-origin: left; animation: survival-countdown linear forwards; }
+@keyframes survival-countdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.survival-skip {
+  align-self: flex-end; min-height: 44px; padding: 8px 0; border: 0; background: transparent;
+  color: var(--muted); font-size: 15px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px;
+}
+.survival-skip:hover { color: var(--paper); }
+
+/* The slot above the posters: the warning before a pick, everyone's picks after it. */
+.survival-slot { display: flex; flex-direction: column; justify-content: center; min-height: 132px; margin: 0 0 14px; }
+.survival-slot .survival-note { margin: 0; }
+.survival-slot .survival-others { margin: 0; padding: 12px 14px; }
+.survival-slot .survival-others p { font-size: 15px; line-height: 1.6; }
+.survival-slot .survival-split { height: 22px; margin-top: 8px; line-height: 22px; }
+.survival-slot-foot { display: flex; align-items: center; gap: 12px; }
+.survival-slot-foot .survival-countdown { flex: 1; margin: 0; }
+.survival-slot-foot .survival-skip { align-self: center; }
+.survival-match h1 { margin-bottom: 6px; }
+@media (max-width: 760px) {
+  .survival-match h1 { font-size: 26px; }
+  .survival-slot { min-height: 150px; }
+  .survival-track { margin-bottom: 12px; }
+}
