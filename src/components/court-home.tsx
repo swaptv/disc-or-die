@@ -8,6 +8,8 @@ import { ClubArt } from "./club-card";
 import { CourtArt } from "./court-paper";
 import { CourtShell } from "./court-shell";
 import { useLanguage } from "./language-provider";
+import { SurvivalPoster } from "./survival-app";
+import { currentSurvivalBracket } from "@/lib/survival";
 
 export function CourtHome({ initialJudge }: { initialJudge: CourtJudge }) {
   const { locale } = useLanguage();
@@ -78,6 +80,26 @@ export function CourtHome({ initialJudge }: { initialJudge: CourtJudge }) {
               </Link>
               <Link className="court-cover-cta club-cover-results" href={courtLocation("/forecast/results", locale, judge)}>
                 {courtText(locale, ["みんなの積盤予報を見る", "See everyone’s forecasts"])}<span aria-hidden="true">↗</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+        <div className="court-cover survival-cover">
+          <div className="court-cover-label">DOD — 004 <span>FILM SURVIVAL</span></div>
+          <div className="survival-cover-art" aria-hidden="true">
+            <SurvivalPoster film={currentSurvivalBracket.films[0]} locale={locale} size="w185" />
+            <span>VS</span>
+            <SurvivalPoster film={currentSurvivalBracket.films[1]} locale={locale} size="w185" />
+          </div>
+          <div className="court-cover-copy">
+            <h2>{courtText(locale, ["映画二択サバイバル", "Film Survival"])}</h2>
+            <p>{courtText(locale, ["どちらかしか残せない。", "You can only keep one."])}</p>
+            <div className="club-cover-ctas">
+              <Link className="court-cover-cta" href={courtNewLocation("/survival", locale, judge)}>
+                {courtText(locale, currentSurvivalBracket.name)}<small>{courtText(locale, ["全15試合", "15 MATCHES"])} ↗</small>
+              </Link>
+              <Link className="court-cover-cta club-cover-results" href={courtLocation("/survival/results", locale, judge)}>
+                {courtText(locale, ["みんなの結果を見る", "See everyone’s results"])}<span aria-hidden="true">↗</span>
               </Link>
             </div>
           </div>

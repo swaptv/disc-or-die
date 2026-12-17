@@ -13,6 +13,8 @@ import { courtText, courtVerdicts } from "@/lib/court";
 import { resolveCourtTitle } from "@/lib/court-server";
 import { anonymousFilm, courtFallbackImage, courtImagePath, readCourtShare, siteOrigin, toSearchParams } from "@/lib/court-share";
 import { requestLocale } from "@/lib/locale-server";
+import { SurvivalShareView } from "@/components/survival-share-view";
+import { readSurvivalShare, survivalBrackets, survivalFilm, survivalImagePath, survivalText } from "@/lib/survival";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 type ShareProps = { searchParams: SearchParams };
@@ -35,6 +37,23 @@ function readShare(params: Record<string, string | string[] | undefined>) {
 export async function generateMetadata({ searchParams }: ShareProps): Promise<Metadata> {
   const params = await searchParams;
   const locale = await requestLocale(params.lang);
+  if (params.v !== undefined && params.game === "survival") {
+    const share = readSurvivalShare(toSearchParams(params), locale);
+    const bracket = share ? survivalBrackets[share.bracket] : null;
+    const champion = share && bracket ? survivalFilm(bracket, share.champion) : null;
+    const heading = champion && bracket
+      ? `${survivalText(locale, champion.title)} — ${survivalText(locale, bracket.name)} | DISC OR DIE`
+      : "DISC OR DIE";
+    const description = survivalText(locale, ["映画が2本。残せるのは片方だけ。あなたはどちらを残す？", "Two films, keep only one. Which one would you keep?"]);
+    const image = new URL(share ? survivalImagePath(share) : courtFallbackImage, siteOrigin).href;
+    return {
+      title: heading,
+      description,
+      robots: { index: false },
+      openGraph: { title: heading, description, images: [{ url: image, alt: heading, width: 1200, height: 630 }] },
+      twitter: { card: "summary_large_image", title: heading, description, images: [image] },
+    };
+  }
   if (params.v !== undefined && params.game === "maniac") {
     const share = readManiacShare(toSearchParams(params), locale);
     const heading = share ? `${maniacTitle(share.ids, locale)}${share.score === undefined ? "" : ` ${share.score}%`} | DISC OR DIE` : "DISC OR DIE";
@@ -96,6 +115,9 @@ export async function generateMetadata({ searchParams }: ShareProps): Promise<Me
 export default async function SharePage({ searchParams }: ShareProps) {
   const params = await searchParams;
   const locale = await requestLocale(params.lang);
+  if (params.v !== undefined && params.game === "survival") {
+    return <LanguageProvider initialLocale={locale}><SurvivalShareView share={readSurvivalShare(toSearchParams(params), locale)} /></LanguageProvider>;
+  }
   if (params.v !== undefined && params.game === "maniac") {
     return <LanguageProvider initialLocale={locale}><ClubManiacShareView share={readManiacShare(toSearchParams(params), locale)} /></LanguageProvider>;
   }

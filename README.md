@@ -82,14 +82,32 @@ Vercelプロジェクトに `discordie.swaptv.tokyo` を追加し、お名前.co
 
 有効にする手順と環境変数は、重症度診断の集計と同じです。
 
+## 映画二択サバイバル（`/survival`）
+
+映画のポスターが2枚並び、残せるのは片方だけです。選ばなかった作品は「消滅」し、16本のトーナメント（全15試合）で最後の1本を決めます。最初のお題は「究極のホラー16本」です。選んだ試合は取り消せません。進行中・完了した回はタブ内の `sessionStorage` に保存し、再読み込みしても続きから表示します。「もう一度選ぶ」とトップの表紙のリンク（`&new=1`）で消去します。
+
+1回戦の組み合わせは全員共通（`src/lib/survival.ts` の並び順で1・2本目、3・4本目…）で、2回戦以降は勝ち上がった順に組みます。各試合で選んだ直後に、他の参加者の選択を表示します。
+
+- その組み合わせの記録が10件以上：「他の参加者の63%は『エイリアン』を残しています」と内訳のバー。
+- 組み合わせの記録が少なく、選んだ作品の全対戦が10件以上：その作品がこれまでの対戦で残った割合。
+- どちらも足りない：件数のみ。集計を取得できないときは、その旨だけ表示します。
+
+結果画面には、最後に残った1本、決勝で消した作品、同じ作品を最後に残した参加者の割合（他の参加者が10人以上のとき）、消した15本を表示します。共有リンクは `/share?v=1&game=survival&bracket=horror-16&champion=<TMDB ID>&final=<TMDB ID>&lang=ja` で、画像（`/share/survival-image`）には2作品のポスターを載せます（TMDBの画像を取得できないときは題名だけの枠）。
+
+公開ページ（`/survival/results`）は、完了した回の数、最後に残った作品の順位、1回戦8試合でどちらを残したかの割合を表示します。
+
+記録するのは最後まで選んだ回だけです。ブラウザから送るのは回ごとのランダムなID、お題のID、15試合で残した作品のTMDB ID、更新順だけです。サーバーがお題の定義と照らし合わせ、ありえない組み合わせは拒否し、各試合の勝ち負けはサーバー側で求めます。有効にするには [`supabase/migrations/20261217120000_disc_or_die_survival_results.sql`](supabase/migrations/20261217120000_disc_or_die_survival_results.sql) を適用します。環境変数は重症度診断の集計と同じです。TMDBのトークンは不要です（作品名・ポスターのパスはお題の定義に固定）。
+
+新しいお題は、`src/lib/survival.ts` に16本（TMDB ID、日英の題名、公開年、日英のポスターパス）を並べたお題を足し、`currentSurvivalBracket` を差し替えます。集計はお題ごとに分かれます。
+
 ## 利用状況の解析（PostHog）
 
 Vercel Productionの環境変数 `POSTHOG_TOKEN` にPostHogの公開Project token（`phc_…`）、任意で `POSTHOG_HOST`（既定 `https://us.i.posthog.com`、または `https://eu.i.posthog.com`）を設定すると、ルートレイアウト（`src/app/layout.tsx`）が `public/pageview.js` を読み込み、ページ表示（`$pageview`）だけを送ります。2026-12-14からはトップページ（`/`）の表示だけで、`/share` など他のページの表示は送りません（質問画面の遷移は記録しません）。全イベントに `site: "disc-or-die"` を付けます。サーバーがリクエストごとに読むので `NEXT_PUBLIC_` は付けません。Preview・ローカル・未設定・不正値では送りません。送るのはパス（クエリ・ハッシュなし）、端末・ブラウザの種類、流入元の分類、localStorageのランダムな識別子だけで、Cookie・画面録画・入力内容は使いません。Do Not Track・Global Privacy Controlが有効なブラウザでは送りません。
 
 2026-12-15から、次の2つも送ります（条件と送る項目は上と同じ）。
 
-- `link clicked`：トップの表紙（`.court-cover`）か、円盤購入裁判の表紙の「出廷する」「みんなの判決を見る」、重症度診断の表紙の「簡易版」「マニアック版」「みんなの診断結果」、積盤予報の表紙の「予報を見る」「みんなの積盤予報を見る」ボタン（`.court-cover-cta`）を押したとき。`from_path`（`/`）と `to_path`（`/court`・`/court/results`・`/club`・`/club/maniac`・`/club/results`・`/forecast`・`/forecast/results`）だけで、言語や案内役のクエリは含みません。
-- `result reached`：円盤購入裁判・映画コレクター重症度診断・積盤予報の結果画面に着いたとき。`game`（`court`・`club`・`club-maniac`・`forecast`）だけで、回答・判決・称号・作品名・入力した数字は送りません。回答を見直して結果に戻ると、もう一度送ります。積盤予報は「10年後の棚を見る」を押すたびに送り、分岐の切り替えや共有画面からの戻りでは送りません。- `handoff arrived`：30 FILM CHALLENGEのバナーから `/?tmdb=…&from=30film` で開き、作品を取得できたとき。`from`（`30film`）と `tmdb`（TMDBの作品ID）だけで、作品名は送りません（作品名はPostHog側でIDから照合します）。`from=30film` がない場合や作品を取得できなかった場合は送りません。バナーのクリックそのものではなく着地なので、読み込み前に閉じた場合は数えません。
+- `link clicked`：トップの表紙（`.court-cover`）か、円盤購入裁判の表紙の「出廷する」「みんなの判決を見る」、重症度診断の表紙の「簡易版」「マニアック版」「みんなの診断結果」、積盤予報の表紙の「予報を見る」「みんなの積盤予報を見る」ボタン（`.court-cover-cta`）を押したとき。`from_path`（`/`）と `to_path`（`/court`・`/court/results`・`/club`・`/club/maniac`・`/club/results`・`/forecast`・`/forecast/results`・`/survival`・`/survival/results`）だけで、言語や案内役のクエリは含みません。
+- `result reached`：円盤購入裁判・映画コレクター重症度診断・積盤予報の結果画面に着いたとき。`game`（`court`・`club`・`club-maniac`・`forecast`・`survival`）だけで、回答・判決・称号・作品名・入力した数字は送りません。回答を見直して結果に戻ると、もう一度送ります。積盤予報は「10年後の棚を見る」を押すたびに送り、分岐の切り替えや共有画面からの戻りでは送りません。- `handoff arrived`：30 FILM CHALLENGEのバナーから `/?tmdb=…&from=30film` で開き、作品を取得できたとき。`from`（`30film`）と `tmdb`（TMDBの作品ID）だけで、作品名は送りません（作品名はPostHog側でIDから照合します）。`from=30film` がない場合や作品を取得できなかった場合は送りません。バナーのクリックそのものではなく着地なので、読み込み前に閉じた場合は数えません。
 
 アプリ側は `src/lib/analytics.ts` の `trackResult()`・`trackHandoff()` で `window.swaptvEvents` にイベントを積み、`public/pageview.js` が読み込み後に名前と値の形式（英小文字の名前、短い英数字の値のみ）を確かめてから送ります。スクリプトより先に積んだイベントも、ページ表示の後に送ります。
 
@@ -102,6 +120,7 @@ Vercel Productionの環境変数 `POSTHOG_TOKEN` にPostHogの公開Project toke
 - `tests/court.test.ts` は全3,072通りの証言と控訴を検証する。
 - `src/lib/club.ts` は重症度診断の日英の質問、採点・同点処理、会員証12種、猫のセリフ。設計は [映画コレクター重症度診断](docs/design/club.md)。UIは `src/components/club-*.tsx`、絵は `public/club/`（原画 `docs/design/cats-v4.png`・`dogs-v2.png` のセルから書き出し）。
 - `src/lib/club-share.ts` は会員証の共有URLと投稿文。画像は `src/app/share/club-image/route.tsx` が生成する。
+- `src/lib/survival.ts` は映画二択サバイバルのお題、組み合わせ、集計の読み方、共有URLと投稿文。UIは `src/components/survival-*.tsx`、画像は `src/app/share/survival-image/route.tsx`、検証は `tests/survival.test.ts`。
 - `tests/club.test.ts` は全59,049通りの回答と共有URLの検証を行う。
 - `src/lib/club-maniac.ts` はマニアック版の質問・配点・追加質問・称号12種。設計は [マニアック版](docs/design/club-maniac.md)。UIは `src/components/club-maniac-*.tsx`、絵は `public/club/maniac/`（原画 `docs/design/maniac/` を512pxに縮小）。共有URLと投稿文は `src/lib/club-maniac-share.ts`、画像は `src/app/share/maniac-image/route.tsx`。`tests/club-maniac.test.ts` は全531,441通りの基本回答と全追加質問の分岐を検証する。
 

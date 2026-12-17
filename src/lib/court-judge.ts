@@ -20,11 +20,11 @@ export function courtNewHearingLocation(locale: Locale, judge: CourtJudge) {
 }
 
 /** A link that starts the court or a collector check from the beginning, discarding a result saved in this tab. */
-export function courtNewLocation(path: "/court" | "/club" | "/club/maniac", locale: Locale, judge: CourtJudge) {
+export function courtNewLocation(path: "/court" | "/club" | "/club/maniac" | "/survival", locale: Locale, judge: CourtJudge) {
   return `${courtLocation(path, locale, judge)}&${courtNewHearingParam}=1`;
 }
 
-export function courtLocation(path: "/" | "/court" | "/court/results" | "/club" | "/club/maniac" | "/club/results" | "/forecast" | "/forecast/results", locale: Locale, judge: CourtJudge) {
+export function courtLocation(path: "/" | "/court" | "/court/results" | "/club" | "/club/maniac" | "/club/results" | "/forecast" | "/forecast/results" | "/survival" | "/survival/results", locale: Locale, judge: CourtJudge) {
   const query = new URLSearchParams({ lang: locale });
   if (path === "/" || judge === "dog") query.set("judge", judge);
   return `${path}?${query}`;
